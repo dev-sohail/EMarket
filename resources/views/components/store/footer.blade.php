@@ -3,19 +3,19 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-14">
             {{-- Store Info --}}
             @php
-                $footerName = setting('store_name', 'OrbitTech');
-                $footerTagline = setting('store_tagline', 'Your Trusted Laptop Store');
+                $footerName = setting('store_name', '') ?: 'OrbitTech';
+                $footerTagline = setting('store_tagline', '') ?: 'Your Trusted Laptop Store';
                 $footerDesc = setting('store_description', '');
-                $footerPhone = setting('store_phone', '+92 304 5080004');
-                $footerWhatsapp = setting('whatsapp', $footerPhone);
-                $footerEmail = setting('store_email', 'itsorbittech@gmail.com');
+                $footerPhone = setting('store_phone', '') ?: '+92 304 5080004';
+                $footerWhatsapp = setting('whatsapp', '') ?: $footerPhone;
+                $footerEmail = setting('store_email', '') ?: 'itsorbittech@gmail.com';
                 $footerAddress = setting('store_address', '');
                 $footerLogo = setting('footer_logo', '') ?: setting('store_logo', '');
                 $waDigits = preg_replace('/[^0-9]/', '', $footerWhatsapp);
             @endphp
             <div>
                 @if ($footerLogo)
-                    <img src="{{ asset('storage/' . $footerLogo) }}" alt="{{ $footerName }}" class="h-16 w-16 object-contain rounded-full mb-3">
+                    <img src="{{ asset('storage/' . $footerLogo) }}" alt="{{ $footerName }}" class="h-14 w-auto max-w-56 object-contain mb-3">
                 @endif
                 <span class="font-display text-white text-2xl font-bold">{{ $footerName }}</span>
                 <span class="block h-1 w-12 bg-[var(--color-red)] mt-2 mb-3 rounded"></span>
@@ -38,8 +38,8 @@
                     </li>
                     @if ($footerAddress)
                         <li class="flex items-start gap-2.5">
-                            <i class="fa-solid fa-location-dot text-base text-[var(--color-red)] mt-0.5"></i>
-                            <span>{{ $footerAddress }}</span>
+                            <i class="fa-solid fa-location-dot text-lg text-[var(--color-red)] mt-0.5"></i>
+                            <span class="leading-relaxed">{{ $footerAddress }}</span>
                         </li>
                     @endif
                 </ul>
