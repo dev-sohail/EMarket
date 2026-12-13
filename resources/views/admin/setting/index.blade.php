@@ -86,6 +86,32 @@
                         @error('favicon') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                         <p class="mt-1 text-xs text-[var(--color-steel)]">Max 500KB. ICO, PNG, JPG, or WebP. Square aspect ratio recommended.</p>
                     </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Header Logo</label>
+                        @if($settings['header_logo'] ?? $settings['store_logo'] ?? '')
+                            <img src="{{ asset('storage/' . ($settings['header_logo'] ?? $settings['store_logo'])) }}" class="w-20 h-20 object-cover rounded-full mb-2 border" id="header-logo-preview">
+                        @else
+                            <div id="header-logo-preview" class="w-20 h-20 rounded-full border bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
+                                <i class="fa-solid fa-image text-[var(--color-steel)] text-2xl"></i>
+                            </div>
+                        @endif
+                        <input type="file" name="header_logo" accept="image/*" id="header-logo-input" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]" data-crop="logo" data-aspect="1">
+                        @error('header_logo') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                        <p class="mt-1 text-xs text-[var(--color-steel)]">Optional — overrides the Store Logo in the site header. Max 2MB. PNG, JPG, or WebP. Square aspect ratio recommended.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Footer Logo</label>
+                        @if($settings['footer_logo'] ?? $settings['store_logo'] ?? '')
+                            <img src="{{ asset('storage/' . ($settings['footer_logo'] ?? $settings['store_logo'])) }}" class="w-20 h-20 object-cover rounded-full mb-2 border" id="footer-logo-preview">
+                        @else
+                            <div id="footer-logo-preview" class="w-20 h-20 rounded-full border bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
+                                <i class="fa-solid fa-image text-[var(--color-steel)] text-2xl"></i>
+                            </div>
+                        @endif
+                        <input type="file" name="footer_logo" accept="image/*" id="footer-logo-input" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]" data-crop="logo" data-aspect="1">
+                        @error('footer_logo') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                        <p class="mt-1 text-xs text-[var(--color-steel)]">Optional — overrides the Store Logo in the site footer. Max 2MB. PNG, JPG, or WebP. Square aspect ratio recommended.</p>
+                    </div>
                 </div>
             </div>
 
@@ -634,7 +660,7 @@
                     inputElement.files = dataTransfer.files;
                     
                     // Update preview
-                    const previewId = fieldName === 'favicon' ? 'favicon-preview' : 'logo-preview';
+                    const previewId = inputElement.id.replace('-input', '-preview');
                     const preview = document.getElementById(previewId);
                     if (preview) {
                         if (preview.tagName === 'IMG') {

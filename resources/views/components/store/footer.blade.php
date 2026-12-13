@@ -10,7 +10,7 @@
                 $footerWhatsapp = setting('whatsapp', $footerPhone);
                 $footerEmail = setting('store_email', 'itsorbittech@gmail.com');
                 $footerAddress = setting('store_address', '');
-                $footerLogo = setting('store_logo', '');
+                $footerLogo = setting('footer_logo', '') ?: setting('store_logo', '');
                 $waDigits = preg_replace('/[^0-9]/', '', $footerWhatsapp);
             @endphp
             <div>

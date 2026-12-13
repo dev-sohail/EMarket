@@ -37,7 +37,7 @@ class SettingController extends Controller
 
     public function update(Request $request)
     {
-            $validated = $request->validate([
+        $validated = $request->validate([
             'store_name' => 'nullable|string|max:255',
             'store_tagline' => 'nullable|string|max:255',
             'store_description' => 'nullable|string',
@@ -52,6 +52,8 @@ class SettingController extends Controller
             'whatsapp' => 'nullable|string|max:20',
             'business_hours' => 'nullable|string|max:255',
             'store_logo' => 'nullable|image|mimes:jpeg,png,jpg,webp,heic,heif|mimetypes:image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif|max:2048',
+            'header_logo' => 'nullable|image|mimes:jpeg,png,jpg,webp,heic,heif|mimetypes:image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif|max:2048',
+            'footer_logo' => 'nullable|image|mimes:jpeg,png,jpg,webp,heic,heif|mimetypes:image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif|max:2048',
             'favicon' => 'nullable|image|mimes:ico,png,jpg,webp|max:500',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string',
@@ -116,6 +118,8 @@ class SettingController extends Controller
         try {
             $textFields = collect($validated)->except([
                 'store_logo',
+                'header_logo',
+                'footer_logo',
                 'favicon',
                 'guest_checkout',
                 'registration',
@@ -135,10 +139,11 @@ class SettingController extends Controller
                 );
             }
 
-
-            if ($request->hasFile('store_logo')) {
-                $path = $this->compression->compress($request->file('store_logo'), 400, 85)->store('settings', 'public');
-                Setting::put('store_logo', $path);
+            foreach (['store_logo', 'header_logo', 'footer_logo'] as $logoField) {
+                if ($request->hasFile($logoField)) {
+                    $path = $this->compression->compress($request->file($logoField), 400, 85)->store('settings', 'public');
+                    Setting::put($logoField, $path);
+                }
             }
 
             if ($request->hasFile('favicon')) {

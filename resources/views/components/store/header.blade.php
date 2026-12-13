@@ -18,8 +18,9 @@
 
             {{-- Logo --}}
             <a href="{{ route('home') }}" class="flex-shrink-0 group">
-                @if(setting('store_logo'))
-                    <img src="{{ asset('storage/' . setting('store_logo')) }}" alt="{{ setting('store_name', config('app.name', '')) }}" class="h-14.5 object-contain rounded-full">
+                @php $headerLogo = setting('header_logo') ?: setting('store_logo'); @endphp
+                @if($headerLogo)
+                    <img src="{{ asset('storage/' . $headerLogo) }}" alt="{{ setting('store_name', config('app.name', '')) }}" class="h-14.5 object-contain rounded-full">
                 @else
                     <span class="font-display text-2xl font-bold tracking-tight text-[var(--color-ink)]">{{ setting('store_name', config('app.name', '')) }}</span>
                     <span class="block h-[3px] w-8 bg-[var(--color-red)] mt-0.5 transition-all group-hover:w-full"></span>
