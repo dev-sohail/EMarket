@@ -296,5 +296,5 @@ Route::middleware('guest_or_customer')
 
 // Public page routes (resolved by slug, placed after all specific routes)
 Route::get('/{page}', [PageController::class, 'show'])->name('page.show')->whereIn('page', [
-    'about-us', 'terms', 'privacy-policy', 'delivery-info', 'return-policy', 'peptide-storage',
+    'about-us', 'terms', 'privacy-policy', 'delivery-info', 'return-policy',
 ]);
