@@ -18,23 +18,13 @@
                     <img src="{{ asset('storage/' . $footerLogo) }}" alt="{{ $footerName }}" class="h-14 w-auto max-w-56 object-contain mb-3">
                 @endif
                 <span class="font-display text-white text-2xl font-bold">{{ $footerName }}</span>
-                <span class="block h-1 w-12 bg-[var(--color-red)] mt-2 mb-3 rounded"></span>
-                <p class="text-base font-medium text-white/90 mb-2">{{ $footerTagline }}</p>
                 @if ($footerDesc)
                     <p class="text-[15px] leading-relaxed mb-5">{{ $footerDesc }}</p>
                 @endif
                 <ul class="space-y-3.5 text-[15px]">
                     <li class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-phone text-lg text-[var(--color-red)]"></i>
-                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $footerPhone) }}" class="hover:text-white transition">{{ $footerPhone }}</a>
-                    </li>
-                    <li class="flex items-center gap-2.5">
                         <i class="fa-brands fa-whatsapp text-lg text-[var(--color-red)]"></i>
                         <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener" class="hover:text-white transition">{{ $footerWhatsapp }}</a>
-                    </li>
-                    <li class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-envelope text-lg text-[var(--color-red)]"></i>
-                        <a href="mailto:{{ $footerEmail }}" class="hover:text-white transition">{{ $footerEmail }}</a>
                     </li>
                     @if ($footerAddress)
                         <li class="flex items-start gap-2.5">
