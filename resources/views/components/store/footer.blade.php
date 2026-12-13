@@ -1,6 +1,6 @@
-<footer class="bg-[var(--color-ink)] text-white/70">
-    <div class="max-w-full mx-auto px-4 py-12">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+<footer class="bg-[var(--color-ink)] text-white/70 border-t-[3px] border-[var(--color-red)]">
+    <div class="max-w-full mx-auto px-6 lg:px-12 py-16 lg:py-20">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-14">
             {{-- Store Info --}}
             @php
                 $footerName = setting('store_name', 'OrbitTech');
@@ -15,40 +15,56 @@
             @endphp
             <div>
                 @if ($footerLogo)
-                    <img src="{{ asset('storage/' . $footerLogo) }}" alt="{{ $footerName }}" class="h-12 w-12 object-contain rounded-full mb-2">
+                    <img src="{{ asset('storage/' . $footerLogo) }}" alt="{{ $footerName }}" class="h-16 w-16 object-contain rounded-full mb-3">
                 @endif
-                <span class="font-display text-white text-lg font-bold">{{ $footerName }}</span>
-                <span class="block h-[3px] w-8 bg-[var(--color-red)] mt-1 mb-2"></span>
-                <p class="text-sm font-medium text-white/90 mb-2">{{ $footerTagline }}</p>
+                <span class="font-display text-white text-2xl font-bold">{{ $footerName }}</span>
+                <span class="block h-1 w-12 bg-[var(--color-red)] mt-2 mb-3 rounded"></span>
+                <p class="text-base font-medium text-white/90 mb-2">{{ $footerTagline }}</p>
                 @if ($footerDesc)
-                    <p class="text-sm mb-4">{{ $footerDesc }}</p>
+                    <p class="text-[15px] leading-relaxed mb-5">{{ $footerDesc }}</p>
                 @endif
-                <ul class="space-y-2 text-sm">
-                    <li class="flex items-center gap-2">
-                        <i class="fa-solid fa-phone text-base text-[var(--color-red)]"></i>
+                <ul class="space-y-3.5 text-[15px]">
+                    <li class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-phone text-lg text-[var(--color-red)]"></i>
                         <a href="tel:{{ preg_replace('/[^0-9+]/', '', $footerPhone) }}" class="hover:text-white transition">{{ $footerPhone }}</a>
                     </li>
-                    <li class="flex items-center gap-2">
-                        <i class="fa-brands fa-whatsapp text-base text-[var(--color-red)]"></i>
+                    <li class="flex items-center gap-2.5">
+                        <i class="fa-brands fa-whatsapp text-lg text-[var(--color-red)]"></i>
                         <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener" class="hover:text-white transition">{{ $footerWhatsapp }}</a>
                     </li>
-                    <li class="flex items-center gap-2">
-                        <i class="fa-solid fa-envelope text-base text-[var(--color-red)]"></i>
+                    <li class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-envelope text-lg text-[var(--color-red)]"></i>
                         <a href="mailto:{{ $footerEmail }}" class="hover:text-white transition">{{ $footerEmail }}</a>
                     </li>
                     @if ($footerAddress)
-                        <li class="flex items-start gap-2">
+                        <li class="flex items-start gap-2.5">
                             <i class="fa-solid fa-location-dot text-base text-[var(--color-red)] mt-0.5"></i>
                             <span>{{ $footerAddress }}</span>
                         </li>
                     @endif
                 </ul>
+                @php
+                    $footerSocials = array_filter([
+                        'facebook' => [setting('facebook_url', ''), 'fa-facebook-f'],
+                        'instagram' => [setting('instagram_url', ''), 'fa-instagram'],
+                        'twitter' => [setting('twitter_url', ''), 'fa-x-twitter'],
+                        'youtube' => [setting('youtube_url', ''), 'fa-youtube'],
+                        'tiktok' => [setting('tiktok_url', ''), 'fa-tiktok'],
+                    ], fn ($s) => ! empty($s[0]));
+                @endphp
+                @if ($footerSocials)
+                    <div class="flex items-center gap-3 mt-6">
+                        @foreach ($footerSocials as $socialName => $social)
+                            <a href="{{ $social[0] }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($socialName) }}" class="w-10 h-10 rounded-full bg-white/10 hover:bg-[var(--color-red)] hover:text-white text-white/80 flex items-center justify-center transition"><i class="fa-brands {{ $social[1] }} text-base"></i></a>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             {{-- Quick Links --}}
             <div>
-                <h4 class="eyebrow mb-4">Quick Links</h4>
-                <ul class="space-y-2 text-sm">
+                <h4 class="font-display font-semibold uppercase tracking-[0.14em] text-sm text-[var(--color-red)] mb-5">Quick Links</h4>
+                <ul class="space-y-3 text-[15px]">
                     <li><a href="{{ route('shop') }}" class="hover:text-white transition">Shop</a></li>
                     <li><a href="{{ route('shop', ['sort' => 'newest']) }}" class="hover:text-white transition">New Arrivals</a></li>
                     <li><a href="{{ route('shop', ['sort' => 'best_selling']) }}" class="hover:text-white transition">Best Sellers</a></li>
@@ -63,8 +79,8 @@
 
             {{-- Customer Service --}}
             <div>
-                <h4 class="eyebrow mb-4">Customer Service</h4>
-                <ul class="space-y-2 text-sm">
+                <h4 class="font-display font-semibold uppercase tracking-[0.14em] text-sm text-[var(--color-red)] mb-5">Customer Service</h4>
+                <ul class="space-y-3 text-[15px]">
                     <li><a href="{{ route('order.track') }}" class="hover:text-white transition">Track Order</a></li>
                     <li><a href="{{ route('store.contact') }}" class="hover:text-white transition">Contact Us</a></li>
                     <li><a href="{{ route('faq') }}" class="hover:text-white transition">FAQs</a></li>
@@ -85,21 +101,21 @@
                  "across GB" — and implied COD was tied to that country, which
                  nothing enforces. --}}
             <div>
-                <h4 class="eyebrow mb-4">Payment Method</h4>
+                <h4 class="font-display font-semibold uppercase tracking-[0.14em] text-sm text-[var(--color-red)] mb-5">Payment Method</h4>
 
                 @php($footerPaymentMethods = \App\Models\PaymentMethod::active()->ordered()->get())
 
                 @if ($footerPaymentMethods->isEmpty())
                     <p class="text-sm text-white/50">No payment method is available online right now. Please contact us to arrange payment.</p>
                 @else
-                    <ul class="space-y-2">
+                    <ul class="space-y-3">
                         @foreach ($footerPaymentMethods as $footerMethod)
                             <li>
-                                <div class="flex items-center gap-2">
-                                    <div class="bg-white/10 rounded px-3 py-1.5 text-xs font-semibold text-white border border-white/10">
+                                <div class="flex items-center gap-3">
+                                    <div class="bg-white/10 rounded-lg px-3.5 py-2 text-sm font-semibold text-white border border-white/10">
                                         {{ $footerMethod->is_cod ? 'COD' : \Illuminate\Support\Str::upper($footerMethod->name) }}
                                     </div>
-                                    <span class="text-xs text-white/50">{{ \Illuminate\Support\Str::limit($footerMethod->description, 40) }}</span>
+                                    <span class="text-sm text-white/50">{{ \Illuminate\Support\Str::limit($footerMethod->description, 40) }}</span>
                                 </div>
                             </li>
                         @endforeach
@@ -111,9 +127,9 @@
 
     {{-- Bottom Bar --}}
     <div class="border-t border-white/10">
-        <div class="max-w-full mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+        <div class="max-w-full mx-auto px-6 lg:px-12 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[15px]">
             <p>&copy; {{ date('Y') }} {{ setting('store_name', 'OrbitTech') }}. All rights reserved.</p>
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-6">
                 <a href="{{ route('page.show', 'privacy-policy') }}" class="hover:text-white transition">Privacy Policy</a>
                 <a href="{{ route('page.show', 'terms') }}" class="hover:text-white transition">Terms of Service</a>
                 <!-- <a href="{{ route('page.show', 'refund-policy') }}" class="hover:text-white transition">Refund Policy</a> -->
