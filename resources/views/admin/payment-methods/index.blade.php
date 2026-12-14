@@ -40,7 +40,7 @@
     <div>
         <h1 class="font-display text-2xl font-bold text-[var(--color-ink)]">Payment Methods</h1>
         <p class="text-sm text-[var(--color-steel)] mt-1">
-            Method types include Cash on Delivery, Card Payment, Mobile Wallet, Bank Transfer and PayPal. Names, instructions and availability are configurable.
+            Method types include Cash on Delivery, Card Payment and Mobile Wallet. Names, instructions and availability are configurable.
         </p>
     </div>
     @if($activeFilterCount > 0)
@@ -101,8 +101,6 @@
             <option value="cod" @selected(request('type') === 'cod')>Cash on Delivery</option>
             <option value="card" @selected(request('type') === 'card')>Card Payment</option>
             <option value="mobile_wallet" @selected(request('type') === 'mobile_wallet')>Mobile Wallet</option>
-            <option value="bank_transfer" @selected(request('type') === 'bank_transfer')>Bank Transfer</option>
-            <option value="paypal" @selected(request('type') === 'paypal')>PayPal</option>
             <option value="online" @selected(request('type') === 'online')>Online</option>
         </select>
 

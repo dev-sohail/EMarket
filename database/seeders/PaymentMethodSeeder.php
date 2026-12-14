@@ -75,32 +75,6 @@ class PaymentMethodSeeder extends Seeder
                 'stripe_publishable_key' => null,
                 'stripe_secret_key' => null,
             ],
-            [
-                'name' => 'Bank Transfer',
-                'code' => 'bank_transfer',
-                'is_cod' => false,
-                'is_active' => false,
-                'requires_reference' => true,
-                'sort_order' => 6,
-                'description' => 'Transfer the amount to our bank account shared at order confirmation, then upload your selfie, CNIC photo and transfer screenshot at checkout. Your order will be confirmed after payment verification.',
-                'stripe_enabled' => false,
-                'stripe_sandbox' => false,
-                'stripe_publishable_key' => null,
-                'stripe_secret_key' => null,
-            ],
-            [
-                'name' => 'PayPal',
-                'code' => 'paypal',
-                'is_cod' => false,
-                'is_active' => false,
-                'requires_reference' => true,
-                'sort_order' => 7,
-                'description' => 'Pay via PayPal, then upload your selfie, CNIC photo and transaction screenshot at checkout. Your order will be confirmed after payment verification.',
-                'stripe_enabled' => false,
-                'stripe_sandbox' => false,
-                'stripe_publishable_key' => null,
-                'stripe_secret_key' => null,
-            ],
         ];
 
         foreach ($methods as $method) {
