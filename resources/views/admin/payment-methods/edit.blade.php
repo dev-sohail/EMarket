@@ -126,6 +126,7 @@
                     </label>
                 </div>
 
+                <div id="stripe-fields" class="{{ old('stripe_enabled', $paymentMethod->stripe_enabled) ? '' : 'hidden' }}">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                         <label for="stripe_publishable_key" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Publishable Key</label>
@@ -167,6 +168,7 @@
                     </label>
                     @error('stripe_sandbox') <p class="text-xs text-[var(--color-red)] mt-1">{{ $message }}</p> @enderror
                 </div>
+                </div>
 
                 @error('stripe_keys')
                     <div class="rounded-lg border border-[var(--color-red)] bg-[var(--color-red)]/5 p-4">
@@ -201,9 +203,21 @@ document.addEventListener('DOMContentLoaded', function () {
     const toggle = document.querySelector('input[name="is_active"][type="checkbox"]');
     const label = document.getElementById('availability-label');
     if (toggle && label) {
-        toggle.addEventListener('change', function () {
+        const syncAvailability = function () {
             label.textContent = toggle.checked ? 'Active — offered at checkout' : 'Inactive — hidden from checkout';
-        });
+        };
+        toggle.addEventListener('change', syncAvailability);
+        syncAvailability();
+    }
+
+    const stripeToggle = document.querySelector('input[name="stripe_enabled"][type="checkbox"]');
+    const stripeFields = document.getElementById('stripe-fields');
+    if (stripeToggle && stripeFields) {
+        const syncStripeFields = function () {
+            stripeFields.classList.toggle('hidden', !stripeToggle.checked);
+        };
+        stripeToggle.addEventListener('change', syncStripeFields);
+        syncStripeFields();
     }
 });
 </script>
