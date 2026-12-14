@@ -8,7 +8,7 @@
         <h1 class="font-display text-2xl font-bold text-[var(--color-ink)]">{{ $paymentMethod->name }}</h1>
         <p class="text-sm text-[var(--color-steel)] mt-1">
             <span class="inline-flex items-center rounded-md bg-[var(--color-paper-dim)] px-2 py-0.5 font-mono text-xs text-[var(--color-ink-soft)]">{{ $paymentMethod->code }}</span>
-            <span class="ml-2">{{ $paymentMethod->is_cod ? 'Cash on Delivery' : 'Online' }} · storefront position {{ $paymentMethod->sort_order }}</span>
+            <span class="ml-2">{{ $paymentMethod->typeLabel() }} · storefront position {{ $paymentMethod->sort_order }}</span>
         </p>
     </div>
     <a href="{{ route('admin.payment-methods.index') }}" class="px-4 py-2 rounded-lg border hairline text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper-dim)] transition flex items-center gap-2">
@@ -26,15 +26,19 @@
     <div class="bg-[var(--color-paper)] rounded-lg border hairline p-6">
         <div class="flex items-start gap-3 mb-6 pb-5 border-b hairline">
             <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 {{ $paymentMethod->is_cod ? 'bg-[var(--color-red)]/10 text-[var(--color-red-dark)]' : 'bg-[#635BFF]/10 text-[#635BFF]' }}">
-                <i class="fa-solid {{ $paymentMethod->is_cod ? 'fa-money-bill-wave' : 'fa-globe' }}"></i>
+                <i class="{{ $paymentMethod->typeIcon() }}"></i>
             </div>
             <div>
                 <p class="text-sm font-medium text-[var(--color-ink)]">Checkout behaviour</p>
                 <p class="text-sm text-[var(--color-steel)] mt-0.5">
                     @if($paymentMethod->is_cod)
-                        Customers pay in cash when the order is delivered. The instructions below are shown on the confirmation screen.
+                        Customers pay in cash when the order is delivered. The instructions below are shown at checkout.
+                    @elseif($paymentMethod->stripe_enabled)
+                        Customers pay by card on Stripe's secure page after placing the order. This method never stores raw card data.
+                    @elseif($paymentMethod->requires_reference)
+                        Manual payment: customers upload a selfie, CNIC photo and transaction screenshot at checkout. The order stays Under Verification until you verify the payment from the order page.
                     @else
-                        Records the customer's payment selection and instructions. Card details are collected on Stripe's hosted page — this method never stores raw card data.
+                        Records the customer's payment selection and instructions. No gateway is contacted for this method.
                     @endif
                 </p>
             </div>
@@ -53,7 +57,7 @@
                 <label for="description" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Customer Instructions</label>
                 <textarea name="description" id="description" rows="4" maxlength="1000"
                           class="w-full border hairline rounded-lg bg-[var(--color-paper)] px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)] @error('description') border-[var(--color-red)] @enderror">{{ old('description', $paymentMethod->description ?? '') }}</textarea>
-                <p class="text-xs text-[var(--color-steel)] mt-1">Leave blank to show no instructions. Bank transfer details belong here for the Online method.</p>
+                <p class="text-xs text-[var(--color-steel)] mt-1">Leave blank to show no instructions. Shown to customers next to this method at checkout.</p>
                 @error('description') <p class="text-xs text-[var(--color-red)] mt-1">{{ $message }}</p> @enderror
             </div>
 
@@ -72,13 +76,28 @@
                     <label class="inline-flex items-center gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition has-checked:border-[var(--color-red)]">
                         <input type="checkbox" name="is_active" value="1" {{ old('is_active', $paymentMethod->is_active) ? 'checked' : '' }}
                                class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
-                        <span class="text-sm text-[var(--color-ink)]">
+                        <span class="text-sm text-[var(--color-ink)]" id="availability-label">
                             {{ old('is_active', $paymentMethod->is_active) ? 'Active — offered at checkout' : 'Inactive — hidden from checkout' }}
                         </span>
                     </label>
                     @error('is_active') <p class="text-xs text-[var(--color-red)] mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
+
+            @unless($paymentMethod->is_cod)
+            <div class="mt-5">
+                <input type="hidden" name="requires_reference" value="0">
+                <label class="inline-flex items-start gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition has-checked:border-[var(--color-red)]">
+                    <input type="checkbox" name="requires_reference" value="1" {{ old('requires_reference', $paymentMethod->requires_reference) ? 'checked' : '' }}
+                           class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)] mt-0.5">
+                    <span>
+                        <span class="block text-sm font-medium text-[var(--color-ink)]">Require payment verification documents at checkout</span>
+                        <span class="block text-xs text-[var(--color-steel)] mt-0.5">Customers must upload a selfie, CNIC photo and transaction screenshot. The order is marked Under Verification until you verify the payment from the order page. Ignored while Stripe is enabled below.</span>
+                    </span>
+                </label>
+                @error('requires_reference') <p class="text-xs text-[var(--color-red)] mt-1">{{ $message }}</p> @enderror
+            </div>
+            @endunless
         </div>
     </div>
 
@@ -174,4 +193,18 @@
         <a href="{{ route('admin.payment-methods.index') }}" class="px-4 py-2.5 rounded-lg border hairline text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper-dim)] transition">Cancel</a>
     </div>
 </form>
+
+@push('scripts')
+<script nonce="{{ $cspNonce }}">
+document.addEventListener('DOMContentLoaded', function () {
+    const toggle = document.querySelector('input[name="is_active"][type="checkbox"]');
+    const label = document.getElementById('availability-label');
+    if (toggle && label) {
+        toggle.addEventListener('change', function () {
+            label.textContent = toggle.checked ? 'Active — offered at checkout' : 'Inactive — hidden from checkout';
+        });
+    }
+});
+</script>
+@endpush
 @endsection

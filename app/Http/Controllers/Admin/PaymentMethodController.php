@@ -94,6 +94,7 @@ class PaymentMethodController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['sometimes', 'boolean'],
+            'requires_reference' => ['sometimes', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
             'stripe_enabled' => ['sometimes', 'boolean'],
             'stripe_sandbox' => ['sometimes', 'boolean'],
@@ -104,6 +105,7 @@ class PaymentMethodController extends Controller
         $data = $validator->validate();
 
         $data['is_active'] = $request->boolean('is_active');
+        $data['requires_reference'] = $request->boolean('requires_reference');
         $data['sort_order'] = $data['sort_order'] ?? $paymentMethod->sort_order;
         $data['stripe_enabled'] = $request->boolean('stripe_enabled');
         $data['stripe_sandbox'] = $request->boolean('stripe_sandbox');
