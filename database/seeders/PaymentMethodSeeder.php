@@ -11,15 +11,15 @@ class PaymentMethodSeeder extends Seeder
     {
         $methods = [
             [
-                'name' => 'EasyPaisa / JazzCash / Bank Transfer',
+                'name' => 'Credit / Debit Card (Stripe)',
                 'code' => 'online',
                 'is_cod' => false,
                 'is_active' => true,
                 'requires_reference' => false,
                 'sort_order' => 1,
-                'description' => 'Pay via EasyPaisa, JazzCash, or Pakistan bank transfer after shop/WhatsApp verification. No COD, no online card payments.',
-                'stripe_enabled' => false,
-                'stripe_sandbox' => false,
+                'description' => 'Pay securely online by debit or credit card via Stripe.',
+                'stripe_enabled' => true,
+                'stripe_sandbox' => true,
                 'stripe_publishable_key' => null,
                 'stripe_secret_key' => null,
             ],
