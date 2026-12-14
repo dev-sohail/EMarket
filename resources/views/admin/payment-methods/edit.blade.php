@@ -84,7 +84,7 @@
                 </div>
             </div>
 
-            @unless($paymentMethod->is_cod)
+            @if(! $paymentMethod->is_cod && ! in_array($paymentMethod->code, ['online', 'card'], true))
             <div class="mt-5">
                 <input type="hidden" name="requires_reference" value="0">
                 <label class="inline-flex items-start gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition has-checked:border-[var(--color-red)]">
@@ -92,16 +92,16 @@
                            class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)] mt-0.5">
                     <span>
                         <span class="block text-sm font-medium text-[var(--color-ink)]">Require payment verification documents at checkout</span>
-                        <span class="block text-xs text-[var(--color-steel)] mt-0.5">Customers must upload a selfie, CNIC photo and transaction screenshot. The order is marked Under Verification until you verify the payment from the order page. Ignored while Stripe is enabled below.</span>
+                        <span class="block text-xs text-[var(--color-steel)] mt-0.5">Customers must upload a selfie, CNIC photo and transaction screenshot. The order is marked Under Verification until you verify the payment from the order page.</span>
                     </span>
                 </label>
                 @error('requires_reference') <p class="text-xs text-[var(--color-red)] mt-1">{{ $message }}</p> @enderror
             </div>
-            @endunless
+            @endif
         </div>
     </div>
 
-    @unless($paymentMethod->is_cod)
+    @if(in_array($paymentMethod->code, ['online', 'card'], true))
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-6">
             <div class="flex items-start gap-3 mb-6 pb-5 border-b hairline">
                 <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-[#635BFF]/10 text-[#635BFF]">
@@ -183,7 +183,8 @@
                 @enderror
             </div>
         </div>
-    @endunless
+    </div>
+    @endif
 
     <div class="flex flex-wrap items-center gap-3">
         <button type="submit" class="px-5 py-2.5 rounded-lg bg-[var(--color-red)] text-white text-sm font-medium hover:bg-[var(--color-red-dark)] transition flex items-center gap-2">
