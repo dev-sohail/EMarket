@@ -10,6 +10,7 @@ use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\CustomerAddress;
 use App\Models\Order;
+use App\Models\OrderStatusHistory;
 use App\Models\PaymentMethod;
 use App\Models\ShippingMethod;
 use App\Services\Cart\CartService;
@@ -170,6 +171,8 @@ class CheckoutController extends Controller implements HasMiddleware
 
             $order = $this->checkoutService->process($data);
 
+            $this->attachManualVerification($request, $order);
+
             if (! $customer) {
                 $response = redirect()->route('checkout.success', $order->order_number)
                     ->with('success', 'Order placed successfully!')
@@ -206,6 +209,49 @@ class CheckoutController extends Controller implements HasMiddleware
             return back()->withInput()
                 ->with('error', 'We encountered an error while processing your order. Please check all information and try again, or contact our support team for assistance.');
         }
+    }
+
+    /**
+     * Manual payment methods (EasyPaisa, JazzCash, bank transfer, PayPal)
+     * require the customer to upload a selfie, CNIC photo and transaction
+     * screenshot at checkout. The files stay on the private disk and the
+     * order moves to under_verification until an admin verifies payment.
+     */
+    private function attachManualVerification(CheckoutRequest $request, Order $order): void
+    {
+        $method = PaymentMethod::where('code', $order->payment_method)->first();
+
+        if (! $method || ! $method->requires_reference || $method->is_cod || $method->stripe_enabled) {
+            return;
+        }
+
+        $paths = [];
+
+        foreach ([
+            'payment_selfie' => 'verification_selfie',
+            'payment_cnic' => 'verification_cnic',
+            'payment_screenshot' => 'verification_screenshot',
+        ] as $field => $column) {
+            if ($request->hasFile($field)) {
+                $paths[$column] = $request->file($field)->store("order-verification/{$order->getKey()}", 'local');
+            }
+        }
+
+        if ($paths === []) {
+            return;
+        }
+
+        $previousStatus = $order->status->value;
+        $paths['status'] = OrderStatus::UnderVerification->value;
+        $order->update($paths);
+
+        OrderStatusHistory::create([
+            'order_id' => $order->getKey(),
+            'from_status' => $previousStatus,
+            'to_status' => OrderStatus::UnderVerification->value,
+            'note' => 'Awaiting manual payment verification (selfie, CNIC and transaction screenshot received).',
+            'changed_by' => null,
+        ]);
     }
 
     public function generatePdf(Request $request): JsonResponse

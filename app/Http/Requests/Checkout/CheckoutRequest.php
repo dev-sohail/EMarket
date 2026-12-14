@@ -17,6 +17,15 @@ class CheckoutRequest extends FormRequest
     {
         $isGuest = ! auth()->check();
 
+        $selectedMethod = $this->filled('payment_method')
+            ? PaymentMethod::where('code', $this->input('payment_method'))->first()
+            : null;
+
+        $needsVerification = $selectedMethod
+            && $selectedMethod->requires_reference
+            && ! $selectedMethod->is_cod
+            && ! $selectedMethod->stripe_enabled;
+
         return [
             'name' => [Rule::requiredIf($isGuest), 'nullable', 'string', 'max:255'],
             'email' => [Rule::requiredIf($isGuest), 'nullable', 'email', 'max:255'],
@@ -40,6 +49,10 @@ class CheckoutRequest extends FormRequest
             'coupon_code' => ['nullable', 'string', 'max:50'],
             'idempotency_key' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:1000'],
+
+            'payment_selfie' => [Rule::requiredIf($needsVerification), 'nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'payment_cnic' => [Rule::requiredIf($needsVerification), 'nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'payment_screenshot' => [Rule::requiredIf($needsVerification), 'nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
         ];
     }
 
@@ -93,6 +106,10 @@ class CheckoutRequest extends FormRequest
             'payment_method.required' => 'Please select a payment method.',
             'payment_method.exists' => 'Selected payment method is no longer available. Please choose another.',
 
+            'payment_selfie.required' => 'Please upload a selfie for payment verification.',
+            'payment_cnic.required' => 'Please upload a photo of your CNIC / ID card for payment verification.',
+            'payment_screenshot.required' => 'Please upload your payment transaction screenshot.',
+
             'notes.max' => 'Order notes cannot exceed 1000 characters.',
         ];
     }
@@ -107,6 +124,9 @@ class CheckoutRequest extends FormRequest
             'shipping_phone' => 'phone number',
             'shipping_method_id' => 'shipping method',
             'payment_method' => 'payment method',
+            'payment_selfie' => 'selfie',
+            'payment_cnic' => 'CNIC / ID card',
+            'payment_screenshot' => 'payment screenshot',
         ];
     }
 }

@@ -66,7 +66,7 @@
             <form method="POST" action="{{ route('admin.orders.status', $order->getKey()) }}" class="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-3">
                 @csrf @method('PUT')
                 <select name="status" class="border hairline bg-white px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-ink)] @error('status') border-[var(--color-red)] @enderror min-w-[180px]">
-                    @foreach(['pending','confirmed','processing','ready_to_ship','shipped','out_for_delivery','delivered','cancelled'] as $s)
+                    @foreach(['pending','under_verification','confirmed','processing','ready_to_ship','shipped','out_for_delivery','delivered','cancelled'] as $s)
                         <option value="{{ $s }}" {{ $order->status?->value === $s ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $s)) }}</option>
                     @endforeach
                 </select>
@@ -186,6 +186,41 @@
                         <span>Payment Date:</span>
                         <span class="font-medium text-[var(--color-ink)]">{{ $order->payment_date->format('F j, Y g:i A') }}</span>
                     </div>
+                    @endif
+                    @if($order->verification_selfie || $order->verification_cnic || $order->verification_screenshot)
+                    <hr class="border-[var(--color-paper-dim)]">
+                    <div>
+                        <span class="font-medium text-[var(--color-ink)]">Payment Verification Documents:</span>
+                    </div>
+                    <div class="flex flex-wrap gap-4">
+                        @foreach([['selfie', 'Selfie', 'verification_selfie'], ['cnic', 'CNIC', 'verification_cnic'], ['screenshot', 'Screenshot', 'verification_screenshot']] as [$docType, $docLabel, $docColumn])
+                            @if($order->{$docColumn})
+                                <a href="{{ route('admin.orders.verificationFile', [$order->getKey(), $docType]) }}" target="_blank" class="block text-center">
+                                    <img src="{{ route('admin.orders.verificationFile', [$order->getKey(), $docType]) }}" alt="{{ $docLabel }}" class="h-24 w-24 object-cover rounded border hairline mb-1">
+                                    <span class="text-xs text-[var(--color-steel)]">{{ $docLabel }}</span>
+                                </a>
+                            @endif
+                        @endforeach
+                    </div>
+                    @if($order->payment_verified_at)
+                    <div class="flex justify-between">
+                        <span>Payment Verified:</span>
+                        <span class="font-medium text-[var(--color-ink)]">{{ $order->payment_verified_at->format('F j, Y g:i A') }}</span>
+                    </div>
+                    @elseif($order->status?->value === 'under_verification')
+                    <div class="flex flex-col xl:flex-row gap-3 pt-1">
+                        <form method="POST" action="{{ route('admin.orders.verifyPayment', $order->getKey()) }}" class="flex gap-2">
+                            @csrf
+                            <input type="text" name="note" placeholder="Note (optional)" class="border hairline bg-white px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-ink)] min-w-[160px]">
+                            <button type="submit" class="bg-[#1B7A43] text-white px-4 py-2 rounded text-sm font-medium hover:opacity-90 whitespace-nowrap">Verify Payment</button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.orders.rejectPayment', $order->getKey()) }}" class="flex gap-2">
+                            @csrf
+                            <input type="text" name="reason" placeholder="Reject reason (optional)" class="border hairline bg-white px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-ink)] min-w-[160px]">
+                            <button type="submit" class="border border-[var(--color-red)] text-[var(--color-red)] px-4 py-2 rounded text-sm font-medium hover:bg-[var(--color-red)] hover:text-white whitespace-nowrap transition">Reject Payment</button>
+                        </form>
+                    </div>
+                    @endif
                     @endif
                     <hr class="border-[var(--color-paper-dim)]">
                     <div class="flex justify-between">

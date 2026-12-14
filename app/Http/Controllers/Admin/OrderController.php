@@ -10,6 +10,8 @@ use App\Models\Setting;
 use App\Services\Order\OrderService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class OrderController extends Controller
 {
@@ -74,7 +76,7 @@ class OrderController extends Controller
     {
         $this->authorizeAdmin('orders.update');
         $request->validate([
-            'status' => 'required|in:pending,confirmed,processing,ready_to_ship,shipped,out_for_delivery,delivered,cancelled',
+            'status' => 'required|in:pending,under_verification,confirmed,processing,ready_to_ship,shipped,out_for_delivery,delivered,cancelled',
             'note' => 'nullable|string|max:500',
         ]);
 
@@ -91,6 +93,88 @@ class OrderController extends Controller
         }
 
         return back()->with('success', 'Order status updated successfully.');
+    }
+
+    public function verifyPayment(Request $request, Order $order)
+    {
+        $this->authorizeAdmin('orders.update');
+
+        $request->validate([
+            'note' => 'nullable|string|max:500',
+        ]);
+
+        try {
+            DB::transaction(function () use ($request, $order) {
+                $this->orderService->updateStatus(
+                    $order->getKey(),
+                    OrderStatus::Confirmed->value,
+                    $request->input('note') ?: 'Manual payment verified from customer documents.'
+                );
+
+                $order->update([
+                    'payment_status' => PaymentStatus::Paid->value,
+                    'payment_verified_at' => now(),
+                    'payment_verified_by' => Auth::id(),
+                ]);
+            });
+        } catch (\Exception $e) {
+            report($e);
+
+            return back()->with('error', 'Failed to verify payment. Please try again.');
+        }
+
+        return back()->with('success', 'Payment verified and order confirmed.');
+    }
+
+    public function rejectPayment(Request $request, Order $order)
+    {
+        $this->authorizeAdmin('orders.update');
+
+        $request->validate([
+            'reason' => 'nullable|string|max:500',
+        ]);
+
+        try {
+            $note = 'Manual payment verification rejected.';
+            if ($request->filled('reason')) {
+                $note .= ' Reason: '.$request->input('reason');
+            }
+
+            $this->orderService->updateStatus(
+                $order->getKey(),
+                OrderStatus::Cancelled->value,
+                $note
+            );
+        } catch (\Exception $e) {
+            report($e);
+
+            return back()->with('error', 'Failed to reject payment. Please try again.');
+        }
+
+        return back()->with('success', 'Payment rejected and order cancelled.');
+    }
+
+    public function verificationFile(Order $order, string $type)
+    {
+        $this->authorizeAdmin('orders.view');
+
+        $columns = [
+            'selfie' => 'verification_selfie',
+            'cnic' => 'verification_cnic',
+            'screenshot' => 'verification_screenshot',
+        ];
+
+        if (! isset($columns[$type])) {
+            abort(404);
+        }
+
+        $path = $order->{$columns[$type]};
+
+        if (! $path || ! Storage::disk('local')->exists($path)) {
+            abort(404);
+        }
+
+        return Storage::disk('local')->response($path);
     }
 
     public function cancel(Order $order)

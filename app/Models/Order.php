@@ -71,6 +71,11 @@ class Order extends PrefixedModel
         'carrier',
         'fulfillment_status',
         'shipping_info',
+        'verification_selfie',
+        'verification_cnic',
+        'verification_screenshot',
+        'payment_verified_at',
+        'payment_verified_by',
     ];
 
     protected function casts(): array
@@ -88,6 +93,7 @@ class Order extends PrefixedModel
             'payment_status' => PaymentStatus::class,
             'fulfillment_status' => FulfillmentStatus::class,
             'shipping_info' => 'json',
+            'payment_verified_at' => 'datetime',
             'deleted_at' => 'datetime',
         ];
     }

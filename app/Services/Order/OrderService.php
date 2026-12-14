@@ -48,7 +48,8 @@ class OrderService
      * approval can hand it back a free, restocking cancellation.
      */
     private const ALLOWED_TRANSITIONS = [
-        'pending' => ['confirmed', 'processing', 'cancelled'],
+        'pending' => ['under_verification', 'confirmed', 'processing', 'cancelled'],
+        'under_verification' => ['confirmed', 'cancelled'],
         'confirmed' => ['processing', 'cancelled'],
         'processing' => ['ready_to_ship', 'cancelled'],
         'ready_to_ship' => ['shipped', 'cancelled'],

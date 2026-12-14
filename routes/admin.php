@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\ChatShopController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DataExportController;
 use App\Http\Controllers\Admin\EnquiryController;
 use App\Http\Controllers\Admin\Erp\AccountController;
 use App\Http\Controllers\Admin\Erp\AttachmentController;
@@ -157,6 +158,9 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('admin.orders.show');
     Route::put('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('admin.orders.status');
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('admin.orders.cancel');
+    Route::post('/orders/{order}/verify-payment', [OrderController::class, 'verifyPayment'])->name('admin.orders.verifyPayment');
+    Route::post('/orders/{order}/reject-payment', [OrderController::class, 'rejectPayment'])->name('admin.orders.rejectPayment');
+    Route::get('/orders/{order}/verification-file/{type}', [OrderController::class, 'verificationFile'])->name('admin.orders.verificationFile');
     Route::get('/orders/{order}/print', [OrderController::class, 'printOrder'])->name('admin.orders.print');
 
     // Order Processor
@@ -363,8 +367,8 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     Route::put('/settings', [SettingController::class, 'update'])->name('admin.settings.update');
 
     // Data Export (strict, audited)
-    Route::get('/data-export', [\App\Http\Controllers\Admin\DataExportController::class, 'index'])->name('admin.data-export.index');
-    Route::post('/data-export', [\App\Http\Controllers\Admin\DataExportController::class, 'export'])->name('admin.data-export.export')->middleware('throttle:3,60');
+    Route::get('/data-export', [DataExportController::class, 'index'])->name('admin.data-export.index');
+    Route::post('/data-export', [DataExportController::class, 'export'])->name('admin.data-export.export')->middleware('throttle:3,60');
 
     // Chat Shop
     Route::get('/chat-shop', [ChatShopController::class, 'index'])->name('admin.chat-shop.index');

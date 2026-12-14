@@ -11,6 +11,7 @@
             $isFailed = $order->payment_status?->value === 'failed' || $order->payment_status?->value === 'cancelled';
             $isPendingOnline = $order->payment_method === 'online' && $order->payment_status?->value === 'pending';
             $isCOD = $order->payment_method === 'cash_on_delivery';
+            $isUnderVerification = $order->status?->value === 'under_verification';
         @endphp
 
         @if($isPaid)
@@ -179,7 +180,13 @@
                         <div class="w-6 h-6 rounded-full bg-[var(--color-ink-soft)] text-white flex items-center justify-center text-xs flex-shrink-0 mt-0.5">2</div>
                         <p>If you encounter issues, you can choose a different payment method.</p>
                     </div>
-                @elseif($isCOD)
+        @elseif($isUnderVerification)
+            <div class="w-20 h-20 border-2 border-[var(--color-red)] rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fa-solid fa-clock text-4xl text-[var(--color-red)]"></i>
+            </div>
+            <h1 class="font-display text-3xl font-bold text-[var(--color-ink)] mb-2">Order Under Verification</h1>
+            <p class="text-[var(--color-steel)]">Thank you! We have received your payment documents. Our team will verify your payment and confirm your order shortly — you can track the status with your order number.</p>
+        @elseif($isCOD)
                     <div class="flex items-start gap-3">
                         <div class="w-6 h-6 rounded-full bg-[var(--color-red)] text-white flex items-center justify-center text-xs flex-shrink-0 mt-0.5">1</div>
                         <p>We'll review your order and confirm it within <span class="font-medium text-[var(--color-ink)]">24 hours</span>.</p>
