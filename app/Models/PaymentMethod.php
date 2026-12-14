@@ -79,6 +79,7 @@ class PaymentMethod extends PrefixedModel
 
         return match ($this->code) {
             'easypaisa', 'jazzcash' => 'mobile_wallet',
+            'whatsapp' => 'whatsapp_inquiry',
             'card' => 'card',
             default => $this->stripe_enabled ? 'card' : 'online',
         };
@@ -90,6 +91,7 @@ class PaymentMethod extends PrefixedModel
             'cod' => 'Cash on Delivery',
             'card' => 'Card Payment',
             'mobile_wallet' => 'Mobile Wallet',
+            'whatsapp_inquiry' => 'WhatsApp Inquiry',
             default => 'Online',
         };
     }
@@ -100,6 +102,7 @@ class PaymentMethod extends PrefixedModel
             'cod' => 'fa-solid fa-money-bill-wave',
             'card' => 'fa-solid fa-credit-card',
             'mobile_wallet' => 'fa-solid fa-mobile-screen-button',
+            'whatsapp_inquiry' => 'fa-brands fa-whatsapp',
             default => 'fa-solid fa-globe',
         };
     }

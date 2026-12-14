@@ -38,6 +38,15 @@
             </div>
             <h1 class="font-display text-3xl font-bold text-[var(--color-ink)] mb-2">Order Placed Successfully!</h1>
             <p class="text-[var(--color-steel)]">Your order has been placed. We'll confirm it within 24 hours.</p>
+        @elseif($order->payment_method === 'whatsapp')
+            <div class="w-20 h-20 border-2 border-[#1B7A43] rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fa-brands fa-whatsapp text-4xl text-[#1B7A43]"></i>
+            </div>
+            <h1 class="font-display text-3xl font-bold text-[var(--color-ink)] mb-2">Complete Your Order on WhatsApp</h1>
+            <p class="text-[var(--color-steel)]">Your order has been placed. Please message us on WhatsApp to confirm your payment — we will guide you through EasyPaisa, JazzCash or bank transfer and confirm your order right away.</p>
+            <a href="https://wa.me/923045080004?text={{ urlencode('Hello OrbitTech! I just placed order '.$order->order_number.' on your website. I would like to complete the payment.') }}" target="_blank" rel="noopener" class="btn btn-primary inline-flex items-center gap-2 mt-5">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Chat on WhatsApp
+            </a>
         @else
             <div class="w-20 h-20 border-2 border-[#1B7A43] rounded-full flex items-center justify-center mx-auto mb-6">
                 <i class="fa-solid fa-check text-4xl text-[#1B7A43]"></i>

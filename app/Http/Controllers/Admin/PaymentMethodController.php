@@ -23,7 +23,7 @@ class PaymentMethodController extends Controller
         $request->validate([
             'search' => 'nullable|string|max:255',
             'status' => 'nullable|in:active,inactive',
-            'type' => 'nullable|in:cod,card,mobile_wallet,online',
+            'type' => 'nullable|in:cod,card,mobile_wallet,whatsapp_inquiry,online',
             'sort_by' => 'nullable|in:_id,name,code,sort_order,created_at,updated_at',
             'sort_dir' => 'nullable|in:asc,desc',
         ]);
@@ -49,6 +49,8 @@ class PaymentMethodController extends Controller
                 $query->where('is_cod', 0)->where('stripe_enabled', 1);
             } elseif ($type === 'mobile_wallet') {
                 $query->whereIn('code', ['easypaisa', 'jazzcash']);
+            } elseif ($type === 'whatsapp_inquiry') {
+                $query->where('code', 'whatsapp');
             } else {
                 $query->where('is_cod', 0);
             }

@@ -62,6 +62,19 @@ class PaymentMethodSeeder extends Seeder
                 'stripe_publishable_key' => null,
                 'stripe_secret_key' => null,
             ],
+            [
+                'name' => 'Inquiry on WhatsApp',
+                'code' => 'whatsapp',
+                'is_cod' => false,
+                'is_active' => true,
+                'requires_reference' => false,
+                'sort_order' => 5,
+                'description' => 'Place your order, then message us on WhatsApp at +92 304 5080004 to confirm payment. We will guide you through EasyPaisa, JazzCash or bank transfer.',
+                'stripe_enabled' => false,
+                'stripe_sandbox' => false,
+                'stripe_publishable_key' => null,
+                'stripe_secret_key' => null,
+            ],
         ];
 
         foreach ($methods as $method) {
