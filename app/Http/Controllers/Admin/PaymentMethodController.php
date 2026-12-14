@@ -23,7 +23,7 @@ class PaymentMethodController extends Controller
         $request->validate([
             'search' => 'nullable|string|max:255',
             'status' => 'nullable|in:active,inactive',
-            'type' => 'nullable|in:cod,online',
+            'type' => 'nullable|in:cod,card,mobile_wallet,bank_transfer,paypal,online',
             'sort_by' => 'nullable|in:_id,name,code,sort_order,created_at,updated_at',
             'sort_dir' => 'nullable|in:asc,desc',
         ]);
@@ -43,7 +43,19 @@ class PaymentMethodController extends Controller
         }
 
         if ($type = $request->input('type')) {
-            $query->where('is_cod', $type === 'cod' ? 1 : 0);
+            if ($type === 'cod') {
+                $query->where('is_cod', 1);
+            } elseif ($type === 'card') {
+                $query->where('is_cod', 0)->where('stripe_enabled', 1);
+            } elseif ($type === 'mobile_wallet') {
+                $query->whereIn('code', ['easypaisa', 'jazzcash']);
+            } elseif ($type === 'bank_transfer') {
+                $query->where('code', 'bank_transfer');
+            } elseif ($type === 'paypal') {
+                $query->where('code', 'paypal');
+            } else {
+                $query->where('is_cod', 0);
+            }
         }
 
         $sortBy = $request->input('sort_by', 'sort_order');

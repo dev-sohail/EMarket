@@ -66,6 +66,50 @@ class PaymentMethod extends PrefixedModel
         return $query->orderBy('sort_order');
     }
 
+    /**
+     * Display/business type derived from the method code. Only two gateway
+     * behaviours exist in checkout (COD vs online), but the admin list and
+     * filters present the concrete type (card, mobile wallet, …).
+     */
+    public function typeKey(): string
+    {
+        if ($this->is_cod) {
+            return 'cod';
+        }
+
+        return match ($this->code) {
+            'easypaisa', 'jazzcash' => 'mobile_wallet',
+            'bank_transfer' => 'bank_transfer',
+            'paypal' => 'paypal',
+            'card' => 'card',
+            default => $this->stripe_enabled ? 'card' : 'online',
+        };
+    }
+
+    public function typeLabel(): string
+    {
+        return match ($this->typeKey()) {
+            'cod' => 'Cash on Delivery',
+            'card' => 'Card Payment',
+            'mobile_wallet' => 'Mobile Wallet',
+            'bank_transfer' => 'Bank Transfer',
+            'paypal' => 'PayPal',
+            default => 'Online',
+        };
+    }
+
+    public function typeIcon(): string
+    {
+        return match ($this->typeKey()) {
+            'cod' => 'fa-solid fa-money-bill-wave',
+            'card' => 'fa-solid fa-credit-card',
+            'mobile_wallet' => 'fa-solid fa-mobile-screen-button',
+            'bank_transfer' => 'fa-solid fa-building-columns',
+            'paypal' => 'fa-brands fa-paypal',
+            default => 'fa-solid fa-globe',
+        };
+    }
+
     protected function getIdPrefix(): string
     {
         return 'pym';
