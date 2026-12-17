@@ -93,9 +93,13 @@
                             <div id="image-item-new-{{ $i }}" class="group relative bg-[var(--color-paper)] border hairline border-dashed rounded-lg p-3 hover:border-[var(--color-line)] transition-colors">
                                 <div class="flex items-start gap-3">
                                     <div class="w-20 h-14 flex-shrink-0 rounded border hairline relative overflow-hidden bg-[var(--color-paper-dim)]">
-                                        <input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" data-action="preview-new-image" data-index="{{ $i }}">
-                                        <div id="new-image-preview-{{ $i }}" class="w-full h-full flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden">
-                                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                        <label class="absolute inset-0 w-full h-full cursor-pointer flex flex-col items-center justify-center gap-2 bg-[var(--color-paper-dim)]/50 hover:bg-[var(--color-paper-dim)]/80 transition-colors" for="new-image-{{ $i }}">
+                                            <svg class="w-8 h-8 text-[var(--color-steel)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                            <span class="text-[10px] text-[var(--color-steel)] font-medium">Click to upload</span>
+                                        </label>
+                                        <input type="file" id="new-image-{{ $i }}" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" data-action="preview-new-image" data-index="{{ $i }}">
+                                        <div id="new-image-preview-{{ $i }}" class="absolute inset-0 w-full h-full flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden hidden">
+                                            <img src="" alt="Preview" class="w-full h-full object-cover">
                                         </div>
                                     </div>
 

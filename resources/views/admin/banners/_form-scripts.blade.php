@@ -242,9 +242,13 @@ addImageBtn.addEventListener('click', function () {
     div.innerHTML = '' +
         '<div class="flex items-start gap-3">' +
         '  <div class="w-20 h-14 flex-shrink-0 rounded border hairline relative overflow-hidden bg-[var(--color-paper-dim)]">' +
-        '    <input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" data-action="preview-dyn-image">' +
-        '    <div class="w-full h-full flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden" id="preview-' + div.id + '">' +
-        '      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>' +
+        '    <label class="absolute inset-0 w-full h-full cursor-pointer flex flex-col items-center justify-center gap-2 bg-[var(--color-paper-dim)]/50 hover:bg-[var(--color-paper-dim)]/80 transition-colors" for="new-image-dyn-' + idx + '">' +
+        '      <svg class="w-8 h-8 text-[var(--color-steel)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>' +
+        '      <span class="text-[10px] text-[var(--color-steel)] font-medium">Click to upload</span>' +
+        '    </label>' +
+        '    <input type="file" id="new-image-dyn-' + idx + '" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" data-action="preview-dyn-image">' +
+        '    <div class="absolute inset-0 w-full h-full flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden hidden" id="preview-' + div.id + '">' +
+        '      <img src="" alt="Preview" class="w-full h-full object-cover">' +
         '    </div>' +
         '  </div>' +
         '  <div class="flex-1 min-w-0 space-y-2">' +
@@ -266,22 +270,58 @@ addImageBtn.addEventListener('click', function () {
 function previewDynImage(input, divId) {
     const file = input.files[0];
     const preview = document.getElementById('preview-' + divId);
+    const label = preview.previousElementSibling;
 
     if (!file) {
-        preview.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>';
+        preview.classList.add('hidden');
+        label.classList.remove('hidden');
         return;
     }
 
     const reader = new FileReader();
     reader.onload = function (loadEvent) {
-        preview.innerHTML = '<img src="' + loadEvent.target.result + '" alt="Preview" class="w-16 h-12 object-cover rounded border hairline">';
+        preview.innerHTML = '<img src="' + loadEvent.target.result + '" alt="Preview" class="w-full h-full object-cover">';
+        preview.classList.remove('hidden');
+        label.classList.add('hidden');
     };
     reader.readAsDataURL(file);
 }
 
-function removeDynImage(divId) {
-    const el = document.getElementById(divId);
-    if (el) el.remove();
+function previewNewImage(input, index) {
+    const item = document.getElementById('image-item-new-' + index);
+    if (!item) return;
+    const preview = item.querySelector('[id^="new-image-preview-"]');
+    const label = preview.previousElementSibling;
+    const file = input.files[0];
+
+    if (!file) {
+        preview.classList.add('hidden');
+        label.classList.remove('hidden');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (loadEvent) {
+        preview.innerHTML = '<img src="' + loadEvent.target.result + '" alt="Preview" class="w-full h-full object-cover">';
+        preview.classList.remove('hidden');
+        label.classList.add('hidden');
+    };
+    reader.readAsDataURL(file);
+}
+
+function previewReplaceImage(input, index) {
+    const item = document.getElementById('image-item-' + index);
+    if (!item) return;
+    const img = item.querySelector('img');
+    const file = input.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function (loadEvent) {
+        img.src = loadEvent.target.result;
+    };
+    reader.readAsDataURL(file);
 }
 
 // Delegated handlers (no inline on* attributes, per CSP). The list element
