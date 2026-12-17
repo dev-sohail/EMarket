@@ -56,38 +56,67 @@
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Banner Images <span class="image-required text-[var(--color-red)]">*</span></label>
                         <span class="text-xs text-[var(--color-steel)] font-normal">Up to 5 images for hero carousel</span>
                     </div>
-                    <div id="images-list" class="space-y-2">
+                    <div id="images-list" class="space-y-3">
                         @foreach($existingImages as $idx => $imgPath)
-                            <div id="image-item-{{ $idx }}" class="group relative flex items-center gap-3 px-3 py-2 bg-[var(--color-paper-dim)] border hairline rounded-lg">
-                                <button type="button" data-action="remove-image" data-index="{{ $idx }}" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] transition-colors" title="Remove image">×</button>
-                                <input type="hidden" name="existing_images[{{ $idx }}]" value="{{ $imgPath }}">
-                                <img src="{{ asset('storage/' . $imgPath) }}" alt="Banner image {{ $idx + 1 }}" class="w-16 h-12 object-cover rounded border hairline flex-shrink-0">
-                                <div class="flex-1 min-w-0">
-                                    <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Image {{ $idx + 1 }}</label>
-                                    <input type="number" name="image_timedelay[{{ $idx }}]" value="{{ old('image_timedelay.' . $idx, $existingTimedelay) }}" min="1000" max="300000" step="1000" class="w-24 border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000ms">
+                            <div id="image-item-{{ $idx }}" class="group relative bg-[var(--color-paper)] border hairline rounded-lg p-3">
+                                <div class="flex items-start gap-3">
+                                    <button type="button" data-action="remove-image" data-index="{{ $idx }}" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] transition-colors mt-1" title="Remove image">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    </button>
+
+                                    <div class="w-20 h-14 flex-shrink-0 rounded border hairline overflow-hidden bg-[var(--color-paper-dim)] relative">
+                                        <img src="{{ asset('storage/' . $imgPath) }}" alt="Banner image {{ $idx + 1 }}" class="w-full h-full object-cover">
+                                    </div>
+
+                                    <div class="flex-1 min-w-0 space-y-2">
+                                        <div class="flex items-center gap-2">
+                                            <label class="text-[10px] uppercase tracking-wider text-[var(--color-steel)] font-medium">Image {{ $idx + 1 }}</label>
+                                            <span class="px-2 py-0.5 text-[10px] bg-[var(--color-red)]/10 text-[var(--color-red)] rounded">Existing</span>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-28">
+                                                <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Duration (ms)</label>
+                                                <input type="number" name="image_timedelay[{{ $idx }}]" value="{{ old('image_timedelay.' . $idx, $existingTimedelay) }}" min="1000" max="300000" step="1000" class="w-full border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000">
+                                            </div>
+                                            <button type="button" data-action="replace-image" data-index="{{ $idx }}" class="text-xs bg-white border hairline rounded px-3 py-1.5 text-[var(--color-ink-soft)] hover:bg-[var(--color-line)] transition whitespace-nowrap">
+                                                <svg class="w-3.5 h-3.5 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                                Replace
+                                            </button>
+                                            <input type="file" name="replace_images[{{ $idx }}]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="hidden" data-action="preview-replace-image" data-index="{{ $idx }}">
+                                        </div>
+                                    </div>
                                 </div>
-                                <button type="button" data-action="replace-image" data-index="{{ $idx }}" class="text-xs bg-white border hairline rounded px-2 py-1 text-[var(--color-ink-soft)] hover:bg-[var(--color-line)] transition">
-                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                                    Replace
-                                </button>
-                                <input type="file" name="replace_images[{{ $idx }}]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="hidden" data-action="preview-replace-image" data-index="{{ $idx }}">
+                                <input type="hidden" name="existing_images[{{ $idx }}]" value="{{ $imgPath }}">
                             </div>
                         @endforeach
                         @for($i = count($existingImages); $i < min(5, count($existingImages) + 2); $i++)
-                            <div id="image-item-new-{{ $i }}" class="group relative flex items-center gap-3 px-3 py-2 bg-[var(--color-paper-dim)] border hairline rounded-lg border-dashed hover:border-[var(--color-line)] transition-colors">
-                                <input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" data-action="preview-new-image" data-index="{{ $i }}">
-                                <div class="flex-1 min-w-0">
-                                    <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Image {{ $i + 1 }}</label>
-                                    <input type="number" name="image_timedelay[]" value="{{ old('image_timedelay.' . $i, $existingTimedelay) }}" min="1000" max="300000" step="1000" class="w-24 border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000ms">
-                                </div>
-                                <div class="w-16 h-12 rounded border hairline flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden" id="new-image-preview-{{ $i }}">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            <div id="image-item-new-{{ $i }}" class="group relative bg-[var(--color-paper)] border hairline border-dashed rounded-lg p-3 hover:border-[var(--color-line)] transition-colors">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-20 h-14 flex-shrink-0 rounded border hairline relative overflow-hidden bg-[var(--color-paper-dim)]">
+                                        <input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" data-action="preview-new-image" data-index="{{ $i }}">
+                                        <div id="new-image-preview-{{ $i }}" class="w-full h-full flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden">
+                                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex-1 min-w-0 space-y-2">
+                                        <div class="flex items-center gap-2">
+                                            <label class="text-[10px] uppercase tracking-wider text-[var(--color-steel)] font-medium">Image {{ $i + 1 }}</label>
+                                            <span class="px-2 py-0.5 text-[10px] bg-[var(--color-ink-soft)]/10 text-[var(--color-ink-soft)] rounded">New</span>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-28">
+                                                <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Duration (ms)</label>
+                                                <input type="number" name="image_timedelay[]" value="{{ old('image_timedelay.' . $i, $existingTimedelay) }}" min="1000" max="300000" step="1000" class="w-full border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000">
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         @endfor
                     </div>
-                    <button type="button" id="add-image-btn" class="w-full py-2 border border-[var(--color-line)] border-dashed rounded-lg text-xs text-[var(--color-ink-soft)] hover:bg-[var(--color-line)] transition flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg>
+                    <button type="button" id="add-image-btn" class="w-full py-2.5 border border-[var(--color-line)] border-dashed rounded-lg text-sm text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-dim)] hover:border-[var(--color-red)] hover:text-[var(--color-red)] transition flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg>
                         Add another image
                     </button>
                     @error('images') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror

@@ -238,17 +238,27 @@ addImageBtn.addEventListener('click', function () {
     const idx = imageCounter++;
     const div = document.createElement('div');
     div.id = 'image-item-new-dyn-' + idx;
-    div.className = 'group relative flex items-center gap-3 px-3 py-2 bg-[var(--color-paper-dim)] border hairline rounded-lg border-dashed hover:border-[var(--color-line)] transition-colors';
+    div.className = 'group relative bg-[var(--color-paper)] border hairline border-dashed rounded-lg p-3 hover:border-[var(--color-line)] transition-colors';
     div.innerHTML = '' +
-        '<input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" data-action="preview-dyn-image">' +
-        '<div class="flex-1 min-w-0">' +
-        '<label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Image ' + (idx + 1) + '</label>' +
-        '<input type="number" name="image_timedelay[]" value="5000" min="1000" max="300000" step="1000" class="w-24 border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000ms">' +
-        '</div>' +
-        '<div class="w-16 h-12 rounded border hairline flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden" id="preview-' + div.id + '">' +
-        '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>' +
-        '</div>' +
-        '<button type="button" data-action="remove-dyn" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] transition-colors" title="Remove image">×</button>' +
+        '<div class="flex items-start gap-3">' +
+        '  <div class="w-20 h-14 flex-shrink-0 rounded border hairline relative overflow-hidden bg-[var(--color-paper-dim)]">' +
+        '    <input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" data-action="preview-dyn-image">' +
+        '    <div class="w-full h-full flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden" id="preview-' + div.id + '">' +
+        '      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>' +
+        '    </div>' +
+        '  </div>' +
+        '  <div class="flex-1 min-w-0 space-y-2">' +
+        '    <div class="flex items-center gap-2">' +
+        '      <label class="text-[10px] uppercase tracking-wider text-[var(--color-steel)] font-medium">Image ' + (idx + 1) + '</label>' +
+        '      <span class="px-2 py-0.5 text-[10px] bg-[var(--color-ink-soft)]/10 text-[var(--color-ink-soft)] rounded">New</span>' +
+        '    </div>' +
+        '    <div class="flex items-center gap-3">' +
+        '      <div class="w-28">' +
+        '        <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Duration (ms)</label>' +
+        '        <input type="number" name="image_timedelay[]" value="5000" min="1000" max="300000" step="1000" class="w-full border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000">' +
+        '      </div>' +
+        '    </div>' +
+        '  </div>' +
         '</div>';
     imagesList.appendChild(div);
 });
