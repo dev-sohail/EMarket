@@ -13,6 +13,7 @@ use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\DiscountCampaign;
+use App\Models\Enquiry;
 use App\Models\Faq;
 use App\Models\FlashSale;
 use App\Models\Inventory;
@@ -35,11 +36,14 @@ use App\Models\Tag;
 use App\Models\TaxRule;
 use App\Models\User;
 use App\Models\Wishlist;
+use App\Support\AdminRoutePermissions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use Illuminate\Support\ViewErrorBag;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -101,17 +105,98 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer('*', function ($view) {
             if (! $view->offsetExists('errors')) {
-                $view->with('errors', new \Illuminate\Support\ViewErrorBag);
+                $view->with('errors', new ViewErrorBag);
             }
         });
 
-        View::composer('components.admin.sidebar', function ($view) {
-            $pendingOrdersCount = Cache::remember(
-                'admin.pending_orders_count',
-                60,
-                fn () => Order::where('status', 'pending')->count()
-            );
-            $view->with('pendingOrdersCount', $pendingOrdersCount);
+        View::composer(['components.admin.sidebar', 'layouts.admin'], function ($view) {
+            $sections = [];
+            $counts = [];
+            $user = auth('admin')->user();
+            if ($user) {
+                $user->loadMissing('roles.permissions');
+            }
+            $config = config('admin_menu');
+            if ($user && is_array($config) && isset($config['sections'])) {
+                $counts['pending_orders'] = Cache::remember('admin.pending_orders_count', 60, fn () => Order::where('status', 'pending')->count());
+                $counts['enquiries'] = Cache::remember('admin.new_enquiries_count', 60, fn () => Enquiry::where('status', 'new')->count());
+
+                $routeName = request()->route()?->getName();
+                $built = [];
+                foreach ($config['sections'] as $si => $section) {
+                    $items = [];
+                    foreach ($section['items'] ?? [] as $item) {
+                        $name = $item['route'] ?? null;
+                        if (! $name || ! Route::has($name)) {
+                            continue;
+                        }
+                        $perm = AdminRoutePermissions::forRouteName($name);
+                        if ($perm !== null && ! $user->hasPermission($perm)) {
+                            continue;
+                        }
+                        $patterns = [$name];
+                        if (str_ends_with($name, '.index')) {
+                            $patterns[] = Str::beforeLast($name, '.').'.*';
+                        }
+                        foreach ($item['active'] ?? [] as $p) {
+                            $patterns[] = $p;
+                        }
+                        $matchScore = 0;
+                        $active = false;
+                        if ($routeName) {
+                            foreach ($patterns as $p) {
+                                if (Str::is($p, $routeName)) {
+                                    $active = true;
+                                    $pos = strpos($p, '.*');
+                                    $matchScore = $pos === false ? strlen($p) : $pos;
+                                    break;
+                                }
+                            }
+                        }
+                        $items[] = [
+                            'label' => $item['label'],
+                            'route' => $name,
+                            'url' => route($name),
+                            'icon' => $item['icon'] ?? null,
+                            'badge' => $item['badge'] ?? null,
+                            'badge_count' => isset($item['badge']) ? ($counts[$item['badge']] ?? 0) : 0,
+                            'active' => $active,
+                            'score' => $matchScore,
+                            'patterns' => $patterns,
+                        ];
+                    }
+                    if (! empty($items)) {
+                        $built[] = ['label' => $section['label'] ?? '', 'items' => $items];
+                    }
+                }
+                $maxScore = 0;
+                foreach ($built as $sec) {
+                    foreach ($sec['items'] as $it) {
+                        if (($it['score'] ?? 0) > $maxScore) {
+                            $maxScore = $it['score'];
+                        }
+                    }
+                }
+                foreach ($built as &$sec) {
+                    foreach ($sec['items'] as &$it) {
+                        $it['active'] = $maxScore > 0 && ($it['score'] ?? 0) === $maxScore;
+                        unset($it['score'], $it['patterns']);
+                    }
+                }
+                unset($sec, $it);
+                $sections = $built;
+            }
+            $view->with('adminMenuSections', $sections);
+            // derive search items for layout
+            $search = [];
+            foreach ($sections as $sec) {
+                foreach ($sec['items'] as $it) {
+                    $search[] = ['label' => $it['label'], 'url' => $it['url'], 'group' => $sec['label'] ?: 'General'];
+                }
+            }
+            $view->with('adminSearchItems', $search);
+            $view->with('pendingOrdersCount', $counts['pending_orders'] ?? 0);
+            $view->with('enquiryCount', $counts['enquiries'] ?? 0);
         });
 
         View::composer('layouts.store', function ($view) {

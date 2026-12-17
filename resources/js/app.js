@@ -501,7 +501,25 @@ function reloadAnalyticsPage() {
     window.location.reload();
 }
 
-window.reloadAnalyticsPage = reloadAnalyticsPage;
+// Admin sidebar scroll restore
+(function () {
+    var sidebar = document.getElementById('admin-sidebar');
+    if (!sidebar) return;
+    var key = 'adminSidebarScroll';
+    var saved = sessionStorage.getItem(key);
+    if (saved !== null) {
+        sidebar.scrollTop = parseInt(saved, 10) || 0;
+        sessionStorage.removeItem(key);
+    }
+    sidebar.addEventListener('scroll', function () {
+        sessionStorage.setItem(key, sidebar.scrollTop);
+    });
+    sidebar.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+            sessionStorage.setItem(key, sidebar.scrollTop);
+        });
+    });
+})();
 
 window.updateCartCount = updateCartCount;
 window.updateValueHelper = updateValueHelper;

@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreProductRequest;
 use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\ProductVariant;
 use App\Models\Tag;
 use App\Services\Catalog\ProductService;
 use Illuminate\Http\Request;
@@ -221,7 +222,7 @@ class ProductController extends Controller
     {
         abort_if($image->product_id !== $product->getKey(), 403);
 
-        $image->update(['is_public' => !$image->is_public]);
+        $image->update(['is_public' => ! $image->is_public]);
 
         return back()->with('success', 'Image visibility updated.');
     }
@@ -239,7 +240,7 @@ class ProductController extends Controller
         $cropData = is_string($data['crop_data']) ? json_decode($data['crop_data'], true) : $data['crop_data'];
         $this->productService->cropImage($image, $cropData);
 
-        return response()->json(['success' => true, 'url' => asset('storage/' . $image->path)]);
+        return response()->json(['success' => true, 'url' => asset('storage/'.$image->path)]);
     }
 
     public function rotateImage(Product $product, ProductImage $image)
@@ -249,5 +250,19 @@ class ProductController extends Controller
         $this->productService->rotateImage($image);
 
         return back()->with('success', 'Image rotated.');
+    }
+
+    public function variants(Request $request)
+    {
+        $request->validate([
+            'product_id' => 'required|string|exists:products,_id',
+        ]);
+
+        $variants = ProductVariant::where('product_id', $request->product_id)
+            ->whereNull('deleted_at')
+            ->orderBy('name')
+            ->get(['_id', 'name', 'sku']);
+
+        return response()->json(['variants' => $variants]);
     }
 }

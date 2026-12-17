@@ -101,6 +101,7 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     Route::patch('/products/{product}/images/{image}/toggle-public', [ProductController::class, 'toggleImagePublic'])->name('admin.products.images.toggle-public');
     Route::post('/products/{product}/images/{image}/crop', [ProductController::class, 'updateImageCrop'])->name('admin.products.images.crop');
     Route::post('/products/{product}/images/{image}/rotate', [ProductController::class, 'rotateImage'])->name('admin.products.images.rotate');
+    Route::get('/products/variants', [ProductController::class, 'variants'])->name('admin.products.variants');
 
     // Categories
     Route::resource('categories', CategoryController::class)->names([
@@ -145,6 +146,8 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
 
     // Inventory
     Route::get('/inventory', [InventoryController::class, 'index'])->name('admin.inventory.index');
+    Route::get('/inventory/create', [InventoryController::class, 'create'])->name('admin.inventory.create');
+    Route::post('/inventory', [InventoryController::class, 'store'])->name('admin.inventory.store');
     Route::get('/inventory/movements', [InventoryController::class, 'movements'])->name('admin.inventory.movements');
     Route::get('/inventory/low-stock', [InventoryController::class, 'lowStock'])->name('admin.inventory.low-stock');
     Route::get('/inventory/{inventory}', [InventoryController::class, 'show'])->name('admin.inventory.show');
@@ -400,9 +403,9 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
 
     // Import & Export
     Route::get('/import-export', [ImportExportController::class, 'index'])->name('admin.import-export.index');
-    Route::get('/import-export/export', [ImportExportController::class, 'exportProducts'])->name('admin.import-export.export');
-    Route::get('/import-export/sample', [ImportExportController::class, 'downloadSample'])->name('admin.import-export.sample');
-    Route::post('/import-export/import', [ImportExportController::class, 'importProducts'])->name('admin.import-export.import');
+    Route::get('/import-export/export/{model}', [ImportExportController::class, 'export'])->name('admin.import-export.export');
+    Route::get('/import-export/sample/{model}', [ImportExportController::class, 'downloadSample'])->name('admin.import-export.sample');
+    Route::post('/import-export/import/{model}', [ImportExportController::class, 'import'])->name('admin.import-export.import');
 
     // Blogs
     Route::resource('blogs', BlogPostController::class)->names([

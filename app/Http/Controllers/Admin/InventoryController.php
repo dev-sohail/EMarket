@@ -6,8 +6,11 @@ use App\Enums\InventoryMovementType;
 use App\Http\Controllers\Controller;
 use App\Models\Inventory;
 use App\Models\InventoryMovement;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Services\Inventory\InventoryService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class InventoryController extends Controller
 {
@@ -92,6 +95,71 @@ class InventoryController extends Controller
             'filters' => ['search' => $search, 'status' => $status, 'sort' => $sort],
             'lowStockThreshold' => $lowStockThreshold,
         ]);
+    }
+
+    public function create()
+    {
+        $products = Product::whereNull('deleted_at')->orderBy('name')->get();
+
+        return view('admin.inventory.create', compact('products'));
+    }
+
+    public function store(Request $request)
+    {
+        // Check if admin has inventory management permission
+        $admin = auth()->guard('admin')->user();
+        $hasPermission = $admin->roles()->whereIn('name', config('admin.inventory_roles', ['Super Admin', 'Admin', 'super_admin', 'admin', 'Inventory Manager']))->exists();
+
+        if (! $hasPermission) {
+            return back()->with('error', 'You do not have permission to manage inventory.');
+        }
+
+        $request->validate([
+            'product_id' => 'required|string|exists:products,_id',
+            'variant_id' => 'nullable|string|exists:product_variants,_id',
+            'quantity' => 'required|integer|min:0',
+            'reorder_level' => 'nullable|integer|min:0',
+            'max_stock' => 'nullable|integer|min:0',
+            'reason' => 'required|string|max:255',
+            'note' => 'nullable|string|max:500',
+        ]);
+
+        return DB::transaction(function () use ($request) {
+            $inventory = Inventory::firstOrCreate(
+                ['product_id' => $request->product_id, 'variant_id' => $request->variant_id],
+                ['quantity' => 0, 'reserved_quantity' => 0, 'reorder_level' => 0, 'max_stock' => 0]
+            );
+
+            $previous = (int) $inventory->quantity;
+            $target = (int) $request->quantity;
+            $diff = $target - $previous;
+
+            $inventory->update([
+                'quantity' => $target,
+                'reorder_level' => $request->filled('reorder_level') ? (int) $request->reorder_level : $inventory->reorder_level,
+                'max_stock' => $request->filled('max_stock') ? (int) $request->max_stock : $inventory->max_stock,
+            ]);
+
+            InventoryMovement::create([
+                'inventory_id' => $inventory->getKey(),
+                'type' => InventoryMovementType::Adjustment->value,
+                'quantity' => $diff,
+                'reference_type' => null,
+                'reference_id' => null,
+                'notes' => $request->input('reason').($request->input('note') ? ': '.$request->input('note') : ''),
+                'performed_by' => $admin->getKey(),
+            ]);
+
+            if ($inventory->variant_id) {
+                ProductVariant::where('_id', $inventory->variant_id)->update([
+                    'stock_quantity' => $inventory->quantity,
+                    'stock_status' => ($inventory->quantity - $inventory->reserved_quantity) > 0 ? 'in_stock' : 'out_of_stock',
+                ]);
+            }
+
+            return redirect()->route('admin.inventory.show', $inventory->getKey())
+                ->with('success', 'Inventory added/updated successfully.');
+        });
     }
 
     public function show(Inventory $inventory)

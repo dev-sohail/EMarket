@@ -9,6 +9,9 @@
         <p class="text-sm text-[var(--color-steel)] mt-1">Manage stock levels and track inventory movements</p>
     </div>
     <div class="flex flex-wrap gap-2">
+        <a href="{{ route('admin.inventory.create') }}" class="bg-[var(--color-red)] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-red-dark)] transition flex items-center gap-1">
+            <i class="fa-solid fa-plus"></i> Add Inventory
+        </a>
         <a href="{{ route('admin.inventory.movements') }}" class="bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-line)] transition">Movements</a>
         <a href="{{ route('admin.inventory.low-stock') }}" class="bg-[var(--color-red)]/10 text-[var(--color-red-dark)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-red)]/20 transition flex items-center gap-1">
             <i class="fa-solid fa-triangle-exclamation"></i>

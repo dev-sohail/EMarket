@@ -280,76 +280,9 @@
        </script>
     @php
 $__searchItems = [];
-$__routes = [
- 'Dashboard' => ['admin.dashboard','General'],
- 'Products' => ['admin.products.index','Catalog'],
- 'Categories' => ['admin.categories.index','Catalog'],
- 'Brands' => ['admin.brands.index','Catalog'],
- 'Tags' => ['admin.tags.index','Catalog'],
- 'Attributes' => ['admin.attributes.index','Catalog'],
- 'Import / Export' => ['admin.import-export.index','Catalog'],
- 'Orders' => ['admin.orders.index','Sales'],
- 'Order Processor' => ['admin.order-processor.index','Sales'],
- 'Quotes' => ['admin.erp.sales.quotes.index','Sales'],
- 'Coupons' => ['admin.coupons.index','Sales'],
- 'Returns' => ['admin.returns.index','Sales'],
- 'Campaigns' => ['admin.campaigns.index','Sales'],
- 'Flash Sales' => ['admin.flash-sales.index','Sales'],
- 'POS' => ['admin.erp.pos.transactions.index','Sales'],
- 'Stock' => ['admin.inventory.index','Inventory'],
- 'Batches' => ['admin.erp.inventory.batches.index','Inventory'],
- 'Stock Movements' => ['admin.erp.inventory.stock-movements.index','Inventory'],
- 'Deliveries' => ['admin.erp.sales.delivery-notes.index','Inventory'],
- 'Shipping' => ['admin.shipping.index','Inventory'],
- 'Customers' => ['admin.customers.index','Customers'],
- 'Enquiries' => ['admin.enquiries.index','Customers'],
- 'Delete Approval' => ['admin.delete-approval','Customers'],
- 'Reviews' => ['admin.reviews.index','Customers'],
- 'Affiliates' => ['admin.affiliate.index','Customers'],
- 'Chat Shop' => ['admin.chat-shop.index','Customers'],
- 'Suppliers' => ['admin.erp.purchasing.suppliers.index','Purchasing'],
- 'Supplier Orders (PO)' => ['admin.erp.purchasing.purchase-orders.index','Purchasing'],
- 'Goods Received (GRN)' => ['admin.erp.purchasing.goods-receipts.index','Purchasing'],
- 'Supplier Bills' => ['admin.erp.purchasing.bills.index','Purchasing'],
- 'Customer Invoices' => ['admin.erp.sales.invoices.index','Finance'],
- 'Payments' => ['admin.erp.master-data.payments.index','Finance'],
- 'Bank Accounts' => ['admin.erp.master-data.bank-accounts.index','Finance'],
- 'Tax' => ['admin.tax.index','Finance'],
- 'Chart of Accounts' => ['admin.erp.accounting.accounts.index','Finance'],
- 'Journal' => ['admin.erp.accounting.journal-entries.index','Finance'],
- 'Trial Balance' => ['admin.erp.accounting.trial-balance.index','Finance'],
- 'Credit Notes' => ['admin.erp.sales.credit-notes.index','Finance'],
- 'Reports' => ['admin.reports.index','Reports'],
- 'Analytics' => ['admin.analytics.overview','Reports'],
- 'Pages' => ['admin.pages.index','Content'],
- 'FAQs' => ['admin.faqs.index','Content'],
- 'Banners' => ['admin.banners.index','Content'],
- 'Blog Posts' => ['admin.blogs.index','Content'],
- 'Popups' => ['admin.popups.index','Content'],
- 'Payment Methods' => ['admin.payment-methods.index','Settings'],
- 'Notifications' => ['admin.notifications.index','Settings'],
- 'Admin Users' => ['admin.users.index','Settings'],
- 'Roles & Permissions' => ['admin.roles.index','Settings'],
- 'Audit Logs' => ['admin.audit-logs.index','Settings'],
- 'API Management' => ['admin.api-management.definitions.index','Settings'],
- 'Trust Benefits' => ['admin.trust-benefits.index','Settings'],
- 'ERP Companies' => ['admin.erp.master-data.companies.index','Settings'],
- 'Locations' => ['admin.erp.master-data.locations.index','Settings'],
- 'Attachments' => ['admin.erp.master-data.attachments.index','Settings'],
- 'Settings' => ['admin.settings.index','Settings'],
- 'Order Settings' => ['admin.orders.settings','Settings'],
- 'Shipping Settings' => ['admin.shipping.settings','Settings'],
- 'Tax Settings' => ['admin.tax.settings','Settings'],
- 'Returns Settings' => ['admin.returns.settings','Settings'],
- 'Invoice Settings' => ['admin.invoices.settings','Settings'],
- 'Cash Drawers' => ['admin.erp.pos.cash-drawers.index','POS'],
- 'Data Export' => ['admin.data-export.index','Settings'],
-];
-foreach ($__routes as $__label => $__info) {
-    $__name = $__info[0];
-    $__group = $__info[1];
-    if (\Illuminate\Support\Facades\Route::has($__name)) {
-        $__searchItems[] = ['label' => $__label, 'url' => route($__name), 'group' => $__group];
+foreach (($adminMenuSections ?? []) as $__sec) {
+    foreach ($__sec['items'] as $__it) {
+        $__searchItems[] = ['label' => $__it['label'], 'url' => $__it['url'], 'group' => $__sec['label'] ?: 'General'];
     }
 }
 @endphp
