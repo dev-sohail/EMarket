@@ -70,12 +70,12 @@
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                                     Replace
                                 </button>
-                                <input type="file" name="new_images[{{ $idx }}]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="hidden" onchange="previewReplaceImage(this, {{ $idx }})">
+                                <input type="file" name="replace_images[{{ $idx }}]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="hidden" onchange="previewReplaceImage(this, {{ $idx }})">
                             </div>
                         @endforeach
                         @for($i = count($existingImages); $i < 5; $i++)
                             <div id="image-item-new-{{ $i }}" class="group relative flex items-center gap-3 px-3 py-2 bg-[var(--color-paper-dim)] border hairline rounded-lg border-dashed hover:border-[var(--color-line)] transition-colors">
-                                <input type="file" name="new_images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" onchange="previewNewImage(this, {{ $i }})">
+                                <input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" onchange="previewNewImage(this, {{ $i }})">
                                 <div class="flex-1 min-w-0">
                                     <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Image {{ $i + 1 }}</label>
                                     <input type="number" name="image_timedelay[]" value="{{ old('image_timedelay.' . $i, $existingTimedelay) }}" min="1000" max="300000" step="1000" class="w-24 border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000ms">

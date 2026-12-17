@@ -240,7 +240,7 @@ addImageBtn.addEventListener('click', function () {
     div.id = 'image-item-new-dyn-' + idx;
     div.className = 'group relative flex items-center gap-3 px-3 py-2 bg-[var(--color-paper-dim)] border hairline rounded-lg border-dashed hover:border-[var(--color-line)] transition-colors';
     div.innerHTML = '' +
-        '<input type="file" name="new_images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" onchange="previewDynImage(this, \'' + div.id + '\')">' +
+        '<input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" onchange="previewDynImage(this, \'' + div.id + '\')">' +
         '<div class="flex-1 min-w-0">' +
         '<label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Image ' + (idx + 1) + '</label>' +
         '<input type="number" name="image_timedelay[]" value="5000" min="1000" max="300000" step="1000" class="w-24 border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000ms">' +

@@ -134,30 +134,24 @@ class BannerController extends Controller
     {
         $validated = $request->validated();
 
-        if ($request->input('position') === 'sale') {
-            if ($banner->image) {
-                Storage::disk('public')->delete($banner->image);
-            }
-            foreach ($banner->images as $img) {
-                Storage::disk('public')->delete($img);
-            }
+        $position = $request->input('position');
+
+        if ($position === 'sale') {
+            $this->deleteBannerFiles($banner);
             $validated['image'] = null;
             $validated['images'] = [];
-        } elseif ($request->hasFile('images')) {
-            foreach ($banner->images as $img) {
-                Storage::disk('public')->delete($img);
+        } elseif ($position === 'footer') {
+            if ($request->hasFile('image')) {
+                $this->deleteBannerFiles($banner);
+                $validated['image'] = $this->compression->compress($request->file('image'), 1400, 82)->store('banners', 'public');
+                $validated['images'] = [];
             }
-            $validated['images'] = $this->processImages($request->file('images'));
-            unset($validated['image']);
-        } elseif ($request->hasFile('image')) {
-            if ($banner->image) {
-                Storage::disk('public')->delete($banner->image);
-            }
-            foreach ($banner->images as $img) {
-                Storage::disk('public')->delete($img);
-            }
-            $validated['image'] = $this->compression->compress($request->file('image'), 1400, 82)->store('banners', 'public');
-            $validated['images'] = [];
+        } else {
+            // homepage / promotional: multi-image merge (keep, replace, add)
+            $merged = $this->mergeImages($request);
+            $this->pruneOrphanedImages($banner, $merged);
+            $validated['images'] = $merged;
+            $validated['image'] = null;
         }
 
         $validated = $this->normalizeDates($validated);
@@ -166,6 +160,64 @@ class BannerController extends Controller
 
         return redirect()->route('admin.banners.index')
             ->with('success', 'Banner updated successfully.');
+    }
+
+    private function deleteBannerFiles(Banner $banner): void
+    {
+        if ($banner->image) {
+            Storage::disk('public')->delete($banner->image);
+        }
+
+        foreach ($banner->images as $img) {
+            Storage::disk('public')->delete($img);
+        }
+    }
+
+    /**
+     * Merge the submitted image slots into the final list of stored paths,
+     * reusing kept existing paths and compressing replaced/new files.
+     */
+    private function mergeImages(Request $request): array
+    {
+        $existing = $request->input('existing_images', []);
+        $replace = $request->file('replace_images', []);
+        $new = $request->file('images', []);
+
+        $result = [];
+
+        foreach ($existing as $slot => $path) {
+            if (isset($replace[$slot]) && $replace[$slot] instanceof \Illuminate\Http\UploadedFile) {
+                $result[] = $this->compression->compress($replace[$slot], 1400, 82)->store('banners', 'public');
+            } else {
+                $result[] = $path;
+            }
+        }
+
+        foreach ((array) $new as $file) {
+            if ($file instanceof \Illuminate\Http\UploadedFile) {
+                $result[] = $this->compression->compress($file, 1400, 82)->store('banners', 'public');
+            }
+        }
+
+        return array_slice($result, 0, 5);
+    }
+
+    /**
+     * Delete banner files that are no longer referenced by the final list.
+     */
+    private function pruneOrphanedImages(Banner $banner, array $keep): void
+    {
+        $keep = array_flip($keep);
+
+        foreach ($banner->images as $old) {
+            if (! isset($keep[$old])) {
+                Storage::disk('public')->delete($old);
+            }
+        }
+
+        if ($banner->image && ! in_array($banner->image, $keep, true)) {
+            Storage::disk('public')->delete($banner->image);
+        }
     }
 
     public function destroy(Banner $banner)

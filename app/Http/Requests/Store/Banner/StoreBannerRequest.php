@@ -28,6 +28,8 @@ class StoreBannerRequest extends FormRequest
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
             'images' => 'nullable|array|max:5',
             'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'replace_images' => 'nullable|array|max:5',
+            'replace_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
         ];
 
         if ($position === 'sale') {
