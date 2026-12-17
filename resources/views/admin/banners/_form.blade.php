@@ -73,7 +73,7 @@
                                 <input type="file" name="replace_images[{{ $idx }}]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="hidden" data-action="preview-replace-image" data-index="{{ $idx }}">
                             </div>
                         @endforeach
-                        @for($i = count($existingImages); $i < 5; $i++)
+                        @for($i = count($existingImages); $i < min(5, count($existingImages) + 2); $i++)
                             <div id="image-item-new-{{ $i }}" class="group relative flex items-center gap-3 px-3 py-2 bg-[var(--color-paper-dim)] border hairline rounded-lg border-dashed hover:border-[var(--color-line)] transition-colors">
                                 <input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" data-action="preview-new-image" data-index="{{ $i }}">
                                 <div class="flex-1 min-w-0">
