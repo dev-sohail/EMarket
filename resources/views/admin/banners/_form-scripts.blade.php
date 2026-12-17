@@ -240,7 +240,7 @@ addImageBtn.addEventListener('click', function () {
     div.id = 'image-item-new-dyn-' + idx;
     div.className = 'group relative flex items-center gap-3 px-3 py-2 bg-[var(--color-paper-dim)] border hairline rounded-lg border-dashed hover:border-[var(--color-line)] transition-colors';
     div.innerHTML = '' +
-        '<input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" onchange="previewDynImage(this, \'' + div.id + '\')">' +
+        '<input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" data-action="preview-dyn-image">' +
         '<div class="flex-1 min-w-0">' +
         '<label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Image ' + (idx + 1) + '</label>' +
         '<input type="number" name="image_timedelay[]" value="5000" min="1000" max="300000" step="1000" class="w-24 border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000ms">' +
@@ -248,9 +248,9 @@ addImageBtn.addEventListener('click', function () {
         '<div class="w-16 h-12 rounded border hairline flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden" id="preview-' + div.id + '">' +
         '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>' +
         '</div>' +
-        '<button type="button" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] transition-colors" onclick="removeDynImage(\'' + div.id + '\')" title="Remove image">×</button>' +
+        '<button type="button" data-action="remove-dyn" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] transition-colors" title="Remove image">×</button>' +
         '</div>';
-    imagesList.insertBefore(div, addImageBtn);
+    imagesList.appendChild(div);
 });
 
 function previewDynImage(input, divId) {
@@ -273,6 +273,34 @@ function removeDynImage(divId) {
     const el = document.getElementById(divId);
     if (el) el.remove();
 }
+
+// Delegated handlers (no inline on* attributes, per CSP). The list element
+// persists, so dynamically added rows are covered by the same listeners.
+imagesList.addEventListener('change', function (event) {
+    const input = event.target.closest('input[type="file"]');
+    if (!input || !input.dataset.action) return;
+    const action = input.dataset.action;
+    if (action === 'preview-replace-image') {
+        previewReplaceImage(input, input.dataset.index);
+    } else if (action === 'preview-new-image') {
+        previewNewImage(input, input.dataset.index);
+    } else if (action === 'preview-dyn-image') {
+        previewDynImage(input, input.closest('.group').id);
+    }
+});
+
+imagesList.addEventListener('click', function (event) {
+    const btn = event.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    if (action === 'remove-image') {
+        removeImage(btn.dataset.index);
+    } else if (action === 'replace-image') {
+        replaceImage(btn.dataset.index, btn);
+    } else if (action === 'remove-dyn') {
+        removeDynImage(btn.closest('.group').id);
+    }
+});
 
 applyPosition(currentPosition());
 </script>

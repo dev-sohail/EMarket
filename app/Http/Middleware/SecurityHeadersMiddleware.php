@@ -66,7 +66,7 @@ class SecurityHeadersMiddleware
             "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fonts.googleapis.com https://cdn.datatables.net",
             "font-src 'self' data: https://fonts.gstatic.com",
             "img-src 'self' data: https: blob:",
-            "connect-src 'self' https://api.stripe.com",
+            "connect-src 'self' https://api.stripe.com https://cdn.jsdelivr.net",
             "frame-src 'self' https://js.stripe.com https://api.stripe.com https://hooks.stripe.com",
             "object-src 'none'",
             "base-uri 'self'",

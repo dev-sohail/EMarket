@@ -59,23 +59,23 @@
                     <div id="images-list" class="space-y-2">
                         @foreach($existingImages as $idx => $imgPath)
                             <div id="image-item-{{ $idx }}" class="group relative flex items-center gap-3 px-3 py-2 bg-[var(--color-paper-dim)] border hairline rounded-lg">
-                                <button type="button" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] transition-colors" onclick="removeImage({{ $idx }})" title="Remove image">×</button>
+                                <button type="button" data-action="remove-image" data-index="{{ $idx }}" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] transition-colors" title="Remove image">×</button>
                                 <input type="hidden" name="existing_images[{{ $idx }}]" value="{{ $imgPath }}">
                                 <img src="{{ asset('storage/' . $imgPath) }}" alt="Banner image {{ $idx + 1 }}" class="w-16 h-12 object-cover rounded border hairline flex-shrink-0">
                                 <div class="flex-1 min-w-0">
                                     <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Image {{ $idx + 1 }}</label>
                                     <input type="number" name="image_timedelay[{{ $idx }}]" value="{{ old('image_timedelay.' . $idx, $existingTimedelay) }}" min="1000" max="300000" step="1000" class="w-24 border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000ms">
                                 </div>
-                                <button type="button" class="text-xs bg-white border hairline rounded px-2 py-1 text-[var(--color-ink-soft)] hover:bg-[var(--color-line)] transition" onclick="replaceImage({{ $idx }}, this)">
+                                <button type="button" data-action="replace-image" data-index="{{ $idx }}" class="text-xs bg-white border hairline rounded px-2 py-1 text-[var(--color-ink-soft)] hover:bg-[var(--color-line)] transition">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                                     Replace
                                 </button>
-                                <input type="file" name="replace_images[{{ $idx }}]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="hidden" onchange="previewReplaceImage(this, {{ $idx }})">
+                                <input type="file" name="replace_images[{{ $idx }}]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="hidden" data-action="preview-replace-image" data-index="{{ $idx }}">
                             </div>
                         @endforeach
                         @for($i = count($existingImages); $i < 5; $i++)
                             <div id="image-item-new-{{ $i }}" class="group relative flex items-center gap-3 px-3 py-2 bg-[var(--color-paper-dim)] border hairline rounded-lg border-dashed hover:border-[var(--color-line)] transition-colors">
-                                <input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" onchange="previewNewImage(this, {{ $i }})">
+                                <input type="file" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full" data-action="preview-new-image" data-index="{{ $i }}">
                                 <div class="flex-1 min-w-0">
                                     <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Image {{ $i + 1 }}</label>
                                     <input type="number" name="image_timedelay[]" value="{{ old('image_timedelay.' . $i, $existingTimedelay) }}" min="1000" max="300000" step="1000" class="w-24 border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000ms">
