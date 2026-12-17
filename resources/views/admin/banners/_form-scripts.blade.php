@@ -246,7 +246,7 @@ addImageBtn.addEventListener('click', function () {
         '      <svg class="w-8 h-8 text-[var(--color-steel)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>' +
         '      <span class="text-[10px] text-[var(--color-steel)] font-medium">Click to upload</span>' +
         '    </label>' +
-        '    <input type="file" id="new-image-dyn-' + idx + '" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" data-action="preview-dyn-image">' +
+        '    <input type="file" id="new-image-dyn-' + idx + '" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" data-action="preview-dyn-image" data-dyn-index="' + idx + '">' +
         '    <div class="absolute inset-0 w-full h-full flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden hidden" id="preview-' + div.id + '">' +
         '      <img src="" alt="Preview" class="w-full h-full object-cover">' +
         '    </div>' +
@@ -269,12 +269,13 @@ addImageBtn.addEventListener('click', function () {
 
 function previewDynImage(input, divId) {
     const file = input.files[0];
-    const preview = document.getElementById('preview-' + divId);
-    const label = preview.previousElementSibling;
+    const group = input.closest('.group');
+    const preview = group ? group.querySelector('[id^="preview-"]') : null;
+    const label = preview ? preview.previousElementSibling : null;
 
     if (!file) {
-        preview.classList.add('hidden');
-        label.classList.remove('hidden');
+        preview?.classList.add('hidden');
+        label?.classList.remove('hidden');
         return;
     }
 
@@ -282,7 +283,7 @@ function previewDynImage(input, divId) {
     reader.onload = function (loadEvent) {
         preview.innerHTML = '<img src="' + loadEvent.target.result + '" alt="Preview" class="w-full h-full object-cover">';
         preview.classList.remove('hidden');
-        label.classList.add('hidden');
+        label?.classList.add('hidden');
     };
     reader.readAsDataURL(file);
 }
@@ -291,12 +292,12 @@ function previewNewImage(input, index) {
     const item = document.getElementById('image-item-new-' + index);
     if (!item) return;
     const preview = item.querySelector('[id^="new-image-preview-"]');
-    const label = preview.previousElementSibling;
+    const label = preview ? preview.previousElementSibling : null;
     const file = input.files[0];
 
     if (!file) {
-        preview.classList.add('hidden');
-        label.classList.remove('hidden');
+        preview?.classList.add('hidden');
+        label?.classList.remove('hidden');
         return;
     }
 
@@ -304,7 +305,7 @@ function previewNewImage(input, index) {
     reader.onload = function (loadEvent) {
         preview.innerHTML = '<img src="' + loadEvent.target.result + '" alt="Preview" class="w-full h-full object-cover">';
         preview.classList.remove('hidden');
-        label.classList.add('hidden');
+        label?.classList.add('hidden');
     };
     reader.readAsDataURL(file);
 }
@@ -335,7 +336,7 @@ imagesList.addEventListener('change', function (event) {
     } else if (action === 'preview-new-image') {
         previewNewImage(input, input.dataset.index);
     } else if (action === 'preview-dyn-image') {
-        previewDynImage(input, input.closest('.group').id);
+        previewDynImage(input, input.dataset.dynIndex);
     }
 });
 
