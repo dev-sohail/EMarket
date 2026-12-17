@@ -89,7 +89,7 @@
                                 <input type="hidden" name="existing_images[{{ $idx }}]" value="{{ $imgPath }}">
                             </div>
                         @endforeach
-                        @for($i = count($existingImages); $i < min(5, count($existingImages) + 2); $i++)
+                        @for($i = count($existingImages); $i < min(5, count($existingImages) + 1); $i++)
                             <div id="image-item-new-{{ $i }}" class="group relative bg-[var(--color-paper)] border hairline border-dashed rounded-lg p-3 hover:border-[var(--color-line)] transition-colors">
                                 <div class="flex items-start gap-3">
                                     <div class="w-20 h-14 flex-shrink-0 rounded border hairline relative overflow-hidden bg-[var(--color-paper-dim)]">
