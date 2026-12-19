@@ -666,3 +666,72 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     render('');
 });
+
+// ---------------------------------------------------------------------------
+// Hero banner carousel (storefront)
+// ---------------------------------------------------------------------------
+(function () {
+    var root = document.querySelector('[data-hero-carousel]');
+    if (!root) return;
+
+    var track = root.querySelector('[data-carousel-track]');
+    var prevBtn = root.querySelector('[data-carousel-prev]');
+    var nextBtn = root.querySelector('[data-carousel-next]');
+    var dotsContainer = root.querySelector('[data-carousel-dots]');
+    var slides = track.children;
+    var autoplayDelay = parseInt(root.getAttribute('data-autoplay')) || 5000;
+
+    if (slides.length <= 1) return;
+
+    var index = 0;
+    var interval = null;
+
+    function goTo(i) {
+        index = (i + slides.length) % slides.length;
+        track.style.transform = 'translateX(-' + index * 100 + '%)';
+        updateDots();
+    }
+
+    function next() {
+        goTo(index + 1);
+    }
+
+    function prev() {
+        goTo(index - 1);
+    }
+
+    function updateDots() {
+        if (!dotsContainer) return;
+        dotsContainer.querySelectorAll('[data-carousel-dot]').forEach(function (dot, i) {
+            if (i === index) {
+                dot.classList.add('bg-white');
+                dot.classList.remove('bg-white/40');
+            } else {
+                dot.classList.remove('bg-white');
+                dot.classList.add('bg-white/40');
+            }
+        });
+    }
+
+    function start() {
+        interval = setInterval(next, autoplayDelay);
+    }
+
+    function stop() {
+        clearInterval(interval);
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { stop(); prev(); start(); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { stop(); next(); start(); });
+
+    if (dotsContainer) {
+        dotsContainer.querySelectorAll('[data-carousel-dot]').forEach(function (dot, i) {
+            dot.addEventListener('click', function () { stop(); goTo(i); start(); });
+        });
+    }
+
+    root.addEventListener('mouseenter', stop);
+    root.addEventListener('mouseleave', start);
+
+    start();
+})();

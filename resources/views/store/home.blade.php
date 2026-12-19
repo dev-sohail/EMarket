@@ -3,44 +3,107 @@
 @section('title', 'Home')
 
 @section('hero')
-<section class="bg-[var(--color-ink)] text-white">
-    <div class="max-w-full mx-auto px-4 py-16 sm:py-24 grid lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-7">
-            <span class="eyebrow text-[var(--color-red)]">{{ $homepageBanners?->subtitle ?: '' }}</span>
-            <h1 class="font-display text-4xl sm:text-6xl font-bold mt-3 leading-[1.05] tracking-tight">
-                {!! nl2br(e($homepageBanners?->title ?: "")) !!}
-            </h1>
-            <p class="text-lg text-white/70 mt-5 max-w-xl">{{ $homepageBanners?->description ?: '' }}</p>
-            <div class="flex flex-col sm:flex-row gap-4 mt-8">
-                @if($homepageBanners?->cta_text)
-                    @if($homepageBanners->url)
-                        <a href="{{ $homepageBanners->url }}" class="btn btn-primary">{{ $homepageBanners->cta_text }}</a>
-                    @else
-                        <span class="btn btn-primary">{{ $homepageBanners->cta_text }}</span>
-                    @endif
-                @else
-                    <a href="{{ route('shop') }}" class="btn btn-primary"></a>
-                @endif
-                @if($homepageBanners?->cta_text_2)
-                    @if($homepageBanners->url_2)
-                        <a href="{{ $homepageBanners->url_2 }}" class="btn btn-outline text-white">{{ $homepageBanners->cta_text_2 }}</a>
-                    @else
-                        <span class="btn btn-outline text-white">{{ $homepageBanners->cta_text_2 }}</span>
-                    @endif
+<section class="bg-[var(--color-ink)] text-white relative overflow-hidden">
+    @if($homepageBanners)
+        @php
+            $heroImages = [];
+            if ($homepageBanners->images && count($homepageBanners->images) > 0) {
+                $heroImages = $homepageBanners->images;
+            } elseif ($homepageBanners->image) {
+                $heroImages = [$homepageBanners->image];
+            }
+        @endphp
+
+        @if(count($heroImages) > 1)
+            {{-- Multi-image Carousel --}}
+            <div class="relative w-full" data-hero-carousel data-autoplay="{{ $homepageBanners->timedelay ?? 5000 }}">
+                <div class="overflow-hidden">
+                    <div class="flex transition-transform duration-700 ease-out" data-carousel-track>
+                        @foreach($heroImages as $img)
+                            <div class="w-full flex-shrink-0 relative aspect-[16/9] sm:aspect-[21/9]">
+                                <img src="{{ asset('storage/' . $img) }}" alt="{{ $homepageBanners->title }} - Slide {{ $loop->iteration }}" class="w-full h-full object-cover">
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+                @if(count($heroImages) > 1)
+                    <button type="button" data-carousel-prev class="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors" aria-label="Previous">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <button type="button" data-carousel-next class="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors" aria-label="Next">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2" data-carousel-dots>
+                        @foreach($heroImages as $img)
+                            <button type="button" data-carousel-dot class="w-2 h-2 rounded-full bg-white/40 hover:bg-white/60 transition-colors" aria-label="Go to slide {{ $loop->iteration }}"></button>
+                        @endforeach
+                    </div>
                 @endif
             </div>
-        </div>
-        <div class="lg:col-span-5 hidden lg:block">
-            <div class="border border-white/15 aspect-square flex items-center justify-center relative overflow-hidden">
-                @if($homepageBanners?->image)
-                    <img src="{{ asset('storage/' . $homepageBanners->image) }}" alt="{{ $homepageBanners->title }}" class="w-full">
-                @else
-                    <span class="font-display text-white/10 text-[10rem] font-bold leading-none select-none"></span>
-                    <span class="absolute bottom-4 right-4 text-xs text-white/50 tracking-wide"></span>
-                @endif
+        @elseif(count($heroImages) === 1)
+            {{-- Single Image --}}
+            <div class="max-w-full mx-auto px-4 py-16 sm:py-24 grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7">
+                    <span class="eyebrow text-[var(--color-red)]">{{ $homepageBanners->subtitle ?: '' }}</span>
+                    <h1 class="font-display text-4xl sm:text-6xl font-bold mt-3 leading-[1.05] tracking-tight">
+                        {!! nl2br(e($homepageBanners->title ?: "")) !!}
+                    </h1>
+                    <p class="text-lg text-white/70 mt-5 max-w-xl">{{ $homepageBanners->description ?: '' }}</p>
+                    <div class="flex flex-col sm:flex-row gap-4 mt-8">
+                        @if($homepageBanners->cta_text)
+                            @if($homepageBanners->url)
+                                <a href="{{ $homepageBanners->url }}" class="btn btn-primary">{{ $homepageBanners->cta_text }}</a>
+                            @else
+                                <span class="btn btn-primary">{{ $homepageBanners->cta_text }}</span>
+                            @endif
+                        @else
+                            <a href="{{ route('shop') }}" class="btn btn-primary"></a>
+                        @endif
+                        @if($homepageBanners->cta_text_2)
+                            @if($homepageBanners->url_2)
+                                <a href="{{ $homepageBanners->url_2 }}" class="btn btn-outline text-white">{{ $homepageBanners->cta_text_2 }}</a>
+                            @else
+                                <span class="btn btn-outline text-white">{{ $homepageBanners->cta_text_2 }}</span>
+                            @endif
+                        @endif
+                    </div>
+                </div>
+                <div class="lg:col-span-5 hidden lg:block">
+                    <div class="border border-white/15 aspect-[16/9] flex items-center justify-center relative overflow-hidden rounded-lg">
+                        <img src="{{ asset('storage/' . $heroImages[0]) }}" alt="{{ $homepageBanners->title }}" class="w-full h-full object-cover">
+                    </div>
+                </div>
+            </div>
+        @else
+            {{-- Empty state --}}
+            <div class="max-w-full mx-auto px-4 py-16 sm:py-24 grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7">
+                    <h1 class="font-display text-4xl sm:text-6xl font-bold mt-3 leading-[1.05] tracking-tight">Welcome to Our Store</h1>
+                    <p class="text-lg text-white/70 mt-5 max-w-xl">Discover amazing products and exclusive deals.</p>
+                    <a href="{{ route('shop') }}" class="btn btn-primary mt-8 inline-block">Shop Now</a>
+                </div>
+                <div class="lg:col-span-5 hidden lg:block">
+                    <div class="border border-white/15 aspect-[16/9] flex items-center justify-center relative overflow-hidden rounded-lg bg-[var(--color-ink)]/50">
+                        <i class="fa-solid fa-image text-white/10 text-8xl"></i>
+                    </div>
+                </div>
+            </div>
+        @endif
+    @else
+        {{-- No banner configured --}}
+        <div class="max-w-full mx-auto px-4 py-16 sm:py-24 grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7">
+                <h1 class="font-display text-4xl sm:text-6xl font-bold mt-3 leading-[1.05] tracking-tight">Welcome to Our Store</h1>
+                <p class="text-lg text-white/70 mt-5 max-w-xl">Discover amazing products and exclusive deals.</p>
+                <a href="{{ route('shop') }}" class="btn btn-primary mt-8 inline-block">Shop Now</a>
+            </div>
+            <div class="lg:col-span-5 hidden lg:block">
+                <div class="border border-white/15 aspect-[4/3] flex items-center justify-center relative overflow-hidden rounded-lg bg-[var(--color-ink)]/50">
+                    <i class="fa-solid fa-image text-white/10 text-8xl"></i>
+                </div>
             </div>
         </div>
-    </div>
+    @endif
 </section>
 @endsection
 
