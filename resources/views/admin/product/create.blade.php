@@ -20,7 +20,7 @@
 @endsection
 
 @section('content')
-<form method="POST" action="{{ route('admin.products.store') }}" enctype="multipart/form-data" id="product-form">
+<form method="POST" action="{{ route('admin.products.store') }}" id="product-form">
     @csrf
 
     @include('admin.product.partials.form', ['product' => null])

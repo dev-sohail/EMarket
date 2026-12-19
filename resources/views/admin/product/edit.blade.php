@@ -30,7 +30,7 @@
 @endsection
 
 @section('content')
-<form method="POST" action="{{ route('admin.products.update', $product->getKey()) }}" enctype="multipart/form-data" id="product-form">
+<form method="POST" action="{{ route('admin.products.update', $product->getKey()) }}" id="product-form">
     @csrf
     @method('PUT')
 

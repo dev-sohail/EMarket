@@ -23,7 +23,7 @@
 @endsection
 
 @section('content')
-<form method="POST" action="{{ route('admin.categories.update', $category->getKey()) }}" enctype="multipart/form-data">
+<form method="POST" action="{{ route('admin.categories.update', $category->getKey()) }}">
     @csrf
     @method('PUT')
 
