@@ -226,7 +226,6 @@
                 @enderror
             </div>
         </div>
-    </div>
     @endif
 
     <div class="flex flex-wrap items-center gap-3">
