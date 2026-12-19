@@ -128,28 +128,25 @@
                     </div>
                     @error('images') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     @error('images_path') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                    <p class="mt-1 text-xs text-[var(--color-steel)]">Upload up to 5 images or pick from the Media Library. Set how long each image shows (milliseconds) in the hero carousel.</p>
+                    <p class="mt-1 text-xs text-[var(--color-steel)]">Pick from Media Library. Set how long each image shows (milliseconds) in the hero carousel.</p>
                 </div>
 
                 {{-- Single image upload (footer / sale) --}}
                 <div id="field-image" class="hidden">
                     <label for="image-input" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Image <span class="image-required text-[var(--color-red)]">*</span></label>
                     @if($isEdit && $banner->image)
-                        <div class="mb-3">
-                            <img id="banner-image-preview" src="{{ asset('storage/' . $banner->image) }}" alt="{{ $banner->title }}" class="w-48 h-28 object-cover rounded border hairline">
-                        </div>
-                    @else
-                        <div class="mb-3">
-                            <img id="banner-image-preview" src="" alt="Preview" class="w-48 h-28 object-cover rounded border hairline hidden">
-                        </div>
-                    @endif
-                    <div class="flex items-center gap-2">
-                        <input type="file" id="image-input" name="image" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="flex-1 border hairline rounded-lg px-4 py-2.5 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[var(--color-paper-dim)] file:text-[var(--color-ink-soft)] hover:file:bg-[var(--color-line)]">
-                        <x-admin.media-picker name="image_path" :value="$banner?->image" label="Media" target="banner-image-preview" />
+                    <div class="mb-3">
+                        <img id="banner-image-preview" src="{{ asset('storage/' . $banner->image) }}" alt="{{ $banner->title }}" class="w-48 h-28 object-cover rounded border hairline">
                     </div>
+                    @else
+                    <div class="mb-3">
+                        <img id="banner-image-preview" src="" alt="Preview" class="w-48 h-28 object-cover rounded border hairline hidden">
+                    </div>
+                    @endif
+                    <x-admin.media-picker name="image_path" :value="$banner?->image" label="Choose Media" target="banner-image-preview" />
                     @error('image') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     @error('image_path') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                    <p class="mt-1 text-xs text-[var(--color-steel)]">JPEG, PNG, JPG, GIF or WebP. Max 4MB.{{ $isEdit ? ' Leave empty to keep the current image.' : '' }}</p>
+                    <p class="mt-1 text-xs text-[var(--color-steel)]">Select from Media Center.{{ $isEdit ? ' Leave empty to keep the current image.' : '' }}</p>
                     <div id="image-preview" class="mt-3 hidden">
                         <img src="" alt="Preview" class="w-48 h-28 object-cover rounded border hairline">
                     </div>

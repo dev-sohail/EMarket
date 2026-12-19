@@ -19,7 +19,7 @@
 @endsection
 
 @section('content')
-<form method="POST" action="{{ route('admin.payment-methods.update', $paymentMethod->getKey()) }}" enctype="multipart/form-data" class="max-w-3xl space-y-4">
+<form method="POST" action="{{ route('admin.payment-methods.update', $paymentMethod->getKey()) }}" class="max-w-3xl space-y-4">
     @csrf
     @method('PUT')
 
@@ -125,19 +125,12 @@
                     <p class="text-xs text-[var(--color-steel)] mt-1">e.g. <span class="font-mono">fa-brands fa-cc-visa</span>, <span class="font-mono">fa-solid fa-wallet</span>. Leave blank to use the default for this method.</p>
                     @error('icon') <p class="text-xs text-[var(--color-red)] mt-1">{{ $message }}</p> @enderror
                 </div>
-
-                <div>
-                    <label for="icon_file" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Icon Image (upload)</label>
-                    <input type="file" name="icon_file" id="icon_file" accept="image/*" class="w-full border hairline rounded-lg bg-[var(--color-paper)] px-4 py-2 text-sm file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-[var(--color-paper-dim)] file:text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-red)] @error('icon_file') border-[var(--color-red)] @enderror">
-                    <p class="text-xs text-[var(--color-steel)] mt-1">PNG, JPG, WebP or SVG. Max 1MB. Transparent PNG or SVG looks best on the dark footer.</p>
-                    @error('icon_file') <p class="text-xs text-[var(--color-red)] mt-1">{{ $message }}</p> @enderror
-                </div>
             </div>
 
             <div>
                 <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Or reuse from the Media Center</label>
                 <x-admin.media-picker name="icon_path" :value="$paymentMethod->icon_path" target="payment-icon-preview" label="Pick an icon" />
-                <p class="text-xs text-[var(--color-steel)] mt-1">Selects an existing library image. An uploaded file above overrides this.</p>
+                <p class="text-xs text-[var(--color-steel)] mt-1">Selects an existing library image.</p>
             </div>
         </div>
     </div>

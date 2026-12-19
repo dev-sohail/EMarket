@@ -106,11 +106,7 @@
                             <i class="fa-solid fa-image text-[var(--color-steel)]"></i>
                         </div>
                     @endif
-                    <div class="flex items-center gap-2">
-                        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp"
-                               class="flex-1 border hairline rounded-lg bg-[var(--color-paper)] px-4 py-2.5 file:mr-3 file:py-1 file:px-3 file:border-0 file:rounded file:bg-[var(--color-paper-dim)] file:text-sm">
-                        <x-admin.media-picker name="image_path" :value="$isEdit ? $category->image : null" label="Media" target="category-image-preview" />
-                    </div>
+                    <x-admin.media-picker name="image_path" :value="$isEdit ? $category->image : null" label="Choose Media" target="category-image-preview" />
                     <p class="mt-1 text-xs text-[var(--color-steel)]">
                         {{ $isEdit ? 'Leave empty to keep the current image.' : 'Shown on the category page and in listings.' }}
                     </p>

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PaymentMethod;
-use App\Services\Shared\ImageCompression;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 
 class PaymentMethodController extends Controller
 {
-    public function __construct(protected ImageCompression $compression) {}
+    public function __construct() {}
 
     public function index(Request $request): View
     {
@@ -108,15 +107,8 @@ class PaymentMethodController extends Controller
 
         $data = $validator->validate();
 
-        // icon_file is a transport-only field, never a column.
+        // icon_path is now set via Media Center picker (hidden input), not file upload.
         unset($data['icon_file']);
-
-        // A freshly uploaded icon wins over the stored/ picked path. The reusable
-        // Media picker posts an existing library path into icon_path, so both
-        // "upload new" and "reuse from Media Center" end up in the same column.
-        if ($request->hasFile('icon_file')) {
-            $data['icon_path'] = $this->compression->compress($request->file('icon_file'), 200, 90)->store('payment-icons', 'public');
-        }
 
         $data['is_active'] = $request->boolean('is_active');
         $data['requires_reference'] = $request->boolean('requires_reference');

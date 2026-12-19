@@ -10,7 +10,7 @@
 </div>
 @endsection
 @section('content')
-<form method="POST" action="{{ route('admin.blogs.store') }}" enctype="multipart/form-data">
+<form method="POST" action="{{ route('admin.blogs.store') }}">
 @csrf
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="lg:col-span-2 space-y-6">
@@ -75,10 +75,7 @@
             <div id="blog-featured-preview" class="w-full h-32 rounded-lg border hairline bg-[var(--color-paper-dim)] flex items-center justify-center mb-3">
                 <i class="fa-solid fa-image text-[var(--color-steel)]"></i>
             </div>
-            <div class="flex items-center gap-2">
-                <input type="file" name="featured_image" accept="image/*" class="flex-1 border hairline bg-[var(--color-paper)] px-4 py-2.5 focus:outline-none focus:border-[var(--color-ink)] @error('featured_image') border-[var(--color-red)] @enderror">
-                <x-admin.media-picker name="featured_image_path" label="Media" target="blog-featured-preview" />
-            </div>
+            <x-admin.media-picker name="featured_image_path" label="Choose Media" target="blog-featured-preview" />
             @error('featured_image') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
         </div>
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-6 space-y-4">

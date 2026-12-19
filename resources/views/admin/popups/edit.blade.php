@@ -10,7 +10,7 @@
 @endsection
 
 @section('content')
-<form method="POST" action="{{ route('admin.popups.update', $popup) }}" enctype="multipart/form-data" id="popup-form" x-data="popupPreview()" @input.debounce.150ms="syncFromForm">
+<form method="POST" action="{{ route('admin.popups.update', $popup) }}" id="popup-form" x-data="popupPreview()" @input.debounce.150ms="syncFromForm">
     @csrf
     @method('PUT')
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
@@ -93,12 +93,9 @@
                         <img id="image-preview-img" src="" alt="Preview" class="w-40 h-24 object-cover rounded border hidden">
                     @endif
                 </div>
-                <div class="flex items-center gap-2">
-                    <input type="file" name="image" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="flex-1 border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)] @error('image') border-[var(--color-red)] @enderror file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[var(--color-paper-dim)] file:text-[var(--color-red-dark)] hover:file:bg-[var(--color-paper-dim)]" @change="handleImagePreview" x-model="imageFile">
-                    <x-admin.media-picker name="image_path" :value="$popup->image" label="Media" target="image-preview-img" />
-                </div>
+                <x-admin.media-picker name="image_path" :value="$popup->image" label="Choose Media" target="image-preview-img" />
                 @error('image') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                <p class="mt-1 text-xs text-[var(--color-steel)]">JPEG, PNG, JPG, GIF, or WebP. Max 4MB. Leave empty to keep current image.</p>
+                <p class="mt-1 text-xs text-[var(--color-steel)]">Select from Media Center. Leave empty to keep current image.</p>
             </div>
 
             <div id="field-html" class="{{ old('type', $popup->type) === 'custom_html' ? '' : 'hidden' }} bg-[var(--color-paper)] rounded-lg border p-6">

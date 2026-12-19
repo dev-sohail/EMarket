@@ -11,7 +11,7 @@
 
 @section('content')
 <div class="max-w-2xl">
-    <form method="POST" action="{{ route('admin.brands.store') }}" enctype="multipart/form-data" class="bg-[var(--color-paper)] rounded-lg border hairline p-6 space-y-4">
+    <form method="POST" action="{{ route('admin.brands.store') }}" class="bg-[var(--color-paper)] rounded-lg border hairline p-6 space-y-4">
         @csrf
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-1">Name *</label>
@@ -28,10 +28,7 @@
             <div id="brand-logo-preview" class="w-20 h-20 rounded border hairline bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
                 <i class="fa-solid fa-image text-[var(--color-steel)]"></i>
             </div>
-            <div class="flex items-center gap-2">
-                <input type="file" name="logo" accept="image/*" class="flex-1 border hairline bg-[var(--color-paper)] px-4 py-2.5 focus:outline-none focus:border-[var(--color-ink)] @error('logo') border-[var(--color-red)] @enderror">
-                <x-admin.media-picker name="logo_path" label="Media" target="brand-logo-preview" />
-            </div>
+            <x-admin.media-picker name="logo_path" label="Choose Media" target="brand-logo-preview" />
             @error('logo') <p class="text-[var(--color-red)] text-xs mt-1">{{ $message }}</p> @enderror
         </div>
         <div>

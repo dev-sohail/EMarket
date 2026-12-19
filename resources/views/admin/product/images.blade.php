@@ -28,39 +28,19 @@
 @endsection
 
 @section('content')
-<form method="POST" action="{{ route('admin.products.images.store', $product->getKey()) }}" enctype="multipart/form-data" class="bg-[var(--color-paper)] rounded-lg border hairline p-6 mb-6">
+<form method="POST" action="{{ route('admin.products.images.store', $product->getKey()) }}" class="bg-[var(--color-paper)] rounded-lg border hairline p-6 mb-6">
     @csrf
     <div class="flex items-center justify-between mb-4">
-        <h2 class="font-semibold text-[var(--color-ink)]">Upload Images</h2>
-        <span class="text-xs text-[var(--color-steel)]">JPEG, PNG, JPG, GIF, WebP, HEIC, HEIF &middot; max 5 MB each</span>
+        <h2 class="font-semibold text-[var(--color-ink)]">Pick Images from Media Library</h2>
+        <span class="text-xs text-[var(--color-steel)]">Select existing media to add to this product.</span>
     </div>
-
-    <div id="upload-zone" class="border-2 border-dashed border-[var(--color-line)] rounded-lg p-8 text-center cursor-pointer hover:border-[var(--color-red)] transition relative">
-        <input type="file" name="images[]" multiple accept="image/jpeg,image/png,image/jpg,image/gif,image/webp,image/heic,image/heif" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" id="file-input">
-        <div id="upload-placeholder">
-            <div class="w-12 h-12 mx-auto rounded-full bg-[var(--color-paper-dim)] flex items-center justify-center mb-3">
-                <i class="fa-solid fa-cloud-arrow-up text-lg text-[var(--color-steel)]"></i>
-            </div>
-            <p class="text-sm text-[var(--color-ink)] font-medium">Drag & drop images here, or click to browse</p>
-            <p class="text-xs text-[var(--color-steel)] mt-1">Recommended size 800 &times; 800 px</p>
-        </div>
-        <div id="upload-preview" class="hidden">
-            <div class="grid grid-cols-4 sm:grid-cols-6 gap-2" id="preview-grid"></div>
-            <p class="text-sm text-[var(--color-steel)] mt-3"><span id="file-count">0</span> file(s) selected</p>
-        </div>
-    </div>
-    @error('images') <p class="mt-2 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-    @error('images.*') <p class="mt-2 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-    @error('images_path') <p class="mt-2 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
 
     <div class="mt-4 pt-4 border-t hairline">
-        <p class="text-sm font-medium text-[var(--color-ink)] mb-2">Or pick from the Media Library</p>
         <x-admin.media-picker name="images_path[]" :multiple="true" label="Choose from Media" />
     </div>
 
     <div class="flex items-center justify-between mt-4">
-        <button type="button" id="clear-files" class="hidden px-4 py-2 bg-[var(--color-paper-dim)] text-[var(--color-ink)] text-sm font-medium rounded-lg hover:bg-[var(--color-line)] transition">Clear</button>
-        <button type="submit" id="upload-btn" class="ml-auto bg-[var(--color-red)] text-white py-2.5 px-6 rounded-lg font-medium hover:bg-[var(--color-red-dark)] transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>Upload Images</button>
+        <button type="submit" id="upload-btn" class="ml-auto bg-[var(--color-red)] text-white py-2.5 px-6 rounded-lg font-medium hover:bg-[var(--color-red-dark)] transition">Add Images</button>
     </div>
 </form>
 
