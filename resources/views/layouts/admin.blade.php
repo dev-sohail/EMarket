@@ -20,6 +20,7 @@
     <script src="https://cdn.datatables.net/2.2.2/js/dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/2.2.2/js/dataTables.bootstrap5.min.js"></script>
     @stack('styles')
+    @yield('meta')
     <style>[x-cloak]{display:none!important}</style>
 </head>
 <body class="font-sans antialiased bg-[var(--color-paper)] text-[var(--color-ink)]">
