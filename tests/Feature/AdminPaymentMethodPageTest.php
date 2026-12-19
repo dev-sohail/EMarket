@@ -335,6 +335,24 @@ class AdminPaymentMethodPageTest extends TestCase
         $this->assertTrue($method->is_active);
     }
 
+    public function test_update_can_set_is_active_to_zero(): void
+    {
+        $admin = $this->admin();
+        $method = PaymentMethod::create(['name' => 'Online', 'code' => 'online', 'is_cod' => false, 'is_active' => true, 'sort_order' => 1]);
+
+        $this->actingAs($admin, 'admin')
+            ->put('/admin/payment-methods/'.$method->getKey(), [
+                'name' => 'Online',
+                'sort_order' => 1,
+                'is_active' => 0,
+                'stripe_enabled' => 0,
+                'stripe_sandbox' => 0,
+            ])
+            ->assertRedirect(route('admin.payment-methods.index'));
+
+        $this->assertFalse((bool) $method->refresh()->is_active);
+    }
+
     public function test_blank_secret_key_keeps_the_stored_one(): void
     {
         $admin = $this->admin();
