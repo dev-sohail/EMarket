@@ -11,53 +11,54 @@ return new class extends Migration
         // Customers - add ERP columns to existing table
         if (Schema::hasTable('customers')) {
             Schema::table('customers', function (Blueprint $table) {
-                if (!Schema::hasColumn('customers', 'company_id')) {
+                if (! Schema::hasColumn('customers', 'company_id')) {
                     $table->string('company_id', 36)->nullable()->after('_id');
                 }
-                if (!Schema::hasColumn('customers', 'code')) {
+                if (! Schema::hasColumn('customers', 'code')) {
                     $table->char('code', 50)->nullable()->after('company_id');
                 }
-                if (!Schema::hasColumn('customers', 'contact_person')) {
+                if (! Schema::hasColumn('customers', 'contact_person')) {
                     $table->char('contact_person', 255)->nullable()->after('last_name');
                 }
-                if (!Schema::hasColumn('customers', 'shipping_address')) {
+                if (! Schema::hasColumn('customers', 'shipping_address')) {
                     $table->text('shipping_address')->nullable()->after('phone');
                 }
-                if (!Schema::hasColumn('customers', 'ntn')) {
+                if (! Schema::hasColumn('customers', 'ntn')) {
                     $table->char('ntn', 50)->nullable()->after('shipping_address');
                 }
-                if (!Schema::hasColumn('customers', 'strn')) {
+                if (! Schema::hasColumn('customers', 'strn')) {
                     $table->char('strn', 50)->nullable()->after('ntn');
                 }
-                if (!Schema::hasColumn('customers', 'customer_type')) {
+                if (! Schema::hasColumn('customers', 'customer_type')) {
                     $table->char('customer_type', 50)->default('walkin')->after('strn');
                 }
-                if (!Schema::hasColumn('customers', 'payment_terms')) {
+                if (! Schema::hasColumn('customers', 'payment_terms')) {
                     $table->char('payment_terms', 50)->default('COD')->after('customer_type');
                 }
-                if (!Schema::hasColumn('customers', 'credit_limit')) {
+                if (! Schema::hasColumn('customers', 'credit_limit')) {
                     $table->decimal('credit_limit', 18, 2)->default(0)->after('payment_terms');
                 }
-                if (!Schema::hasColumn('customers', 'outstanding_balance')) {
+                if (! Schema::hasColumn('customers', 'outstanding_balance')) {
                     $table->decimal('outstanding_balance', 18, 2)->default(0)->after('credit_limit');
                 }
-                if (!Schema::hasColumn('customers', 'price_list_id')) {
+                if (! Schema::hasColumn('customers', 'price_list_id')) {
                     $table->string('price_list_id', 36)->nullable()->after('outstanding_balance');
                 }
             });
-            
+
             // Add foreign key
             Schema::table('customers', function (Blueprint $table) {
                 if (Schema::hasColumn('customers', 'company_id')) {
                     try {
                         $table->foreign('company_id')->references('_id')->on('companies')->onDelete('cascade');
-                    } catch (\Exception $e) {}
+                    } catch (Exception $e) {
+                    }
                 }
             });
         }
 
         // Quotes
-        if (!Schema::hasTable('quotes')) {
+        if (! Schema::hasTable('quotes')) {
             Schema::create('quotes', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -81,7 +82,7 @@ return new class extends Migration
         }
 
         // Orders
-        if (!Schema::hasTable('orders')) {
+        if (! Schema::hasTable('orders')) {
             Schema::create('orders', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -113,7 +114,7 @@ return new class extends Migration
         }
 
         // Order Lines
-        if (!Schema::hasTable('order_lines')) {
+        if (! Schema::hasTable('order_lines')) {
             Schema::create('order_lines', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('order_id', 36);
@@ -138,7 +139,7 @@ return new class extends Migration
         }
 
         // Delivery Notes
-        if (!Schema::hasTable('delivery_notes')) {
+        if (! Schema::hasTable('delivery_notes')) {
             Schema::create('delivery_notes', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -163,7 +164,7 @@ return new class extends Migration
         }
 
         // Invoices
-        if (!Schema::hasTable('invoices')) {
+        if (! Schema::hasTable('invoices')) {
             Schema::create('invoices', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -202,7 +203,7 @@ return new class extends Migration
         }
 
         // Invoice Lines
-        if (!Schema::hasTable('invoice_lines')) {
+        if (! Schema::hasTable('invoice_lines')) {
             Schema::create('invoice_lines', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('invoice_id', 36);
@@ -230,7 +231,7 @@ return new class extends Migration
         }
 
         // Credit Notes
-        if (!Schema::hasTable('credit_notes')) {
+        if (! Schema::hasTable('credit_notes')) {
             Schema::create('credit_notes', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -263,10 +264,13 @@ return new class extends Migration
         Schema::dropIfExists('order_lines');
         Schema::dropIfExists('orders');
         Schema::dropIfExists('quotes');
-        
+
         if (Schema::hasTable('customers')) {
             Schema::table('customers', function (Blueprint $table) {
-                try { $table->dropForeign(['company_id']); } catch (\Exception $e) {}
+                try {
+                    $table->dropForeign(['company_id']);
+                } catch (Exception $e) {
+                }
                 $table->dropColumn(['company_id', 'code', 'contact_person', 'shipping_address', 'ntn', 'strn', 'customer_type', 'payment_terms', 'credit_limit', 'outstanding_balance', 'price_list_id']);
             });
         }

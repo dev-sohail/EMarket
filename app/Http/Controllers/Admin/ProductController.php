@@ -75,11 +75,19 @@ class ProductController extends Controller
         $images = $data['images'] ?? [];
         unset($data['images']);
 
+        // `images_path` is the Media picker's transport field, not a column.
+        $imagesPath = array_values(array_filter((array) ($data['images_path'] ?? [])));
+        unset($data['images_path']);
+
         $product = $this->productService->create($data);
 
         // Upload the product images if any were provided
         if (! empty($images)) {
             $this->productService->uploadImages($product, $images);
+        }
+
+        if (! empty($imagesPath)) {
+            $this->productService->attachLibraryImages($product, $imagesPath);
         }
 
         return redirect()->route('admin.products.edit', $product)
@@ -113,11 +121,19 @@ class ProductController extends Controller
         $images = $data['images'] ?? [];
         unset($data['images']);
 
+        // `images_path` is the Media picker's transport field, not a column.
+        $imagesPath = array_values(array_filter((array) ($data['images_path'] ?? [])));
+        unset($data['images_path']);
+
         $this->productService->update($product->getKey(), $data);
 
         // Upload any new images that were submitted
         if (! empty($images)) {
             $this->productService->uploadImages($product, $images);
+        }
+
+        if (! empty($imagesPath)) {
+            $this->productService->attachLibraryImages($product, $imagesPath);
         }
 
         return redirect()->route('admin.products.edit', $product)
@@ -156,11 +172,20 @@ class ProductController extends Controller
     public function storeImages(Request $request, Product $product)
     {
         $request->validate([
-            'images' => 'required|array',
+            'images' => 'required_without:images_path|nullable|array',
             'images.*' => 'image|max:5120|mimes:jpeg,png,jpg,gif,webp,heic,heif',
+            'images_path' => 'nullable|array',
+            'images_path.*' => 'nullable|string|max:255',
         ]);
 
-        $this->productService->uploadImages($product, $request->file('images'));
+        if ($request->hasFile('images')) {
+            $this->productService->uploadImages($product, $request->file('images'));
+        }
+
+        $paths = array_values(array_filter((array) $request->input('images_path', [])));
+        if (! empty($paths)) {
+            $this->productService->attachLibraryImages($product, $paths);
+        }
 
         return back()->with('success', 'Images uploaded successfully.');
     }

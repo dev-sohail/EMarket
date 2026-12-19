@@ -1,6 +1,6 @@
 <footer class="bg-[var(--color-ink)] text-white/70 border-t-[3px] border-[var(--color-red)]">
     <div class="max-w-full mx-auto px-6 lg:px-12 py-16 lg:py-20">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-14">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-14">
             {{-- Store Info --}}
             @php
                 $footerName = setting('store_name', '') ?: 'OrbitTech';
@@ -89,29 +89,10 @@
                  (CheckoutController only offers PaymentMethod::active()). It
                  also interpolated default_country — a two-letter code, hence
                  "across GB" — and implied COD was tied to that country, which
-                 nothing enforces. --}}
-            <div>
-                <h4 class="font-display font-semibold uppercase tracking-[0.14em] text-sm text-[var(--color-red)] mb-5">Payment Method</h4>
+                 nothing enforces.
 
-                @php($footerPaymentMethods = \App\Models\PaymentMethod::active()->ordered()->get())
-
-                @if ($footerPaymentMethods->isEmpty())
-                    <p class="text-sm text-white/50">No payment method is available online right now. Please contact us to arrange payment.</p>
-                @else
-                    <ul class="space-y-3">
-                        @foreach ($footerPaymentMethods as $footerMethod)
-                            <li>
-                                <div class="flex items-center gap-3">
-                                    <div class="bg-white/10 rounded-lg px-3.5 py-2 text-sm font-semibold text-white border border-white/10">
-                                        {{ $footerMethod->is_cod ? 'COD' : \Illuminate\Support\Str::upper($footerMethod->name) }}
-                                    </div>
-                                    <span class="text-sm text-white/50">{{ \Illuminate\Support\Str::limit($footerMethod->description, 40) }}</span>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
+                 It now lives in the bottom bar as icons only (see below), so
+                 the four-column grid above is a three-column layout. --}}
         </div>
     </div>
 
@@ -119,10 +100,33 @@
     <div class="border-t border-white/10">
         <div class="max-w-full mx-auto px-6 lg:px-12 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[15px]">
             <p>&copy; {{ date('Y') }} {{ setting('store_name', 'OrbitTech') }}. All rights reserved.</p>
-            <div class="flex items-center gap-6">
-                <a href="{{ route('page.show', 'privacy-policy') }}" class="hover:text-white transition">Privacy Policy</a>
-                <a href="{{ route('page.show', 'terms') }}" class="hover:text-white transition">Terms of Service</a>
-                <!-- <a href="{{ route('page.show', 'refund-policy') }}" class="hover:text-white transition">Refund Policy</a> -->
+
+            @php($footerPaymentMethods = \App\Models\PaymentMethod::active()->ordered()->get())
+
+            <div class="flex flex-wrap items-center justify-center gap-6">
+                @if ($footerPaymentMethods->isNotEmpty())
+                    <ul class="flex items-center gap-3" aria-label="Accepted payment methods">
+                        @foreach ($footerPaymentMethods as $footerMethod)
+                            <li>
+                                @if ($footerMethod->iconUrl())
+                                    <img src="{{ $footerMethod->iconUrl() }}" alt="{{ $footerMethod->name }}" title="{{ $footerMethod->name }}" class="h-7 w-auto max-w-14 object-contain">
+                                @else
+                                    <span title="{{ $footerMethod->name }}" aria-label="{{ $footerMethod->name }}" class="text-2xl text-white/70 hover:text-white transition">
+                                        <i class="{{ $footerMethod->displayIcon() }}"></i>
+                                    </span>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <span class="text-sm text-white/50">No payment method is available online right now.</span>
+                @endif
+
+                <div class="flex items-center gap-6">
+                    <a href="{{ route('page.show', 'privacy-policy') }}" class="hover:text-white transition">Privacy Policy</a>
+                    <a href="{{ route('page.show', 'terms') }}" class="hover:text-white transition">Terms of Service</a>
+                    <!-- <a href="{{ route('page.show', 'refund-policy') }}" class="hover:text-white transition">Refund Policy</a> -->
+                </div>
             </div>
         </div>
     </div>

@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
+use App\Models\Company;
+use App\Models\Customer;
+use App\Models\Location;
 use App\Models\Order;
 use App\Models\OrderLine;
-use App\Models\Customer;
 use App\Models\Product;
-use App\Models\Company;
-use App\Models\Location;
 use App\Models\Quote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -97,7 +97,7 @@ class SalesOrderController extends BaseController
             $validated['tax_amount'] = $taxAmount;
             $validated['discount_amount'] = $discountAmount;
             $validated['total_amount'] = $subtotal - $discountAmount + $taxAmount;
-            $validated['order_number'] = 'SO-' . now()->format('Ymd') . '-' . str_pad(Order::where('channel', 'sales')->whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT);
+            $validated['order_number'] = 'SO-'.now()->format('Ymd').'-'.str_pad(Order::where('channel', 'sales')->whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT);
             $validated['channel'] = 'sales';
             $validated['created_by'] = auth()->id();
 
@@ -135,7 +135,8 @@ class SalesOrderController extends BaseController
                 ->with('success', 'Sales Order created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Sales Order: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create Sales Order: '.$e->getMessage());
         }
     }
 
@@ -148,7 +149,7 @@ class SalesOrderController extends BaseController
 
     public function edit(Order $order)
     {
-        if (!in_array($order->status, ['draft', 'confirmed'])) {
+        if (! in_array($order->status, ['draft', 'confirmed'])) {
             return back()->with('error', 'Only draft or confirmed orders can be edited.');
         }
 
@@ -165,7 +166,7 @@ class SalesOrderController extends BaseController
 
     public function update(Request $request, Order $order)
     {
-        if (!in_array($order->status, ['draft', 'confirmed'])) {
+        if (! in_array($order->status, ['draft', 'confirmed'])) {
             return back()->with('error', 'Only draft or confirmed orders can be updated.');
         }
 
@@ -243,13 +244,14 @@ class SalesOrderController extends BaseController
                 ->with('success', 'Sales Order updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Sales Order: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to update Sales Order: '.$e->getMessage());
         }
     }
 
     public function destroy(Order $order)
     {
-        if (!in_array($order->status, ['draft', 'cancelled'])) {
+        if (! in_array($order->status, ['draft', 'cancelled'])) {
             return back()->with('error', 'Only draft or cancelled orders can be deleted.');
         }
 
@@ -273,7 +275,7 @@ class SalesOrderController extends BaseController
 
     public function ship(Request $request, Order $order)
     {
-        if (!in_array($order->status, ['confirmed', 'processing', 'ready_to_ship'])) {
+        if (! in_array($order->status, ['confirmed', 'processing', 'ready_to_ship'])) {
             return back()->with('error', 'Order must be confirmed, processing, or ready to ship.');
         }
 

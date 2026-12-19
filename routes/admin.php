@@ -45,6 +45,7 @@ use App\Http\Controllers\Admin\FlashSaleController;
 use App\Http\Controllers\Admin\ImportExportController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\InvoiceController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderProcessorController;
@@ -339,6 +340,16 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     ])->except('show');
     Route::patch('/banners/{banner}/toggle-status', [BannerController::class, 'toggleStatus'])->name('admin.banners.toggleStatus');
 
+    // Media Center
+    Route::get('/media/picker', [MediaController::class, 'picker'])->name('admin.media.picker');
+    Route::resource('media', MediaController::class)->names([
+        'index' => 'admin.media.index', 'create' => 'admin.media.create',
+        'store' => 'admin.media.store', 'edit' => 'admin.media.edit',
+        'update' => 'admin.media.update', 'destroy' => 'admin.media.destroy',
+    ])->except('show');
+    Route::get('/media/{media}/download', [MediaController::class, 'download'])->name('admin.media.download');
+    Route::patch('/media/{media}/toggle-status', [MediaController::class, 'toggleStatus'])->name('admin.media.toggleStatus');
+
     // Popups
     Route::patch('/popups/reorder', [PopupController::class, 'reorder'])->name('admin.popups.reorder');
     Route::resource('popups', PopupController::class)->names([
@@ -368,6 +379,14 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     // Settings
     Route::get('/settings', [SettingController::class, 'index'])->name('admin.settings.index');
     Route::put('/settings', [SettingController::class, 'update'])->name('admin.settings.update');
+    Route::get('/settings/account', [SettingController::class, 'account'])->name('admin.settings.account');
+    Route::put('/settings/account', [SettingController::class, 'updateAccount'])->name('admin.settings.account.update');
+    Route::get('/settings/theme', [SettingController::class, 'theme'])->name('admin.settings.theme');
+    Route::put('/settings/theme', [SettingController::class, 'updateTheme'])->name('admin.settings.theme.update');
+    Route::get('/settings/display', [SettingController::class, 'display'])->name('admin.settings.display');
+    Route::put('/settings/display', [SettingController::class, 'updateDisplay'])->name('admin.settings.display.update');
+    Route::get('/settings/regional', [SettingController::class, 'regional'])->name('admin.settings.regional');
+    Route::put('/settings/regional', [SettingController::class, 'updateRegional'])->name('admin.settings.regional.update');
 
     // Data Export (strict, audited)
     Route::get('/data-export', [DataExportController::class, 'index'])->name('admin.data-export.index');

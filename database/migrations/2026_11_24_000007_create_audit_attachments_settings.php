@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         // Attachments - create new
-        if (!Schema::hasTable('attachments')) {
+        if (! Schema::hasTable('attachments')) {
             Schema::create('attachments', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -33,25 +33,26 @@ return new class extends Migration
         // Settings - alter existing table
         if (Schema::hasTable('settings')) {
             Schema::table('settings', function (Blueprint $table) {
-                if (!Schema::hasColumn('settings', 'company_id')) {
+                if (! Schema::hasColumn('settings', 'company_id')) {
                     $table->string('company_id', 36)->nullable()->after('_id');
                 }
-                if (!Schema::hasColumn('settings', 'type')) {
+                if (! Schema::hasColumn('settings', 'type')) {
                     $table->char('type', 20)->default('string')->after('value');
                 }
-                if (!Schema::hasColumn('settings', 'is_public')) {
+                if (! Schema::hasColumn('settings', 'is_public')) {
                     $table->boolean('is_public')->default(false)->after('type');
                 }
-                if (!Schema::hasColumn('settings', 'description')) {
+                if (! Schema::hasColumn('settings', 'description')) {
                     $table->text('description')->nullable()->after('is_public');
                 }
             });
-            
+
             Schema::table('settings', function (Blueprint $table) {
                 if (Schema::hasColumn('settings', 'company_id')) {
                     try {
                         $table->foreign('company_id')->references('_id')->on('companies')->onDelete('cascade');
-                    } catch (\Exception $e) {}
+                    } catch (Exception $e) {
+                    }
                 }
             });
         }
@@ -60,10 +61,13 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('attachments');
-        
+
         if (Schema::hasTable('settings')) {
             Schema::table('settings', function (Blueprint $table) {
-                try { $table->dropForeign(['company_id']); } catch (\Exception $e) {}
+                try {
+                    $table->dropForeign(['company_id']);
+                } catch (Exception $e) {
+                }
                 $table->dropColumn(['company_id', 'type', 'is_public', 'description']);
             });
         }

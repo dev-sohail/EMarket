@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
+use App\Models\Account;
 use App\Models\BankAccount;
 use App\Models\Company;
-use App\Models\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 class BankAccountController extends BaseController
 {
@@ -99,7 +98,8 @@ class BankAccountController extends BaseController
                 ->with('success', 'Bank Account created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Bank Account: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create Bank Account: '.$e->getMessage());
         }
     }
 
@@ -165,7 +165,8 @@ class BankAccountController extends BaseController
                 ->with('success', 'Bank Account updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Bank Account: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to update Bank Account: '.$e->getMessage());
         }
     }
 
@@ -183,7 +184,7 @@ class BankAccountController extends BaseController
 
     public function toggleStatus(Request $request, BankAccount $bankAccount)
     {
-        $bankAccount->update(['is_active' => !$bankAccount->is_active]);
+        $bankAccount->update(['is_active' => ! $bankAccount->is_active]);
 
         return back()->with('success', 'Bank Account status updated.');
     }
@@ -206,6 +207,6 @@ class BankAccountController extends BaseController
             'reconciliation_notes' => $validated['notes'],
         ]);
 
-        return back()->with('success', "Bank account reconciled. Difference: " . number_format($difference, 2));
+        return back()->with('success', 'Bank account reconciled. Difference: '.number_format($difference, 2));
     }
 }

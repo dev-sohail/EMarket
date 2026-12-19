@@ -53,8 +53,15 @@ class BlogPostController extends Controller
             $data['published_at'] = $this->toStoreUtc($data['published_at']);
         }
 
+        // `featured_image_path` is the Media picker's transport field, not a
+        // column: a fresh upload always wins over a picked library path.
+        $picked = $data['featured_image_path'] ?? null;
+        unset($data['featured_image_path']);
+
         if ($request->hasFile('featured_image')) {
             $data['featured_image'] = $request->file('featured_image')->store('blogs', 'public');
+        } elseif (filled($picked)) {
+            $data['featured_image'] = $picked;
         }
 
         BlogPost::create($data);
@@ -86,8 +93,15 @@ class BlogPostController extends Controller
             $data['published_at'] = $this->toStoreUtc($data['published_at']);
         }
 
+        // `featured_image_path` is the Media picker's transport field, not a
+        // column: a fresh upload always wins over a picked library path.
+        $picked = $data['featured_image_path'] ?? null;
+        unset($data['featured_image_path']);
+
         if ($request->hasFile('featured_image')) {
             $data['featured_image'] = $request->file('featured_image')->store('blogs', 'public');
+        } elseif (filled($picked)) {
+            $data['featured_image'] = $picked;
         }
 
         $blogPost->update($data);
@@ -138,6 +152,7 @@ class BlogPostController extends Controller
             'content' => 'required|string',
             'excerpt' => 'nullable|string',
             'featured_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'featured_image_path' => 'nullable|string|max:255',
             'status' => 'required|in:draft,published',
             'published_at' => 'nullable|date',
             'meta_title' => 'nullable|string|max:255',

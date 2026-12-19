@@ -8,7 +8,6 @@ use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 
 class AttachmentController extends BaseController
 {
@@ -27,7 +26,7 @@ class AttachmentController extends BaseController
             $query->where('attachable_id', $request->attachable_id);
         }
         if ($request->filled('mime_type')) {
-            $query->where('mime_type', 'like', $request->mime_type . '%');
+            $query->where('mime_type', 'like', $request->mime_type.'%');
         }
 
         $attachments = $query->paginate(25)->withQueryString();
@@ -66,7 +65,7 @@ class AttachmentController extends BaseController
         $size = $file->getSize();
         $extension = $file->getClientOriginalExtension();
 
-        $path = $file->store('attachments/' . $validated['company_id'], 'public');
+        $path = $file->store('attachments/'.$validated['company_id'], 'public');
 
         $validated['file_path'] = $path;
         $validated['original_name'] = $originalName;
@@ -88,7 +87,8 @@ class AttachmentController extends BaseController
             DB::rollBack();
             // Clean up uploaded file
             Storage::disk('public')->delete($path);
-            return back()->withInput()->with('error', 'Failed to upload Attachment: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to upload Attachment: '.$e->getMessage());
         }
     }
 
@@ -101,7 +101,7 @@ class AttachmentController extends BaseController
 
     public function download(Attachment $attachment)
     {
-        if (!Storage::disk('public')->exists($attachment->file_path)) {
+        if (! Storage::disk('public')->exists($attachment->file_path)) {
             return back()->with('error', 'File not found.');
         }
 
@@ -122,13 +122,14 @@ class AttachmentController extends BaseController
                 ->with('success', 'Attachment deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete Attachment: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete Attachment: '.$e->getMessage());
         }
     }
 
     public function togglePublic(Request $request, Attachment $attachment)
     {
-        $attachment->update(['is_public' => !$attachment->is_public]);
+        $attachment->update(['is_public' => ! $attachment->is_public]);
 
         return back()->with('success', 'Attachment visibility updated.');
     }

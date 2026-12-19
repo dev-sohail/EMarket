@@ -487,6 +487,153 @@ if (document.querySelector('input[name="color_ink"]')) {
     setupColorPickers();
 }
 
+/**
+ * Reusable Media Center picker.
+ *
+ * Markup is emitted by resources/views/components/admin/media-picker.blade.php:
+ * a hidden input carrying the chosen media path plus a button. Clicking the
+ * button fetches the library from the picker endpoint and shows a modal grid;
+ * choosing an item writes its path into the hidden input and, when a target
+ * preview element is configured, swaps its image.
+ */
+function setupMediaPickers() {
+    const pickers = document.querySelectorAll('[data-media-picker]');
+    if (!pickers.length) return;
+
+    pickers.forEach((picker) => {
+        const button = picker.querySelector('.media-picker-open');
+        const isMultiple = picker.dataset.mediaPickerMultiple === '1';
+        const hidden = picker.querySelector('input[type="hidden"]');
+        if (!button || (!hidden && !isMultiple)) return;
+
+        const url = picker.dataset.mediaPickerUrl;
+        const name = picker.dataset.mediaPickerName;
+        const targetId = picker.dataset.mediaPickerTarget;
+        const accept = picker.dataset.mediaPickerAccept || 'image';
+        const list = picker.querySelector('.media-picker-list');
+
+        // In multiple mode each selection is appended as its own hidden input
+        // (under the same array name) plus a removable thumbnail chip, so one
+        // form can carry several library images.
+        const appendMedia = (item) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = item.path;
+            picker.appendChild(input);
+
+            if (!list) return;
+
+            const chip = document.createElement('div');
+            chip.className = 'relative w-16 h-16 rounded border hairline overflow-hidden';
+            chip.innerHTML =
+                '<img src="' + item.url + '" alt="" class="w-full h-full object-cover">' +
+                '<button type="button" class="absolute top-0 right-0 bg-[var(--color-red)] text-white text-xs leading-none w-5 h-5 flex items-center justify-center" aria-label="Remove">&times;</button>';
+            chip.querySelector('button').addEventListener('click', () => {
+                input.remove();
+                chip.remove();
+            });
+            list.appendChild(chip);
+        };
+
+        const setPreview = (path) => {
+            if (!targetId || !path) return;
+            const preview = document.getElementById(targetId);
+            if (!preview) return;
+            const src = '/storage/' + path;
+            preview.classList.remove('hidden');
+            if (preview.tagName === 'IMG') {
+                preview.src = src;
+            } else {
+                const img = document.createElement('img');
+                img.src = src;
+                img.className = preview.className;
+                img.id = preview.id;
+                img.alt = '';
+                preview.replaceWith(img);
+            }
+        };
+
+        const openModal = () => {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-ink)]/70 p-4';
+            modal.innerHTML =
+                '<div class="bg-[var(--color-paper)] rounded-lg w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">' +
+                '<div class="flex items-center justify-between gap-3 p-4 border-b hairline">' +
+                '<h3 class="font-semibold text-[var(--color-ink)] flex items-center gap-2"><i class="fa-solid fa-photo-film text-[var(--color-red)]"></i> Media Library</h3>' +
+                '<button type="button" class="media-close p-2 rounded-full hover:bg-[var(--color-paper-dim)]" aria-label="Close"><i class="fa-solid fa-xmark text-xl"></i></button>' +
+                '</div>' +
+                '<div class="p-4 border-b hairline"><input type="search" class="media-search w-full border hairline rounded-lg px-4 py-2.5" placeholder="Search media…"></div>' +
+                '<div class="media-grid p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>' +
+                '</div>';
+            document.body.appendChild(modal);
+
+            const grid = modal.querySelector('.media-grid');
+            const search = modal.querySelector('.media-search');
+            const close = () => modal.remove();
+
+            modal.querySelector('.media-close').addEventListener('click', close);
+            modal.addEventListener('click', (event) => {
+                if (event.target === modal) close();
+            });
+
+            const render = (items) => {
+                grid.innerHTML = '';
+                if (!items.length) {
+                    grid.innerHTML = '<p class="col-span-full text-center text-sm text-[var(--color-steel)] py-8">No media found.</p>';
+                    return;
+                }
+                items.forEach((item) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'group border hairline rounded-lg overflow-hidden text-left hover:border-[var(--color-red)] transition';
+                    btn.innerHTML =
+                        '<div class="aspect-square bg-[var(--color-paper-dim)] flex items-center justify-center overflow-hidden"><img src="' + item.url + '" alt="" loading="lazy" class="w-full h-full object-cover"></div>' +
+                        '<p class="px-2 py-1.5 text-xs text-[var(--color-steel)] truncate">' + String(item.name).replace(/</g, '&lt;') + '</p>';
+                    btn.addEventListener('click', () => {
+                        if (isMultiple) {
+                            appendMedia(item);
+                        } else {
+                            hidden.value = item.path;
+                            setPreview(item.path);
+                        }
+                        close();
+                        if (typeof showToast === 'function') showToast('Media selected.', 'success');
+                    });
+                    grid.appendChild(btn);
+                });
+            };
+
+            let timer = null;
+            const load = (query) => {
+                grid.innerHTML = '<p class="col-span-full text-center text-sm text-[var(--color-steel)] py-8">Loading…</p>';
+                const params = new URLSearchParams({ accept: accept });
+                if (query) params.set('search', query);
+                fetch(url + '?' + params.toString(), { headers: { Accept: 'application/json' } })
+                    .then((response) => response.json())
+                    .then((payload) => render(payload.data || []))
+                    .catch(() => {
+                        grid.innerHTML = '<p class="col-span-full text-center text-sm text-[var(--color-red)] py-8">Could not load media.</p>';
+                    });
+            };
+
+            search.addEventListener('input', function () {
+                const query = this.value.trim();
+                clearTimeout(timer);
+                timer = setTimeout(() => load(query), 250);
+            });
+
+            load('');
+        };
+
+        button.addEventListener('click', openModal);
+    });
+}
+
+if (document.querySelector('[data-media-picker]')) {
+    setupMediaPickers();
+}
+
 // ---------------------------------------------------------------------------
 // Analytics real-time refresh
 // ---------------------------------------------------------------------------

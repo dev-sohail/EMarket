@@ -25,9 +25,13 @@ class UpdateBannerRequest extends FormRequest
             'ends_at' => 'nullable|date|after_or_equal:starts_at',
             'is_active' => 'boolean',
             'subtitle' => 'nullable|string|max:255',
+            'media_id' => 'nullable|exists:media,_id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'image_path' => 'nullable|string|max:255',
             'images' => 'nullable|array|max:5',
             'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'images_path' => 'nullable|array|max:5',
+            'images_path.*' => 'nullable|string|max:255',
             'replace_images' => 'nullable|array|max:5',
             'replace_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
         ];

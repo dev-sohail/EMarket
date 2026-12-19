@@ -166,6 +166,17 @@ return [
         'admin.banners.toggleStatus' => 'banners.update',
         'admin.banners.reorder' => 'banners.update',
 
+        // Media Center
+        'admin.media.index' => 'media.view',
+        'admin.media.picker' => 'media.view',
+        'admin.media.create' => 'media.view',
+        'admin.media.edit' => 'media.view',
+        'admin.media.store' => 'media.create',
+        'admin.media.update' => 'media.update',
+        'admin.media.destroy' => 'media.delete',
+        'admin.media.download' => 'media.view',
+        'admin.media.toggleStatus' => 'media.update',
+
         // Content
         'admin.pages.index' => 'pages.view',
         'admin.pages.create' => 'pages.view',
@@ -204,6 +215,14 @@ return [
         'admin.tax.toggleStatus' => 'tax.update',
         'admin.settings.index' => 'settings.view',
         'admin.settings.update' => 'settings.update',
+        'admin.settings.account' => 'settings.view',
+        'admin.settings.account.update' => 'settings.update',
+        'admin.settings.theme' => 'settings.view',
+        'admin.settings.theme.update' => 'settings.update',
+        'admin.settings.display' => 'settings.view',
+        'admin.settings.display.update' => 'settings.update',
+        'admin.settings.regional' => 'settings.view',
+        'admin.settings.regional.update' => 'settings.update',
 
         // Accounts
         'admin.users.index' => 'users.view',

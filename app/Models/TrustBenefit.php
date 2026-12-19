@@ -10,7 +10,9 @@ class TrustBenefit extends Model
     use SoftDeletes;
 
     protected $primaryKey = '_id';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [

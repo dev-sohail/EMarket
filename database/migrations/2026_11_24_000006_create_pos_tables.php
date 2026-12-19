@@ -11,32 +11,33 @@ return new class extends Migration
         // Payment Methods - alter existing table
         if (Schema::hasTable('payment_methods')) {
             Schema::table('payment_methods', function (Blueprint $table) {
-                if (!Schema::hasColumn('payment_methods', 'company_id')) {
+                if (! Schema::hasColumn('payment_methods', 'company_id')) {
                     $table->string('company_id', 36)->nullable()->after('_id');
                 }
-                if (!Schema::hasColumn('payment_methods', 'name_ur')) {
+                if (! Schema::hasColumn('payment_methods', 'name_ur')) {
                     $table->char('name_ur', 255)->nullable()->after('name');
                 }
-                if (!Schema::hasColumn('payment_methods', 'requires_reference')) {
+                if (! Schema::hasColumn('payment_methods', 'requires_reference')) {
                     $table->boolean('requires_reference')->default(false)->after('name_ur');
                 }
-                if (!Schema::hasColumn('payment_methods', 'sort_order')) {
+                if (! Schema::hasColumn('payment_methods', 'sort_order')) {
                     $table->integer('sort_order')->default(0)->after('is_active');
                 }
                 // Remove stripe columns if they exist (not needed for ERP)
             });
-            
+
             Schema::table('payment_methods', function (Blueprint $table) {
                 if (Schema::hasColumn('payment_methods', 'company_id')) {
                     try {
                         $table->foreign('company_id')->references('_id')->on('companies')->onDelete('cascade');
-                    } catch (\Exception $e) {}
+                    } catch (Exception $e) {
+                    }
                 }
             });
         }
 
         // Bank Accounts
-        if (!Schema::hasTable('bank_accounts')) {
+        if (! Schema::hasTable('bank_accounts')) {
             Schema::create('bank_accounts', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -55,7 +56,7 @@ return new class extends Migration
         }
 
         // Payments
-        if (!Schema::hasTable('payments')) {
+        if (! Schema::hasTable('payments')) {
             Schema::create('payments', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -91,7 +92,7 @@ return new class extends Migration
         }
 
         // POS Devices
-        if (!Schema::hasTable('pos_devices')) {
+        if (! Schema::hasTable('pos_devices')) {
             Schema::create('pos_devices', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -111,7 +112,7 @@ return new class extends Migration
         }
 
         // POS Shifts
-        if (!Schema::hasTable('pos_shifts')) {
+        if (! Schema::hasTable('pos_shifts')) {
             Schema::create('pos_shifts', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -138,7 +139,7 @@ return new class extends Migration
         }
 
         // POS Transactions
-        if (!Schema::hasTable('pos_transactions')) {
+        if (! Schema::hasTable('pos_transactions')) {
             Schema::create('pos_transactions', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('pos_shift_id', 36);
@@ -158,7 +159,7 @@ return new class extends Migration
         }
 
         // Cash Drawers
-        if (!Schema::hasTable('cash_drawers')) {
+        if (! Schema::hasTable('cash_drawers')) {
             Schema::create('cash_drawers', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('pos_shift_id', 36);
@@ -179,10 +180,13 @@ return new class extends Migration
         Schema::dropIfExists('pos_devices');
         Schema::dropIfExists('payments');
         Schema::dropIfExists('bank_accounts');
-        
+
         if (Schema::hasTable('payment_methods')) {
             Schema::table('payment_methods', function (Blueprint $table) {
-                try { $table->dropForeign(['company_id']); } catch (\Exception $e) {}
+                try {
+                    $table->dropForeign(['company_id']);
+                } catch (Exception $e) {
+                }
                 $table->dropColumn(['company_id', 'name_ur', 'requires_reference', 'sort_order']);
             });
         }

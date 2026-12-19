@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
+use App\Models\Company;
+use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\InvoiceLine;
 use App\Models\Order;
-use App\Models\Customer;
-use App\Models\Company;
+use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -62,7 +63,7 @@ class InvoiceController extends BaseController
             'order_id' => 'nullable|exists:orders,_id',
             'issued_at' => 'required|date',
             'due_at' => 'nullable|date|after_or_equal:issued_at',
-            'status' => 'required|in:' . implode(',', self::STATUSES),
+            'status' => 'required|in:'.implode(',', self::STATUSES),
             'payment_method' => 'nullable|string|max:50',
             'payment_status' => 'nullable|in:pending,paid,failed,refunded',
             'shipping_cost' => 'nullable|numeric|min:0',
@@ -137,12 +138,12 @@ class InvoiceController extends BaseController
         }
 
         $validated = $request->validate([
-            'invoice_number' => 'required|string|max:50|unique:invoices,invoice_number,' . $invoice->_id . ',_id',
+            'invoice_number' => 'required|string|max:50|unique:invoices,invoice_number,'.$invoice->_id.',_id',
             'customer_id' => 'required|exists:customers,_id',
             'order_id' => 'nullable|exists:orders,_id',
             'issued_at' => 'required|date',
             'due_at' => 'nullable|date|after_or_equal:issued_at',
-            'status' => 'required|in:' . implode(',', self::STATUSES),
+            'status' => 'required|in:'.implode(',', self::STATUSES),
             'payment_method' => 'nullable|string|max:50',
             'payment_status' => 'nullable|in:pending,paid,failed,refunded',
             'shipping_cost' => 'nullable|numeric|min:0',
@@ -225,7 +226,7 @@ class InvoiceController extends BaseController
 
         DB::beginTransaction();
         try {
-            \App\Models\Payment::create([
+            Payment::create([
                 'company_id' => Company::first()?->_id,
                 'invoice_id' => $invoice->_id,
                 'customer_id' => $invoice->customer_id,

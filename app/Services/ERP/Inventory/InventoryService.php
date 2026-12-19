@@ -3,11 +3,9 @@
 namespace App\Services\ERP\Inventory;
 
 use App\Models\Batch;
-use App\Models\Product;
-use App\Models\ProductVariant;
-use App\Models\StockMovement;
 use App\Models\Location;
-use App\Models\Company;
+use App\Models\Product;
+use App\Models\StockMovement;
 use Illuminate\Support\Facades\DB;
 
 class InventoryService
@@ -375,8 +373,8 @@ class InventoryService
 
         $valuation = [];
         foreach ($movements as $movement) {
-            $key = $movement->product_id . ($movement->variant_id ? '_' . $movement->variant_id : '') .
-                   ($movement->batch_id ? '_' . $movement->batch_id : '');
+            $key = $movement->product_id.($movement->variant_id ? '_'.$movement->variant_id : '').
+                   ($movement->batch_id ? '_'.$movement->batch_id : '');
 
             if (! isset($valuation[$key])) {
                 $valuation[$key] = [

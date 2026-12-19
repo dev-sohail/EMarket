@@ -348,6 +348,8 @@ class UpdateProductRequest extends FormRequest
             'tags.*' => 'exists:tags,_id',
             'images' => 'nullable|array',
             'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp,heic,heif|mimetypes:image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif|max:2048',
+            'images_path' => 'nullable|array',
+            'images_path.*' => 'nullable|string|max:255',
             'existing_images' => 'nullable|array',
             'is_active' => 'sometimes|boolean',
             'is_featured' => 'sometimes|boolean',

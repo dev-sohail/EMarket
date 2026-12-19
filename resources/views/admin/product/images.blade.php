@@ -51,6 +51,12 @@
     </div>
     @error('images') <p class="mt-2 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
     @error('images.*') <p class="mt-2 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+    @error('images_path') <p class="mt-2 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+
+    <div class="mt-4 pt-4 border-t hairline">
+        <p class="text-sm font-medium text-[var(--color-ink)] mb-2">Or pick from the Media Library</p>
+        <x-admin.media-picker name="images_path[]" :multiple="true" label="Choose from Media" />
+    </div>
 
     <div class="flex items-center justify-between mt-4">
         <button type="button" id="clear-files" class="hidden px-4 py-2 bg-[var(--color-paper-dim)] text-[var(--color-ink)] text-sm font-medium rounded-lg hover:bg-[var(--color-line)] transition">Clear</button>
@@ -200,7 +206,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 uploadPlaceholder.classList.remove('hidden');
                 uploadPreview.classList.add('hidden');
                 clearBtn.classList.add('hidden');
-                uploadBtn.disabled = true;
+                // A library pick alone is still a valid submission.
+                uploadBtn.disabled = !hasPickedMedia();
                 fileInput.value = '';
             }
         }
@@ -209,6 +216,20 @@ document.addEventListener('DOMContentLoaded', function() {
             selectedFiles = [];
             updatePreview();
         });
+    }
+
+    // The Media picker appends one hidden input per selected file; keep the
+    // upload button enabled whenever the library selection is non-empty.
+    const mediaPicker = document.querySelector('[data-media-picker]');
+
+    function hasPickedMedia() {
+        return mediaPicker ? mediaPicker.querySelectorAll('input[name="images_path[]"]').length > 0 : false;
+    }
+
+    if (mediaPicker) {
+        new MutationObserver(function() {
+            uploadBtn.disabled = !(hasPickedMedia() || (fileInput && fileInput.files.length > 0));
+        }).observe(mediaPicker, { childList: true, subtree: true });
     }
 
     const checkboxes = document.querySelectorAll('.image-checkbox');

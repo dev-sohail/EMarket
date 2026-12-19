@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
+use App\Models\Account;
+use App\Models\Company;
 use App\Models\CreditNote;
 use App\Models\CreditNoteLine;
-use App\Models\Invoice;
 use App\Models\Customer;
-use App\Models\Company;
-use App\Models\Account;
+use App\Models\Invoice;
+use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -142,7 +143,8 @@ class CreditNoteController extends BaseController
                 ->with('success', 'Credit Note created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Credit Note: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create Credit Note: '.$e->getMessage());
         }
     }
 
@@ -155,7 +157,7 @@ class CreditNoteController extends BaseController
 
     public function edit(CreditNote $creditNote)
     {
-        if (!in_array($creditNote->status, ['draft'])) {
+        if (! in_array($creditNote->status, ['draft'])) {
             return back()->with('error', 'Only draft credit notes can be edited.');
         }
 
@@ -177,14 +179,14 @@ class CreditNoteController extends BaseController
 
     public function update(Request $request, CreditNote $creditNote)
     {
-        if (!in_array($creditNote->status, ['draft'])) {
+        if (! in_array($creditNote->status, ['draft'])) {
             return back()->with('error', 'Only draft credit notes can be updated.');
         }
 
         $validated = $request->validate([
             'company_id' => 'required|exists:companies,_id',
             'invoice_id' => 'required|exists:invoices,_id',
-            'credit_number' => 'required|string|max:50|unique:credit_notes,credit_number,' . $creditNote->_id . ',_id',
+            'credit_number' => 'required|string|max:50|unique:credit_notes,credit_number,'.$creditNote->_id.',_id',
             'credit_date' => 'required|date',
             'reason' => 'required|in:return,damaged,wrong_item,price_dispute,discount,other',
             'status' => 'required|in:draft,issued,applied,cancelled',
@@ -258,13 +260,14 @@ class CreditNoteController extends BaseController
                 ->with('success', 'Credit Note updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Credit Note: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to update Credit Note: '.$e->getMessage());
         }
     }
 
     public function destroy(CreditNote $creditNote)
     {
-        if (!in_array($creditNote->status, ['draft', 'cancelled'])) {
+        if (! in_array($creditNote->status, ['draft', 'cancelled'])) {
             return back()->with('error', 'Only draft or cancelled credit notes can be deleted.');
         }
 
@@ -297,7 +300,7 @@ class CreditNoteController extends BaseController
 
         $amountToApply = min($creditNote->total_amount, $invoice->balance_amount);
 
-        \App\Models\Payment::create([
+        Payment::create([
             'company_id' => $invoice->company_id,
             'invoice_id' => $invoice->_id,
             'credit_note_id' => $creditNote->_id,
@@ -307,8 +310,8 @@ class CreditNoteController extends BaseController
             'amount' => $amountToApply,
             'currency' => $invoice->currency,
             'exchange_rate' => $invoice->exchange_rate,
-            'reference' => 'CN-' . $creditNote->credit_number,
-            'notes' => 'Credit note applied: ' . $creditNote->reason,
+            'reference' => 'CN-'.$creditNote->credit_number,
+            'notes' => 'Credit note applied: '.$creditNote->reason,
             'status' => 'completed',
             'created_by' => auth()->id(),
         ]);

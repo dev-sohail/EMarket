@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\TrustBenefit;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class TrustBenefitController extends Controller
 {
@@ -63,7 +63,7 @@ class TrustBenefitController extends Controller
         ]);
 
         $data = $request->only(['icon', 'title', 'description', 'is_active', 'sort_order']);
-        $data['_id'] = (string) \Illuminate\Support\Str::uuid();
+        $data['_id'] = (string) Str::uuid();
 
         TrustBenefit::create($data);
 

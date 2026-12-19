@@ -25,7 +25,13 @@
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-1">Logo</label>
-            <input type="file" name="logo" accept="image/*" class="w-full border hairline bg-[var(--color-paper)] px-4 py-2.5 focus:outline-none focus:border-[var(--color-ink)] @error('logo') border-[var(--color-red)] @enderror">
+            <div id="brand-logo-preview" class="w-20 h-20 rounded border hairline bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
+                <i class="fa-solid fa-image text-[var(--color-steel)]"></i>
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="file" name="logo" accept="image/*" class="flex-1 border hairline bg-[var(--color-paper)] px-4 py-2.5 focus:outline-none focus:border-[var(--color-ink)] @error('logo') border-[var(--color-red)] @enderror">
+                <x-admin.media-picker name="logo_path" label="Media" target="brand-logo-preview" />
+            </div>
             @error('logo') <p class="text-[var(--color-red)] text-xs mt-1">{{ $message }}</p> @enderror
         </div>
         <div>

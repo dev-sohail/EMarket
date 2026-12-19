@@ -65,6 +65,7 @@ class CompanyController extends BaseController
                 ->with('success', 'Company created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()->with('error', 'Failed to create Company.');
         }
     }
@@ -110,6 +111,7 @@ class CompanyController extends BaseController
                 ->with('success', 'Company updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()->with('error', 'Failed to update Company.');
         }
     }
@@ -128,7 +130,7 @@ class CompanyController extends BaseController
 
     public function toggleStatus(Request $request, Company $company)
     {
-        $company->update(['is_active' => !$company->is_active]);
+        $company->update(['is_active' => ! $company->is_active]);
 
         return back()->with('success', 'Company status updated.');
     }

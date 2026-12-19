@@ -18,6 +18,7 @@ use App\Models\Faq;
 use App\Models\FlashSale;
 use App\Models\Inventory;
 use App\Models\Invoice;
+use App\Models\Media;
 use App\Models\Order;
 use App\Models\Page;
 use App\Models\PaymentMethod;
@@ -79,6 +80,7 @@ class AppServiceProvider extends ServiceProvider
         'return' => ProductReturn::class,
         'review' => Review::class,
         'invoice' => Invoice::class,
+        'media' => Media::class,
         'faq' => Faq::class,
         'banner' => Banner::class,
         'popup' => Popup::class,
@@ -166,7 +168,11 @@ class AppServiceProvider extends ServiceProvider
                         ];
                     }
                     if (! empty($items)) {
-                        $built[] = ['label' => $section['label'] ?? '', 'items' => $items];
+                        $built[] = [
+                            'label' => $section['label'] ?? '',
+                            'collapsible' => (bool) ($section['collapsible'] ?? false),
+                            'items' => $items,
+                        ];
                     }
                 }
                 $maxScore = 0;
@@ -178,12 +184,16 @@ class AppServiceProvider extends ServiceProvider
                     }
                 }
                 foreach ($built as &$sec) {
+                    $secActive = false;
                     foreach ($sec['items'] as &$it) {
                         $it['active'] = $maxScore > 0 && ($it['score'] ?? 0) === $maxScore;
+                        $secActive = $secActive || $it['active'];
                         unset($it['score'], $it['patterns']);
                     }
+                    unset($it);
+                    $sec['active'] = $secActive;
                 }
-                unset($sec, $it);
+                unset($sec);
                 $sections = $built;
             }
             $view->with('adminMenuSections', $sections);

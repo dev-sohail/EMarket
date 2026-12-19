@@ -724,6 +724,29 @@ class ProductService
         }
     }
 
+    /**
+     * Attach already-stored Media Library paths to a product as images.
+     *
+     * Unlike uploadImages() these paths are not compressed or re-stored: the
+     * library file is referenced as-is. Rows continue the product's existing
+     * sort order so picked images land after the uploaded ones.
+     *
+     * @param  array<int, string>  $paths
+     */
+    public function attachLibraryImages(Product $product, array $paths): void
+    {
+        $product->loadCount('images');
+        $sortOrder = (int) $product->images_count;
+
+        foreach (array_values($paths) as $path) {
+            $product->images()->create([
+                'path' => $path,
+                'alt_text' => $product->name,
+                'sort_order' => $sortOrder++,
+            ]);
+        }
+    }
+
     public function deleteImage(ProductImage $image): bool
     {
         \Storage::disk('public')->delete($image->path);

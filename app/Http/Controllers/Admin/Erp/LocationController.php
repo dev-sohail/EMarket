@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
-use App\Models\Location;
 use App\Models\Company;
+use App\Models\Location;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -77,6 +77,7 @@ class LocationController extends BaseController
                 ->with('success', 'Location created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()->with('error', 'Failed to create Location.');
         }
     }
@@ -126,6 +127,7 @@ class LocationController extends BaseController
                 ->with('success', 'Location updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()->with('error', 'Failed to update Location.');
         }
     }
@@ -144,7 +146,7 @@ class LocationController extends BaseController
 
     public function toggleStatus(Request $request, Location $location)
     {
-        $location->update(['is_active' => !$location->is_active]);
+        $location->update(['is_active' => ! $location->is_active]);
 
         return back()->with('success', 'Location status updated.');
     }

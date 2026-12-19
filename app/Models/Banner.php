@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Banner extends PrefixedModel
 {
@@ -22,6 +23,7 @@ class Banner extends PrefixedModel
         'subtitle',
         'description',
         'image',
+        'media_id',
         'images',
         'timedelay',
         'color',
@@ -76,6 +78,20 @@ class Banner extends PrefixedModel
     public function scopePosition(Builder $query, string $position): Builder
     {
         return $query->where('position', $position);
+    }
+
+    public function media(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'media_id', '_id');
+    }
+
+    public function getUrlAttribute(): ?string
+    {
+        if ($this->media) {
+            return $this->media->url;
+        }
+
+        return filled($this->image) ? asset('storage/'.$this->image) : null;
     }
 
     protected function getIdPrefix(): string

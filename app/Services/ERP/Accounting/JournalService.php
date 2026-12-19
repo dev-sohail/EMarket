@@ -5,7 +5,6 @@ namespace App\Services\ERP\Accounting;
 use App\Models\Account;
 use App\Models\JournalEntry;
 use App\Models\JournalLine;
-use App\Models\Company;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -26,7 +25,7 @@ class JournalService
     ): JournalEntry {
         return DB::transaction(function () use ($companyId, $data) {
             $lines = $data['lines'] ?? [];
-            
+
             // Validate that debits equal credits
             $totalDebit = collect($lines)->sum('debit');
             $totalCredit = collect($lines)->sum('credit');
@@ -82,7 +81,7 @@ class JournalService
     {
         return DB::transaction(function () use ($entryId) {
             $entry = $this->journalEntryModel->findOrFail($entryId);
-            
+
             if ($entry->status !== 'draft') {
                 throw ValidationException::withMessages([
                     'entry' => 'Only draft entries can be posted',
@@ -116,7 +115,7 @@ class JournalService
     {
         return DB::transaction(function () use ($entryId, $reason) {
             $original = $this->journalEntryModel->findOrFail($entryId);
-            
+
             if ($original->status !== 'posted') {
                 throw ValidationException::withMessages([
                     'entry' => 'Only posted entries can be reversed',
@@ -126,7 +125,7 @@ class JournalService
             $reversalLines = $original->lines->map(function ($line) {
                 return [
                     'account_id' => $line->account_id,
-                    'description' => 'Reversal: ' . ($line->description ?? ''),
+                    'description' => 'Reversal: '.($line->description ?? ''),
                     'debit' => $line->credit,
                     'credit' => $line->debit,
                     'currency' => $line->currency,
@@ -162,8 +161,8 @@ class JournalService
         $lines = $this->journalLineModel
             ->whereHas('journalEntry', function ($q) use ($companyId, $fromDate, $toDate) {
                 $q->where('company_id', $companyId)
-                  ->where('status', 'posted')
-                  ->whereBetween('entry_date', [$fromDate, $toDate]);
+                    ->where('status', 'posted')
+                    ->whereBetween('entry_date', [$fromDate, $toDate]);
             })
             ->with('account')
             ->get();
@@ -197,16 +196,17 @@ class JournalService
 
         $last = $this->journalEntryModel
             ->where('company_id', $companyId)
-            ->where('entry_number', 'like', $prefix . '%')
+            ->where('entry_number', 'like', $prefix.'%')
             ->orderBy('entry_number', 'desc')
             ->value('entry_number');
 
         if ($last) {
             $num = (int) str_replace($prefix, '', $last);
-            return $prefix . str_pad($num + 1, 6, '0', STR_PAD_LEFT);
+
+            return $prefix.str_pad($num + 1, 6, '0', STR_PAD_LEFT);
         }
 
-        return $prefix . '000001';
+        return $prefix.'000001';
     }
 
     /**

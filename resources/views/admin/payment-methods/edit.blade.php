@@ -19,7 +19,7 @@
 @endsection
 
 @section('content')
-<form method="POST" action="{{ route('admin.payment-methods.update', $paymentMethod->getKey()) }}" class="max-w-3xl space-y-4">
+<form method="POST" action="{{ route('admin.payment-methods.update', $paymentMethod->getKey()) }}" enctype="multipart/form-data" class="max-w-3xl space-y-4">
     @csrf
     @method('PUT')
 
@@ -98,6 +98,47 @@
                 @error('requires_reference') <p class="text-xs text-[var(--color-red)] mt-1">{{ $message }}</p> @enderror
             </div>
             @endif
+        </div>
+    </div>
+
+    <div class="bg-[var(--color-paper)] rounded-lg border hairline p-6">
+        <div class="flex items-start gap-3 mb-6 pb-5 border-b hairline">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-[var(--color-paper-dim)] text-[var(--color-ink)]">
+                @if($paymentMethod->iconUrl())
+                    <img src="{{ $paymentMethod->iconUrl() }}" alt="{{ $paymentMethod->name }}" class="w-7 h-7 object-contain" id="payment-icon-preview">
+                @else
+                    <span id="payment-icon-preview" class="flex items-center justify-center"><i class="{{ $paymentMethod->displayIcon() }}"></i></span>
+                @endif
+            </div>
+            <div>
+                <p class="text-sm font-medium text-[var(--color-ink)]">Storefront icon</p>
+                <p class="text-sm text-[var(--color-steel)] mt-0.5">Shown in the footer next to the copyright. Upload an image or enter a FontAwesome class; an uploaded image takes priority.</p>
+            </div>
+        </div>
+
+        <div class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label for="icon" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">FontAwesome Icon Class</label>
+                    <input type="text" name="icon" id="icon" value="{{ old('icon', $paymentMethod->icon ?? '') }}" placeholder="fa-brands fa-cc-visa"
+                           class="w-full border hairline rounded-lg bg-[var(--color-paper)] px-4 py-2.5 font-mono text-sm focus:ring-2 focus:ring-[var(--color-red)] @error('icon') border-[var(--color-red)] @enderror">
+                    <p class="text-xs text-[var(--color-steel)] mt-1">e.g. <span class="font-mono">fa-brands fa-cc-visa</span>, <span class="font-mono">fa-solid fa-wallet</span>. Leave blank to use the default for this method.</p>
+                    @error('icon') <p class="text-xs text-[var(--color-red)] mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="icon_file" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Icon Image (upload)</label>
+                    <input type="file" name="icon_file" id="icon_file" accept="image/*" class="w-full border hairline rounded-lg bg-[var(--color-paper)] px-4 py-2 text-sm file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-[var(--color-paper-dim)] file:text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-red)] @error('icon_file') border-[var(--color-red)] @enderror">
+                    <p class="text-xs text-[var(--color-steel)] mt-1">PNG, JPG, WebP or SVG. Max 1MB. Transparent PNG or SVG looks best on the dark footer.</p>
+                    @error('icon_file') <p class="text-xs text-[var(--color-red)] mt-1">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Or reuse from the Media Center</label>
+                <x-admin.media-picker name="icon_path" :value="$paymentMethod->icon_path" target="payment-icon-preview" label="Pick an icon" />
+                <p class="text-xs text-[var(--color-steel)] mt-1">Selects an existing library image. An uploaded file above overrides this.</p>
+            </div>
         </div>
     </div>
 

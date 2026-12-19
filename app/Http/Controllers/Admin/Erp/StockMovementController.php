@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
-use App\Models\StockMovement;
-use App\Models\Product;
-use App\Models\Location;
-use App\Models\Company;
 use App\Models\Batch;
+use App\Models\Company;
+use App\Models\Location;
+use App\Models\Product;
+use App\Models\StockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -135,7 +135,8 @@ class StockMovementController extends BaseController
                 ->with('success', 'Stock Movement recorded successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to record Stock Movement: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to record Stock Movement: '.$e->getMessage());
         }
     }
 

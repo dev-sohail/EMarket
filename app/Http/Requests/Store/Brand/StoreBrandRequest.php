@@ -29,6 +29,7 @@ class StoreBrandRequest extends FormRequest
             'slug' => ['required', 'string', 'max:255', Rule::unique('brands', 'slug')->whereNull('deleted_at')],
             'description' => 'nullable|string|max:1000',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'logo_path' => 'nullable|string|max:255',
             'website' => 'nullable|url|max:255',
             'is_active' => 'boolean',
             'show_on_home' => 'boolean',

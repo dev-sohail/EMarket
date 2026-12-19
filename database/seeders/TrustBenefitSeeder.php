@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Setting;
 use App\Models\TrustBenefit;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -58,6 +59,6 @@ class TrustBenefitSeeder extends Seeder
         }
 
         // Enable trust section by default
-        \App\Models\Setting::put('trust_section_enabled', '1', 'homepage');
+        Setting::put('trust_section_enabled', '1', 'homepage');
     }
 }

@@ -37,7 +37,7 @@ class ImageCompression
             @unlink($heicBase);
             $cmd = "magick \"{$realPath}\" -strip -quality 85 \"{$jpgPath}\" 2>&1";
             exec($cmd, $out, $exitCode);
-            if ($exitCode !== 0 || !is_file($jpgPath)) {
+            if ($exitCode !== 0 || ! is_file($jpgPath)) {
                 throw new InvalidArgumentException('HEIC/HEIF conversion failed. Please convert to JPEG, PNG, or WebP before uploading.');
             }
             $realPath = $jpgPath;

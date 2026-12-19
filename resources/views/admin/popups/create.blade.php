@@ -88,7 +88,10 @@
                 <div class="mb-3">
                     <img id="image-preview-img" src="" alt="Preview" class="w-40 h-24 object-cover rounded border hidden">
                 </div>
-                <input type="file" name="image" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)] @error('image') border-[var(--color-red)] @enderror file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[var(--color-paper-dim)] file:text-[var(--color-red-dark)] hover:file:bg-[var(--color-paper-dim)]" @change="handleImagePreview">
+                <div class="flex items-center gap-2">
+                    <input type="file" name="image" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="flex-1 border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)] @error('image') border-[var(--color-red)] @enderror file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[var(--color-paper-dim)] file:text-[var(--color-red-dark)] hover:file:bg-[var(--color-paper-dim)]" @change="handleImagePreview">
+                    <x-admin.media-picker name="image_path" label="Media" target="image-preview-img" />
+                </div>
                 @error('image') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                 <p class="mt-1 text-xs text-[var(--color-steel)]">JPEG, PNG, JPG, GIF, or WebP. Max 4MB.</p>
             </div>

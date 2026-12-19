@@ -2,19 +2,19 @@
 
 namespace App\Services\ERP\Purchasing;
 
-use App\Models\PurchaseOrder;
-use App\Models\PurchaseOrderLine;
-use App\Models\GoodsReceipt;
-use App\Models\GoodsReceiptLine;
+use App\Models\Batch;
 use App\Models\Bill;
 use App\Models\BillLine;
-use App\Models\Supplier;
+use App\Models\GoodsReceipt;
+use App\Models\GoodsReceiptLine;
+use App\Models\Location;
 use App\Models\Product;
 use App\Models\ProductVariant;
-use App\Models\Location;
-use App\Models\Batch;
-use App\Services\ERP\Inventory\InventoryService;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderLine;
+use App\Models\Supplier;
 use App\Services\ERP\Accounting\JournalService;
+use App\Services\ERP\Inventory\InventoryService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -114,7 +114,7 @@ class PurchasingService
     {
         return DB::transaction(function () use ($poId) {
             $po = $this->poModel->findOrFail($poId);
-            
+
             if ($po->status !== 'draft') {
                 throw ValidationException::withMessages([
                     'po' => 'Only draft POs can be approved',
@@ -190,7 +190,7 @@ class PurchasingService
                         $companyId,
                         $poLine->product_id,
                         $poLine->variant_id,
-                        $line['batch_number'] ?? 'GRN-' . $grn->grn_number . '-' . $grnLine->_id,
+                        $line['batch_number'] ?? 'GRN-'.$grn->grn_number.'-'.$grnLine->_id,
                         $qtyAccepted,
                         $line['unit_cost'] ?? $poLine->unit_price,
                         $po->supplier_id,
@@ -227,7 +227,7 @@ class PurchasingService
     {
         return DB::transaction(function () use ($grnId) {
             $grn = $this->grnModel->with('lines.product', 'lines.variant', 'lines.batch')->findOrFail($grnId);
-            
+
             if ($grn->status !== 'draft') {
                 throw ValidationException::withMessages([
                     'grn' => 'Only draft GRNs can be posted',
@@ -262,7 +262,10 @@ class PurchasingService
                 'reference_id' => $grn->_id,
                 'description' => "Goods Receipt {$grn->grn_number}",
                 'lines' => $grn->lines->map(function ($line) {
-                    if ($line->qty_accepted <= 0) return null;
+                    if ($line->qty_accepted <= 0) {
+                        return null;
+                    }
+
                     return [
                         'account_id' => $line->product->inventory_account_id ?? $this->getDefaultInventoryAccount($grn->company_id),
                         'debit' => $line->qty_accepted * $line->unit_cost,
@@ -360,7 +363,7 @@ class PurchasingService
     {
         return DB::transaction(function () use ($billId) {
             $bill = $this->billModel->with('lines.product')->findOrFail($billId);
-            
+
             if ($bill->status !== 'draft') {
                 throw ValidationException::withMessages([
                     'bill' => 'Only draft bills can be posted',
@@ -400,16 +403,17 @@ class PurchasingService
 
         $last = $this->poModel
             ->where('company_id', $companyId)
-            ->where('po_number', 'like', $prefix . '%')
+            ->where('po_number', 'like', $prefix.'%')
             ->orderBy('po_number', 'desc')
             ->value('po_number');
 
         if ($last) {
             $num = (int) str_replace($prefix, '', $last);
-            return $prefix . str_pad($num + 1, 6, '0', STR_PAD_LEFT);
+
+            return $prefix.str_pad($num + 1, 6, '0', STR_PAD_LEFT);
         }
 
-        return $prefix . '000001';
+        return $prefix.'000001';
     }
 
     /**
@@ -422,16 +426,17 @@ class PurchasingService
 
         $last = $this->grnModel
             ->where('company_id', $companyId)
-            ->where('grn_number', 'like', $prefix . '%')
+            ->where('grn_number', 'like', $prefix.'%')
             ->orderBy('grn_number', 'desc')
             ->value('grn_number');
 
         if ($last) {
             $num = (int) str_replace($prefix, '', $last);
-            return $prefix . str_pad($num + 1, 6, '0', STR_PAD_LEFT);
+
+            return $prefix.str_pad($num + 1, 6, '0', STR_PAD_LEFT);
         }
 
-        return $prefix . '000001';
+        return $prefix.'000001';
     }
 
     /**
@@ -444,16 +449,17 @@ class PurchasingService
 
         $last = $this->billModel
             ->where('company_id', $companyId)
-            ->where('bill_number', 'like', $prefix . '%')
+            ->where('bill_number', 'like', $prefix.'%')
             ->orderBy('bill_number', 'desc')
             ->value('bill_number');
 
         if ($last) {
             $num = (int) str_replace($prefix, '', $last);
-            return $prefix . str_pad($num + 1, 6, '0', STR_PAD_LEFT);
+
+            return $prefix.str_pad($num + 1, 6, '0', STR_PAD_LEFT);
         }
 
-        return $prefix . '000001';
+        return $prefix.'000001';
     }
 
     /**

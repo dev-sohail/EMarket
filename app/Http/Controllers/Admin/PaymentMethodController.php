@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PaymentMethod;
+use App\Services\Shared\ImageCompression;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,6 +13,8 @@ use Illuminate\Validation\ValidationException;
 
 class PaymentMethodController extends Controller
 {
+    public function __construct(protected ImageCompression $compression) {}
+
     public function index(Request $request): View
     {
         // The page rendered a search box and a submit button, but this action
@@ -91,6 +94,9 @@ class PaymentMethodController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
+            'icon' => ['nullable', 'string', 'max:255'],
+            'icon_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:1024'],
+            'icon_path' => ['nullable', 'string', 'max:255'],
             'is_active' => ['sometimes', 'boolean'],
             'requires_reference' => ['sometimes', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
@@ -101,6 +107,16 @@ class PaymentMethodController extends Controller
         ]);
 
         $data = $validator->validate();
+
+        // icon_file is a transport-only field, never a column.
+        unset($data['icon_file']);
+
+        // A freshly uploaded icon wins over the stored/ picked path. The reusable
+        // Media picker posts an existing library path into icon_path, so both
+        // "upload new" and "reuse from Media Center" end up in the same column.
+        if ($request->hasFile('icon_file')) {
+            $data['icon_path'] = $this->compression->compress($request->file('icon_file'), 200, 90)->store('payment-icons', 'public');
+        }
 
         $data['is_active'] = $request->boolean('is_active');
         $data['requires_reference'] = $request->boolean('requires_reference');

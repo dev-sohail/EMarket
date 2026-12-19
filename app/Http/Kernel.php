@@ -3,6 +3,7 @@
 namespace App\Http;
 
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\AffiliateEnabled;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\CustomerMiddleware;
 use App\Http\Middleware\EnsureInstallerIsAvailable;
@@ -110,6 +111,6 @@ class Kernel extends HttpKernel
         'customer' => CustomerMiddleware::class,
         'redirect-to-installer' => RedirectToInstaller::class,
         'guest_or_customer' => GuestOrCustomer::class,
-        'affiliate.enabled' => \App\Http\Middleware\AffiliateEnabled::class,
+        'affiliate.enabled' => AffiliateEnabled::class,
     ];
 }

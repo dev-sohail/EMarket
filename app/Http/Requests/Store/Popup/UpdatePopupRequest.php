@@ -36,6 +36,7 @@ class UpdatePopupRequest extends FormRequest
             'subtitle' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:2000',
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp,heic,heif', 'mimetypes:image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif', 'max:4096', 'dimensions:min_width=1,min_height=1,max_width=4000,max_height=4000'],
+            'image_path' => 'nullable|string|max:255',
             'color' => ['nullable', 'string', 'max:7', function ($attribute, $value, $fail) {
                 if ($value !== '' && $value !== null && ! preg_match('/^#[0-9A-Fa-f]{6}$/', $value)) {
                     $fail('Color must be a valid hex code (e.g. #FF0000).');

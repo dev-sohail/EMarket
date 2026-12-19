@@ -42,8 +42,15 @@ class PopupController extends Controller
     {
         $validated = $request->validated();
 
+        // `image_path` is the Media picker's transport field, not a column: a
+        // fresh upload always wins over a picked library path.
+        $picked = $validated['image_path'] ?? null;
+        unset($validated['image_path']);
+
         if ($request->hasFile('image')) {
             $validated['image'] = $this->compression->compress($request->file('image'), 1400, 82)->store('popups', 'public');
+        } elseif (filled($picked)) {
+            $validated['image'] = $picked;
         }
 
         $validated = $this->normalizeDates($validated);
@@ -63,12 +70,23 @@ class PopupController extends Controller
     {
         $validated = $request->validated();
 
+        // `image_path` is the Media picker's transport field, not a column: a
+        // fresh upload always wins over a picked library path.
+        $picked = $validated['image_path'] ?? null;
+        unset($validated['image_path']);
+
         if ($request->hasFile('image')) {
             if ($popup->image) {
                 Storage::disk('public')->delete($popup->image);
             }
 
             $validated['image'] = $this->compression->compress($request->file('image'), 1400, 82)->store('popups', 'public');
+        } elseif (filled($picked) && $picked !== $popup->image) {
+            if ($popup->image) {
+                Storage::disk('public')->delete($popup->image);
+            }
+
+            $validated['image'] = $picked;
         }
 
         $validated = $this->normalizeDates($validated);

@@ -133,15 +133,23 @@ class CategoryService
      * category save with an image. The upload is persisted and the stored
      * path replaces the object; a value that is already a path is left alone.
      *
+     * `image_path` is the Media picker's transport field, not a column: a
+     * fresh upload always wins over a picked library path.
+     *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
     protected function withStoredImage(array $data): array
     {
+        $picked = $data['image_path'] ?? null;
+        unset($data['image_path']);
+
         $image = $data['image'] ?? null;
 
         if ($image instanceof UploadedFile) {
             $data['image'] = $image->store('categories', 'public');
+        } elseif (filled($picked) && ! isset($data['image'])) {
+            $data['image'] = $picked;
         }
 
         return $data;

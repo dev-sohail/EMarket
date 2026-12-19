@@ -3,15 +3,14 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
+use App\Models\Company;
+use App\Models\Customer;
+use App\Models\Location;
+use App\Models\Product;
 use App\Models\Quote;
 use App\Models\QuoteLine;
-use App\Models\Customer;
-use App\Models\Product;
-use App\Models\Company;
-use App\Models\Location;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class QuoteController extends BaseController
 {
@@ -95,7 +94,7 @@ class QuoteController extends BaseController
             $validated['tax_amount'] = $taxAmount;
             $validated['discount_amount'] = $discountAmount;
             $validated['total_amount'] = $subtotal - $discountAmount + $taxAmount;
-            $validated['quote_number'] = 'QUO-' . now()->format('Ymd') . '-' . str_pad(Quote::whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT);
+            $validated['quote_number'] = 'QUO-'.now()->format('Ymd').'-'.str_pad(Quote::whereDate('created_at', today())->count() + 1, 4, '0', STR_PAD_LEFT);
             $validated['created_by'] = auth()->id();
 
             $quote = Quote::create($validated);
@@ -126,7 +125,8 @@ class QuoteController extends BaseController
                 ->with('success', 'Quote created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Quote: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create Quote: '.$e->getMessage());
         }
     }
 
@@ -139,7 +139,7 @@ class QuoteController extends BaseController
 
     public function edit(Quote $quote)
     {
-        if (!in_array($quote->status, ['draft', 'sent'])) {
+        if (! in_array($quote->status, ['draft', 'sent'])) {
             return back()->with('error', 'Only draft or sent quotes can be edited.');
         }
 
@@ -155,7 +155,7 @@ class QuoteController extends BaseController
 
     public function update(Request $request, Quote $quote)
     {
-        if (!in_array($quote->status, ['draft', 'sent'])) {
+        if (! in_array($quote->status, ['draft', 'sent'])) {
             return back()->with('error', 'Only draft or sent quotes can be updated.');
         }
 
@@ -233,13 +233,14 @@ class QuoteController extends BaseController
                 ->with('success', 'Quote updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Quote: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to update Quote: '.$e->getMessage());
         }
     }
 
     public function destroy(Quote $quote)
     {
-        if (!in_array($quote->status, ['draft', 'cancelled'])) {
+        if (! in_array($quote->status, ['draft', 'cancelled'])) {
             return back()->with('error', 'Only draft or cancelled quotes can be deleted.');
         }
 
@@ -263,7 +264,7 @@ class QuoteController extends BaseController
 
     public function accept(Request $request, Quote $quote)
     {
-        if (!in_array($quote->status, ['draft', 'sent'])) {
+        if (! in_array($quote->status, ['draft', 'sent'])) {
             return back()->with('error', 'Only draft or sent quotes can be accepted.');
         }
 
@@ -274,7 +275,7 @@ class QuoteController extends BaseController
 
     public function reject(Request $request, Quote $quote)
     {
-        if (!in_array($quote->status, ['draft', 'sent'])) {
+        if (! in_array($quote->status, ['draft', 'sent'])) {
             return back()->with('error', 'Only draft or sent quotes can be rejected.');
         }
 

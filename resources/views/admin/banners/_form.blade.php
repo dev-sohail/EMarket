@@ -123,8 +123,12 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg>
                         Add another image
                     </button>
+                    <div class="mt-3">
+                        <x-admin.media-picker name="images_path[]" :multiple="true" label="Choose from Media" />
+                    </div>
                     @error('images') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                    <p class="mt-1 text-xs text-[var(--color-steel)]">Upload up to 5 images. Set how long each image shows (milliseconds) in the hero carousel.</p>
+                    @error('images_path') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                    <p class="mt-1 text-xs text-[var(--color-steel)]">Upload up to 5 images or pick from the Media Library. Set how long each image shows (milliseconds) in the hero carousel.</p>
                 </div>
 
                 {{-- Single image upload (footer / sale) --}}
@@ -132,11 +136,19 @@
                     <label for="image-input" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Image <span class="image-required text-[var(--color-red)]">*</span></label>
                     @if($isEdit && $banner->image)
                         <div class="mb-3">
-                            <img src="{{ asset('storage/' . $banner->image) }}" alt="{{ $banner->title }}" class="w-48 h-28 object-cover rounded border hairline">
+                            <img id="banner-image-preview" src="{{ asset('storage/' . $banner->image) }}" alt="{{ $banner->title }}" class="w-48 h-28 object-cover rounded border hairline">
+                        </div>
+                    @else
+                        <div class="mb-3">
+                            <img id="banner-image-preview" src="" alt="Preview" class="w-48 h-28 object-cover rounded border hairline hidden">
                         </div>
                     @endif
-                    <input type="file" id="image-input" name="image" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[var(--color-paper-dim)] file:text-[var(--color-ink-soft)] hover:file:bg-[var(--color-line)]">
+                    <div class="flex items-center gap-2">
+                        <input type="file" id="image-input" name="image" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="flex-1 border hairline rounded-lg px-4 py-2.5 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[var(--color-paper-dim)] file:text-[var(--color-ink-soft)] hover:file:bg-[var(--color-line)]">
+                        <x-admin.media-picker name="image_path" :value="$banner?->image" label="Media" target="banner-image-preview" />
+                    </div>
                     @error('image') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                    @error('image_path') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     <p class="mt-1 text-xs text-[var(--color-steel)]">JPEG, PNG, JPG, GIF or WebP. Max 4MB.{{ $isEdit ? ' Leave empty to keep the current image.' : '' }}</p>
                     <div id="image-preview" class="mt-3 hidden">
                         <img src="" alt="Preview" class="w-48 h-28 object-cover rounded border hairline">

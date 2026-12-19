@@ -11,7 +11,7 @@ return new class extends Migration
         // Product variants - rename price to base_price and increase precision
         if (Schema::hasTable('product_variants')) {
             Schema::table('product_variants', function (Blueprint $table) {
-                if (Schema::hasColumn('product_variants', 'price') && !Schema::hasColumn('product_variants', 'base_price')) {
+                if (Schema::hasColumn('product_variants', 'price') && ! Schema::hasColumn('product_variants', 'base_price')) {
                     $table->renameColumn('price', 'base_price');
                 }
                 if (Schema::hasColumn('product_variants', 'base_price')) {
@@ -26,7 +26,7 @@ return new class extends Migration
         // Product images - add is_public
         if (Schema::hasTable('product_images')) {
             Schema::table('product_images', function (Blueprint $table) {
-                if (!Schema::hasColumn('product_images', 'is_public')) {
+                if (! Schema::hasColumn('product_images', 'is_public')) {
                     $table->boolean('is_public')->default(true)->after('is_primary');
                 }
             });
@@ -35,7 +35,7 @@ return new class extends Migration
         // Create new tables that don't exist
 
         // Batches table
-        if (!Schema::hasTable('batches')) {
+        if (! Schema::hasTable('batches')) {
             Schema::create('batches', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -64,7 +64,7 @@ return new class extends Migration
         }
 
         // Stock movements table
-        if (!Schema::hasTable('stock_movements')) {
+        if (! Schema::hasTable('stock_movements')) {
             Schema::create('stock_movements', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -103,7 +103,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('stock_movements');
         Schema::dropIfExists('batches');
-        
+
         if (Schema::hasTable('product_images')) {
             Schema::table('product_images', function (Blueprint $table) {
                 if (Schema::hasColumn('product_images', 'is_public')) {
@@ -111,7 +111,7 @@ return new class extends Migration
                 }
             });
         }
-        
+
         if (Schema::hasTable('product_variants')) {
             Schema::table('product_variants', function (Blueprint $table) {
                 if (Schema::hasColumn('product_variants', 'base_price')) {

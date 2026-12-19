@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
 use App\Models\Batch;
-use App\Models\Product;
 use App\Models\Company;
 use App\Models\Location;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -71,7 +71,8 @@ class BatchController extends BaseController
                 ->with('success', 'Batch created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to create Batch: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to create Batch: '.$e->getMessage());
         }
     }
 
@@ -105,7 +106,7 @@ class BatchController extends BaseController
             'company_id' => 'required|exists:companies,_id',
             'product_id' => 'required|exists:products,_id',
             'location_id' => 'required|exists:locations,_id',
-            'batch_number' => 'required|string|max:100|unique:batches,batch_number,' . $batch->_id . ',_id',
+            'batch_number' => 'required|string|max:100|unique:batches,batch_number,'.$batch->_id.',_id',
             'expiry_date' => 'nullable|date|after:today',
             'quantity' => 'required|numeric|min:0',
             'cost_price' => 'required|numeric|min:0',
@@ -121,7 +122,8 @@ class BatchController extends BaseController
                 ->with('success', 'Batch updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Failed to update Batch: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Failed to update Batch: '.$e->getMessage());
         }
     }
 

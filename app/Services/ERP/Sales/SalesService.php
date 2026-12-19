@@ -2,24 +2,24 @@
 
 namespace App\Services\ERP\Sales;
 
-use App\Models\Quote;
-use App\Models\QuoteLine;
-use App\Models\Order;
-use App\Models\OrderLine;
+use App\Models\Batch;
+use App\Models\Company;
+use App\Models\CreditNote;
+use App\Models\CreditNoteLine;
+use App\Models\Customer;
 use App\Models\DeliveryNote;
 use App\Models\DeliveryNoteLine;
 use App\Models\Invoice;
 use App\Models\InvoiceLine;
-use App\Models\CreditNote;
-use App\Models\CreditNoteLine;
-use App\Models\Customer;
+use App\Models\Location;
+use App\Models\Order;
+use App\Models\OrderLine;
 use App\Models\Product;
 use App\Models\ProductVariant;
-use App\Models\Location;
-use App\Models\Batch;
-use App\Models\Company;
-use App\Services\ERP\Inventory\InventoryService;
+use App\Models\Quote;
+use App\Models\QuoteLine;
 use App\Services\ERP\Accounting\JournalService;
+use App\Services\ERP\Inventory\InventoryService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -120,7 +120,7 @@ class SalesService
     {
         return DB::transaction(function () use ($quoteId, $data) {
             $quote = $this->quoteModel->with('lines')->findOrFail($quoteId);
-            
+
             if ($quote->status !== 'sent' && $quote->status !== 'accepted') {
                 throw ValidationException::withMessages([
                     'quote' => 'Quote must be sent or accepted to convert',
@@ -184,7 +184,7 @@ class SalesService
     {
         return DB::transaction(function () use ($orderId) {
             $order = $this->orderModel->with('lines')->findOrFail($orderId);
-            
+
             if ($order->status !== 'draft') {
                 throw ValidationException::withMessages([
                     'order' => 'Only draft orders can be confirmed',
@@ -302,7 +302,7 @@ class SalesService
     {
         return DB::transaction(function () use ($dnId) {
             $dn = $this->dnModel->findOrFail($dnId);
-            
+
             if ($dn->status !== 'draft') {
                 throw ValidationException::withMessages([
                     'dn' => 'Only draft delivery notes can be posted',
@@ -395,7 +395,7 @@ class SalesService
     {
         return DB::transaction(function () use ($invoiceId) {
             $invoice = $this->invoiceModel->with('lines.product', 'customer')->findOrFail($invoiceId);
-            
+
             if ($invoice->status !== 'draft') {
                 throw ValidationException::withMessages([
                     'invoice' => 'Only draft invoices can be posted',
@@ -516,7 +516,7 @@ class SalesService
     {
         return DB::transaction(function () use ($cnId) {
             $cn = $this->cnModel->findOrFail($cnId);
-            
+
             if ($cn->status !== 'draft') {
                 throw ValidationException::withMessages([
                     'cn' => 'Only draft credit notes can be posted',
@@ -555,16 +555,17 @@ class SalesService
 
         $last = $this->quoteModel
             ->where('company_id', $companyId)
-            ->where('quote_number', 'like', $prefix . '%')
+            ->where('quote_number', 'like', $prefix.'%')
             ->orderBy('quote_number', 'desc')
             ->value('quote_number');
 
         if ($last) {
             $num = (int) str_replace($prefix, '', $last);
-            return $prefix . str_pad($num + 1, 6, '0', STR_PAD_LEFT);
+
+            return $prefix.str_pad($num + 1, 6, '0', STR_PAD_LEFT);
         }
 
-        return $prefix . '000001';
+        return $prefix.'000001';
     }
 
     /**
@@ -577,16 +578,17 @@ class SalesService
 
         $last = $this->orderModel
             ->where('company_id', $companyId)
-            ->where('order_number', 'like', $prefix . '%')
+            ->where('order_number', 'like', $prefix.'%')
             ->orderBy('order_number', 'desc')
             ->value('order_number');
 
         if ($last) {
             $num = (int) str_replace($prefix, '', $last);
-            return $prefix . str_pad($num + 1, 6, '0', STR_PAD_LEFT);
+
+            return $prefix.str_pad($num + 1, 6, '0', STR_PAD_LEFT);
         }
 
-        return $prefix . '000001';
+        return $prefix.'000001';
     }
 
     /**
@@ -599,16 +601,17 @@ class SalesService
 
         $last = $this->dnModel
             ->where('company_id', $companyId)
-            ->where('dn_number', 'like', $prefix . '%')
+            ->where('dn_number', 'like', $prefix.'%')
             ->orderBy('dn_number', 'desc')
             ->value('dn_number');
 
         if ($last) {
             $num = (int) str_replace($prefix, '', $last);
-            return $prefix . str_pad($num + 1, 6, '0', STR_PAD_LEFT);
+
+            return $prefix.str_pad($num + 1, 6, '0', STR_PAD_LEFT);
         }
 
-        return $prefix . '000001';
+        return $prefix.'000001';
     }
 
     /**
@@ -621,16 +624,17 @@ class SalesService
 
         $last = $this->invoiceModel
             ->where('company_id', $companyId)
-            ->where('invoice_number', 'like', $prefix . '%')
+            ->where('invoice_number', 'like', $prefix.'%')
             ->orderBy('invoice_number', 'desc')
             ->value('invoice_number');
 
         if ($last) {
             $num = (int) str_replace($prefix, '', $last);
-            return $prefix . str_pad($num + 1, 6, '0', STR_PAD_LEFT);
+
+            return $prefix.str_pad($num + 1, 6, '0', STR_PAD_LEFT);
         }
 
-        return $prefix . '000001';
+        return $prefix.'000001';
     }
 
     /**
@@ -643,16 +647,17 @@ class SalesService
 
         $last = $this->cnModel
             ->where('company_id', $companyId)
-            ->where('cn_number', 'like', $prefix . '%')
+            ->where('cn_number', 'like', $prefix.'%')
             ->orderBy('cn_number', 'desc')
             ->value('cn_number');
 
         if ($last) {
             $num = (int) str_replace($prefix, '', $last);
-            return $prefix . str_pad($num + 1, 6, '0', STR_PAD_LEFT);
+
+            return $prefix.str_pad($num + 1, 6, '0', STR_PAD_LEFT);
         }
 
-        return $prefix . '000001';
+        return $prefix.'000001';
     }
 
     /**

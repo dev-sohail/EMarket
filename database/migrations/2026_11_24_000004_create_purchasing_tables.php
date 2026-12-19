@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         // Suppliers
-        if (!Schema::hasTable('suppliers')) {
+        if (! Schema::hasTable('suppliers')) {
             Schema::create('suppliers', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -35,7 +35,7 @@ return new class extends Migration
         }
 
         // Purchase Requisitions
-        if (!Schema::hasTable('purchase_requisitions')) {
+        if (! Schema::hasTable('purchase_requisitions')) {
             Schema::create('purchase_requisitions', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -56,7 +56,7 @@ return new class extends Migration
         }
 
         // Purchase Orders
-        if (!Schema::hasTable('purchase_orders')) {
+        if (! Schema::hasTable('purchase_orders')) {
             Schema::create('purchase_orders', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -85,7 +85,7 @@ return new class extends Migration
         }
 
         // PO Lines
-        if (!Schema::hasTable('po_lines')) {
+        if (! Schema::hasTable('po_lines')) {
             Schema::create('po_lines', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('po_id', 36);
@@ -109,7 +109,7 @@ return new class extends Migration
         }
 
         // Goods Receipts
-        if (!Schema::hasTable('goods_receipts')) {
+        if (! Schema::hasTable('goods_receipts')) {
             Schema::create('goods_receipts', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -136,7 +136,7 @@ return new class extends Migration
         }
 
         // GRN Lines
-        if (!Schema::hasTable('grn_lines')) {
+        if (! Schema::hasTable('grn_lines')) {
             Schema::create('grn_lines', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('grn_id', 36);
@@ -163,7 +163,7 @@ return new class extends Migration
         }
 
         // Bills
-        if (!Schema::hasTable('bills')) {
+        if (! Schema::hasTable('bills')) {
             Schema::create('bills', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('company_id', 36);
@@ -195,7 +195,7 @@ return new class extends Migration
         }
 
         // Bill Lines
-        if (!Schema::hasTable('bill_lines')) {
+        if (! Schema::hasTable('bill_lines')) {
             Schema::create('bill_lines', function (Blueprint $table) {
                 $table->string('_id', 36)->primary();
                 $table->string('bill_id', 36);

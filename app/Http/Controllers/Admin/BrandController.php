@@ -71,8 +71,14 @@ class BrandController extends Controller
     {
         $data = $request->validated();
 
+        // The Media picker posts a library path into logo_path (a transport
+        // field, not a column); a fresh upload always wins over it.
+        unset($data['logo_path']);
+
         if ($request->hasFile('logo')) {
             $data['logo'] = $request->file('logo')->store('brands', 'public');
+        } elseif ($request->filled('logo_path')) {
+            $data['logo'] = $request->input('logo_path');
         }
 
         $this->brandService->create($data);
@@ -90,11 +96,18 @@ class BrandController extends Controller
     {
         $data = $request->validated();
 
+        unset($data['logo_path']);
+
         if ($request->hasFile('logo')) {
             if ($brand->logo) {
                 \Storage::disk('public')->delete($brand->logo);
             }
             $data['logo'] = $request->file('logo')->store('brands', 'public');
+        } elseif ($request->filled('logo_path') && $request->input('logo_path') !== $brand->logo) {
+            if ($brand->logo) {
+                \Storage::disk('public')->delete($brand->logo);
+            }
+            $data['logo'] = $request->input('logo_path');
         }
 
         $this->brandService->update($brand->getKey(), $data);

@@ -70,7 +70,7 @@
                 </div>
                 <div class="lg:col-span-5 hidden lg:block">
                     <div class="border border-white/15 aspect-[16/9] flex items-center justify-center relative overflow-hidden rounded-lg">
-                        <img src="{{ asset('storage/' . $heroImages[0]) }}" alt="{{ $homepageBanners->title }}" class="w-full h-full object-cover">
+                        <img src="{{ $homepageBanners->url }}" alt="{{ $homepageBanners->title }}" class="w-full h-full object-cover">
                     </div>
                 </div>
             </div>

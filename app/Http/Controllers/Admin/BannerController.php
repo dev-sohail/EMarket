@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBannerRequest;
 use App\Http\Requests\Admin\UpdateBannerRequest;
 use App\Models\Banner;
+use App\Models\Media;
 use App\Services\Shared\ImageCompression;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 class BannerController extends Controller
@@ -106,15 +108,34 @@ class BannerController extends Controller
     {
         $validated = $request->validated();
 
+        // `image_path` / `images_path` are the Media picker's transport
+        // fields, not columns: a fresh upload always wins over a picked path.
+        $pickedImage = $validated['image_path'] ?? null;
+        $pickedImages = array_values(array_filter((array) ($validated['images_path'] ?? [])));
+        unset($validated['image_path'], $validated['images_path']);
+
+        if (! empty($validated['media_id'] ?? null)) {
+            $media = Media::where('_id', $validated['media_id'])->first();
+            if ($media) {
+                $validated['image'] = $media->path;
+            }
+            unset($validated['images']);
+        }
+
         if ($request->input('position') === 'sale') {
             unset($validated['image']);
             unset($validated['images']);
         } elseif ($request->hasFile('images')) {
-            $images = $this->processImages($request->file('images'));
-            $validated['images'] = $images;
+            $images = array_merge($this->processImages($request->file('images')), $pickedImages);
+            $validated['images'] = array_slice($images, 0, 5);
+            unset($validated['image']);
+        } elseif (! empty($pickedImages)) {
+            $validated['images'] = array_slice($pickedImages, 0, 5);
             unset($validated['image']);
         } elseif ($request->hasFile('image')) {
             $validated['image'] = $this->compression->compress($request->file('image'), 1400, 82)->store('banners', 'public');
+        } elseif (filled($pickedImage)) {
+            $validated['image'] = $pickedImage;
         }
 
         $validated = $this->normalizeDates($validated);
@@ -134,6 +155,20 @@ class BannerController extends Controller
     {
         $validated = $request->validated();
 
+        // `image_path` / `images_path` are the Media picker's transport
+        // fields, not columns: a fresh upload always wins over a picked path.
+        $pickedImage = $validated['image_path'] ?? null;
+        $pickedImages = array_values(array_filter((array) ($validated['images_path'] ?? [])));
+        unset($validated['image_path'], $validated['images_path']);
+
+        if (! empty($validated['media_id'] ?? null)) {
+            $media = Media::where('_id', $validated['media_id'])->first();
+            if ($media) {
+                $validated['image'] = $media->path;
+            }
+            unset($validated['images']);
+        }
+
         $position = $request->input('position');
 
         if ($position === 'sale') {
@@ -145,10 +180,14 @@ class BannerController extends Controller
                 $this->deleteBannerFiles($banner);
                 $validated['image'] = $this->compression->compress($request->file('image'), 1400, 82)->store('banners', 'public');
                 $validated['images'] = [];
+            } elseif (filled($pickedImage) && $pickedImage !== $banner->image) {
+                $this->deleteBannerFiles($banner);
+                $validated['image'] = $pickedImage;
+                $validated['images'] = [];
             }
         } else {
             // homepage / promotional: multi-image merge (keep, replace, add)
-            $merged = $this->mergeImages($request);
+            $merged = $this->mergeImages($request, $pickedImages);
             $this->pruneOrphanedImages($banner, $merged);
             $validated['images'] = $merged;
             $validated['image'] = null;
@@ -175,9 +214,10 @@ class BannerController extends Controller
 
     /**
      * Merge the submitted image slots into the final list of stored paths,
-     * reusing kept existing paths and compressing replaced/new files.
+     * reusing kept existing paths and compressing replaced/new files. Library
+     * paths picked through the Media picker are appended last.
      */
-    private function mergeImages(Request $request): array
+    private function mergeImages(Request $request, array $pickedImages = []): array
     {
         $existing = $request->input('existing_images', []);
         $replace = $request->file('replace_images', []);
@@ -186,7 +226,7 @@ class BannerController extends Controller
         $result = [];
 
         foreach ($existing as $slot => $path) {
-            if (isset($replace[$slot]) && $replace[$slot] instanceof \Illuminate\Http\UploadedFile) {
+            if (isset($replace[$slot]) && $replace[$slot] instanceof UploadedFile) {
                 $result[] = $this->compression->compress($replace[$slot], 1400, 82)->store('banners', 'public');
             } else {
                 $result[] = $path;
@@ -194,9 +234,13 @@ class BannerController extends Controller
         }
 
         foreach ((array) $new as $file) {
-            if ($file instanceof \Illuminate\Http\UploadedFile) {
+            if ($file instanceof UploadedFile) {
                 $result[] = $this->compression->compress($file, 1400, 82)->store('banners', 'public');
             }
+        }
+
+        foreach ($pickedImages as $path) {
+            $result[] = $path;
         }
 
         return array_slice($result, 0, 5);

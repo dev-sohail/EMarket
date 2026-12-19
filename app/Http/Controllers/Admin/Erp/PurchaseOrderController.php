@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Admin\Erp;
 
 use App\Http\Controllers\Admin\BaseController;
+use App\Models\Company;
+use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderLine;
 use App\Models\Supplier;
-use App\Models\Product;
-use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -125,6 +125,7 @@ class PurchaseOrderController extends BaseController
                 ->with('success', 'Purchase Order created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()->with('error', 'Failed to create Purchase Order.');
         }
     }
@@ -153,7 +154,7 @@ class PurchaseOrderController extends BaseController
 
     public function update(Request $request, PurchaseOrder $purchaseOrder)
     {
-        if (!in_array($purchaseOrder->status, ['draft', 'sent'])) {
+        if (! in_array($purchaseOrder->status, ['draft', 'sent'])) {
             return back()->with('error', 'Only draft or sent orders can be updated.');
         }
 
@@ -234,13 +235,14 @@ class PurchaseOrderController extends BaseController
                 ->with('success', 'Purchase Order updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()->with('error', 'Failed to update Purchase Order.');
         }
     }
 
     public function destroy(PurchaseOrder $purchaseOrder)
     {
-        if (!in_array($purchaseOrder->status, ['draft', 'cancelled'])) {
+        if (! in_array($purchaseOrder->status, ['draft', 'cancelled'])) {
             return back()->with('error', 'Only draft or cancelled orders can be deleted.');
         }
 

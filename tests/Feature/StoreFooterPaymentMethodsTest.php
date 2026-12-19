@@ -20,6 +20,10 @@ use Tests\TestCase;
  * rendered "across GB", and it implied COD availability was decided by that
  * setting, which nothing enforces.
  *
+ * The block now sits in the footer's bottom bar and renders icons only: the
+ * method name is exposed to assistive tech through title/aria-label, never as
+ * visible text.
+ *
  * @see resources/views/components/store/footer.blade.php
  */
 class StoreFooterPaymentMethodsTest extends TestCase
@@ -58,16 +62,17 @@ class StoreFooterPaymentMethodsTest extends TestCase
         $footer = $this->footer();
 
         $this->assertStringNotContainsString(
-            'COD',
+            'fa-money-bill-wave',
             $footer,
             'The footer must not advertise Cash on Delivery while the cod method is inactive.'
         );
         $this->assertStringNotContainsString(
-            'Pay when you receive your order.',
+            'Cash on Delivery',
             $footer,
-            'An inactive method\'s description must not leak into the footer.'
+            'An inactive method\'s name must not leak into the footer.'
         );
-        $this->assertStringContainsString('ONLINE', $footer);
+        // The active online method renders its code-derived fallback icon.
+        $this->assertStringContainsString('fa-solid fa-globe', $footer);
     }
 
     public function test_an_active_cod_method_is_advertised(): void
@@ -77,9 +82,9 @@ class StoreFooterPaymentMethodsTest extends TestCase
 
         $footer = $this->footer();
 
-        $this->assertStringContainsString('COD', $footer);
-        $this->assertStringContainsString('Pay when you receive your order.', $footer);
-        $this->assertStringContainsString('ONLINE', $footer);
+        $this->assertStringContainsString('fa-money-bill-wave', $footer);
+        $this->assertStringContainsString('Cash on Delivery', $footer);
+        $this->assertStringContainsString('fa-solid fa-globe', $footer);
     }
 
     public function test_only_active_methods_are_listed(): void
@@ -91,9 +96,10 @@ class StoreFooterPaymentMethodsTest extends TestCase
 
         $this->assertSame(
             1,
-            substr_count($footer, 'Pay securely online with Stripe.'),
-            'Exactly the one active method should be described.'
+            substr_count($footer, 'title="Online"'),
+            'Exactly the one active method should be rendered.'
         );
+        $this->assertStringNotContainsString('title="Cash on Delivery"', $footer);
         $this->assertStringNotContainsString('across', $footer);
     }
 
@@ -105,10 +111,30 @@ class StoreFooterPaymentMethodsTest extends TestCase
         $footer = $this->footer();
 
         $this->assertLessThan(
-            strpos($footer, 'Pay securely online with Stripe.'),
-            strpos($footer, 'Pay when you receive your order.'),
+            strpos($footer, 'fa-solid fa-globe'),
+            strpos($footer, 'fa-money-bill-wave'),
             'Methods must be listed in sort_order, so the footer matches the checkout order.'
         );
+    }
+
+    public function test_a_custom_icon_class_overrides_the_default(): void
+    {
+        $this->online(['icon' => 'fa-brands fa-cc-visa']);
+
+        $footer = $this->footer();
+
+        $this->assertStringContainsString('fa-brands fa-cc-visa', $footer);
+        $this->assertStringNotContainsString('fa-solid fa-globe', $footer);
+    }
+
+    public function test_an_uploaded_icon_image_is_rendered(): void
+    {
+        $this->online(['icon_path' => 'payment-icons/visa.png']);
+
+        $footer = $this->footer();
+
+        $this->assertStringContainsString('storage/payment-icons/visa.png', $footer);
+        $this->assertStringNotContainsString('fa-solid fa-globe', $footer);
     }
 
     public function test_the_footer_says_so_when_no_method_is_active(): void
@@ -119,8 +145,8 @@ class StoreFooterPaymentMethodsTest extends TestCase
         $footer = $this->footer();
 
         $this->assertStringContainsString('No payment method is available online right now.', $footer);
-        $this->assertStringNotContainsString('COD', $footer);
-        $this->assertStringNotContainsString('ONLINE', $footer);
+        $this->assertStringNotContainsString('fa-money-bill-wave', $footer);
+        $this->assertStringNotContainsString('fa-solid fa-globe', $footer);
     }
 
     public function test_the_footer_never_renders_the_raw_country_code(): void

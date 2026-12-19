@@ -24,6 +24,8 @@ class PaymentMethod extends PrefixedModel
         'name',
         'name_ur',
         'description',
+        'icon',
+        'icon_path',
         'requires_reference',
         'is_active',
         'is_cod',
@@ -105,6 +107,20 @@ class PaymentMethod extends PrefixedModel
             'whatsapp_inquiry' => 'fa-brands fa-whatsapp',
             default => 'fa-solid fa-globe',
         };
+    }
+
+    /**
+     * Best available icon class for the storefront: the admin-chosen class when
+     * set, otherwise the code-derived fallback.
+     */
+    public function displayIcon(): string
+    {
+        return filled($this->icon) ? $this->icon : $this->typeIcon();
+    }
+
+    public function iconUrl(): ?string
+    {
+        return filled($this->icon_path) ? asset('storage/'.$this->icon_path) : null;
     }
 
     protected function getIdPrefix(): string

@@ -70,6 +70,7 @@ class UpdateCategoryRequest extends FormRequest
             'description' => 'nullable|string|max:1000',
             'parent_id' => 'nullable|exists:categories,_id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image_path' => 'nullable|string|max:255',
             'is_active' => 'sometimes|boolean',
             'show_on_home' => 'sometimes|boolean',
             'show_in_header' => 'sometimes|boolean',
