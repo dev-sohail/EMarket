@@ -15,7 +15,7 @@
 @endsection
 
 @section('content')
-<form method="POST" action="{{ route('admin.banners.update', $banner->getKey()) }}" enctype="multipart/form-data" id="banner-form">
+<form method="POST" action="{{ route('admin.banners.update', $banner->getKey()) }}" id="banner-form">
     @csrf
     @method('PUT')
     @include('admin.banners._form', ['submitLabel' => 'Update Banner'])

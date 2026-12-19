@@ -36,8 +36,6 @@ const cta2Input = document.getElementById('cta2-input');
 const colorPicker = document.getElementById('color-picker');
 const colorHex = document.getElementById('color-hex');
 const colorPreview = document.getElementById('color-preview');
-const imageInput = document.getElementById('image-input');
-const imagePreview = document.getElementById('image-preview');
 const imagesList = document.getElementById('images-list');
 const imagesField = document.getElementById('field-images');
 const singleImageField = document.getElementById('field-image');
@@ -49,7 +47,6 @@ const previewTitle = document.getElementById('live-preview-title');
 const previewDescription = document.getElementById('live-preview-description');
 const previewCtas = document.getElementById('live-preview-ctas');
 
-let selectedImageUrl = null;
 let imageCounter = 0;
 
 function toggleField(id, show) {
@@ -75,10 +72,6 @@ function renderPreview() {
 
     if (config && config.color && /^#[0-9A-Fa-f]{6}$/.test(colorHex.value)) {
         previewSurface.style.backgroundColor = colorHex.value;
-    } else if (selectedImageUrl) {
-        previewSurface.style.backgroundImage = `linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)), url("${selectedImageUrl}")`;
-        previewSurface.style.backgroundSize = 'cover';
-        previewSurface.style.backgroundPosition = 'center';
     } else {
         previewSurface.style.backgroundColor = '#2b2e33';
     }
@@ -166,72 +159,28 @@ colorHex.addEventListener('input', function () {
     renderPreview();
 });
 
-function previewNewImage(input, index) {
-    const file = input.files[0];
-    const preview = document.getElementById('new-image-preview-' + index);
-
-    if (!file) {
-        preview.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>';
-        return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = function (loadEvent) {
-        preview.innerHTML = '<img src="' + loadEvent.target.result + '" alt="Preview" class="w-16 h-12 object-cover rounded border hairline">';
-    };
-    reader.readAsDataURL(file);
-}
-
-function previewReplaceImage(input, index) {
-    const file = input.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = function (loadEvent) {
-        const item = document.getElementById('image-item-' + index);
-        const img = item.querySelector('img');
-        img.src = loadEvent.target.result;
-    };
-    reader.readAsDataURL(file);
-}
-
 function removeImage(index) {
     const item = document.getElementById('image-item-' + index);
     if (!item) return;
     const hiddenInput = item.querySelector('input[type="hidden"][name^="existing_images"]');
-    const fileInput = item.querySelector('input[type="file"]');
     if (hiddenInput) hiddenInput.disabled = true;
-    if (fileInput) fileInput.disabled = true;
     item.classList.add('hidden');
     item.style.display = 'none';
 }
 
-function replaceImage(index, btn) {
-    const fileInput = btn.closest('#image-item-' + index).querySelector('input[type="file"]');
-    if (fileInput) fileInput.click();
-}
-
-imageInput.addEventListener('change', function (event) {
-    const file = event.target.files[0];
-
-    if (!file) {
-        imagePreview.classList.add('hidden');
-        selectedImageUrl = null;
-        renderPreview();
-        return;
+// Delegated click handlers. The list element persists, so dynamically added rows are covered.
+imagesList.addEventListener('click', function (event) {
+    const btn = event.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    if (action === 'remove-image') {
+        removeImage(btn.dataset.index);
+    } else if (action === 'remove-dyn') {
+        btn.closest('.group').remove();
     }
-
-    const reader = new FileReader();
-    reader.onload = function (loadEvent) {
-        selectedImageUrl = loadEvent.target.result;
-        imagePreview.querySelector('img').src = selectedImageUrl;
-        imagePreview.classList.remove('hidden');
-        renderPreview();
-    };
-    reader.readAsDataURL(file);
 });
 
-addImageBtn.addEventListener('click', function () {
+function addDynamicImage() {
     const count = imagesList.querySelectorAll('.group:not([style*="display: none"])').length;
     if (count >= 5) return;
 
@@ -241,14 +190,16 @@ addImageBtn.addEventListener('click', function () {
     div.className = 'group relative bg-[var(--color-paper)] border hairline border-dashed rounded-lg p-3 hover:border-[var(--color-line)] transition-colors';
     div.innerHTML = '' +
         '<div class="flex items-start gap-3">' +
-        '  <div class="w-20 h-14 flex-shrink-0 rounded border hairline relative overflow-hidden bg-[var(--color-paper-dim)]">' +
-        '    <label class="absolute inset-0 w-full h-full cursor-pointer flex flex-col items-center justify-center gap-2 bg-[var(--color-paper-dim)]/50 hover:bg-[var(--color-paper-dim)]/80 transition-colors" for="new-image-dyn-' + idx + '">' +
-        '      <svg class="w-8 h-8 text-[var(--color-steel)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>' +
-        '      <span class="text-[10px] text-[var(--color-steel)] font-medium">Click to upload</span>' +
-        '    </label>' +
-        '    <input type="file" id="new-image-dyn-' + idx + '" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" data-action="preview-dyn-image" data-dyn-index="' + idx + '">' +
-        '    <div class="absolute inset-0 w-full h-full flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden hidden" id="preview-' + div.id + '">' +
-        '      <img src="" alt="Preview" class="w-full h-full object-cover">' +
+        '  <div class="w-20 h-14 flex-shrink-0 rounded border hairline overflow-hidden bg-[var(--color-paper-dim)]">' +
+        '    <img id="new-image-preview-dyn-' + idx + '" src="" alt="Preview" class="w-full h-full object-cover hidden">' +
+        '  </div>' +
+        '  <div class="mt-2 w-20">' +
+        '    <div class="inline-flex" data-media-picker data-media-picker-multiple="0" data-media-picker-url="{{ route('admin.media.picker') }}" data-media-picker-name="images_path[]" data-media-picker-target="new-image-preview-dyn-' + idx + '" data-media-picker-accept="image">' +
+        '      <input type="hidden" name="images_path[]" value="">' +
+        '      <button type="button" class="media-picker-open inline-flex items-center gap-2 px-3 py-2 rounded-lg border hairline text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper-dim)] transition">' +
+        '        <i class="fa-solid fa-photo-film text-[var(--color-steel)]"></i>' +
+        '        Choose Media' +
+        '      </button>' +
         '    </div>' +
         '  </div>' +
         '  <div class="flex-1 min-w-0 space-y-2">' +
@@ -265,93 +216,151 @@ addImageBtn.addEventListener('click', function () {
         '  </div>' +
         '</div>';
     imagesList.appendChild(div);
-});
-
-function previewDynImage(input, divId) {
-    const file = input.files[0];
-    const group = input.closest('.group');
-    const preview = group ? group.querySelector('[id^="preview-"]') : null;
-    const label = preview ? preview.previousElementSibling : null;
-
-    if (!file) {
-        preview?.classList.add('hidden');
-        label?.classList.remove('hidden');
-        return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = function (loadEvent) {
-        preview.innerHTML = '<img src="' + loadEvent.target.result + '" alt="Preview" class="w-full h-full object-cover">';
-        preview.classList.remove('hidden');
-        label?.classList.add('hidden');
-    };
-    reader.readAsDataURL(file);
+    setupMediaPickers();
 }
 
-function previewNewImage(input, index) {
-    const item = document.getElementById('image-item-new-' + index);
-    if (!item) return;
-    const preview = item.querySelector('[id^="new-image-preview-"]');
-    const label = preview ? preview.previousElementSibling : null;
-    const file = input.files[0];
+addImageBtn.addEventListener('click', addDynamicImage);
 
-    if (!file) {
-        preview?.classList.add('hidden');
-        label?.classList.remove('hidden');
-        return;
-    }
+/**
+ * Reusable Media Center picker.
+ * Markup is emitted by resources/views/components/admin/media-picker.blade.php.
+ */
+function setupMediaPickers() {
+    const pickers = document.querySelectorAll('[data-media-picker]:not([data-picker-ready])');
+    if (!pickers.length) return;
 
-    const reader = new FileReader();
-    reader.onload = function (loadEvent) {
-        preview.innerHTML = '<img src="' + loadEvent.target.result + '" alt="Preview" class="w-full h-full object-cover">';
-        preview.classList.remove('hidden');
-        label?.classList.add('hidden');
-    };
-    reader.readAsDataURL(file);
+    pickers.forEach((picker) => {
+        picker.dataset.pickerReady = '1';
+        const button = picker.querySelector('.media-picker-open');
+        const isMultiple = picker.dataset.mediaPickerMultiple === '1';
+        const hidden = picker.querySelector('input[type="hidden"]');
+        if (!button || (!hidden && !isMultiple)) return;
+
+        const url = picker.dataset.mediaPickerUrl;
+        const name = picker.dataset.mediaPickerName;
+        const targetId = picker.dataset.mediaPickerTarget;
+        const accept = picker.dataset.mediaPickerAccept || 'image';
+        const list = picker.querySelector('.media-picker-list');
+
+        const appendMedia = (item) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = item.path;
+            picker.appendChild(input);
+
+            if (!list) return;
+
+            const chip = document.createElement('div');
+            chip.className = 'relative w-16 h-16 rounded border hairline overflow-hidden';
+            chip.innerHTML =
+                '<img src="' + item.url + '" alt="" class="w-full h-full object-cover">' +
+                '<button type="button" class="absolute top-0 right-0 bg-[var(--color-red)] text-white text-xs leading-none w-5 h-5 flex items-center justify-center" aria-label="Remove">&times;</button>';
+            chip.querySelector('button').addEventListener('click', () => {
+                input.remove();
+                chip.remove();
+            });
+            list.appendChild(chip);
+        };
+
+        const setPreview = (path) => {
+            if (!targetId || !path) return;
+            const preview = document.getElementById(targetId);
+            if (!preview) return;
+            const src = '/storage/' + path;
+            preview.classList.remove('hidden');
+            if (preview.tagName === 'IMG') {
+                preview.src = src;
+            } else {
+                const img = document.createElement('img');
+                img.src = src;
+                img.className = preview.className;
+                img.id = preview.id;
+                img.alt = '';
+                preview.replaceWith(img);
+            }
+        };
+
+        const openModal = () => {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-ink)]/70 p-4';
+            modal.innerHTML =
+                '<div class="bg-[var(--color-paper)] rounded-lg w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">' +
+                '<div class="flex items-center justify-between gap-3 p-4 border-b hairline">' +
+                '<h3 class="font-semibold text-[var(--color-ink)] flex items-center gap-2"><i class="fa-solid fa-photo-film text-[var(--color-red)]"></i> Media Library</h3>' +
+                '<button type="button" class="media-close p-2 rounded-full hover:bg-[var(--color-paper-dim)]" aria-label="Close"><i class="fa-solid fa-xmark text-xl"></i></button>' +
+                '</div>' +
+                '<div class="p-4 border-b hairline"><input type="search" class="media-search w-full border hairline rounded-lg px-4 py-2.5" placeholder="Search media…"></div>' +
+                '<div class="media-grid p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>' +
+                '</div>';
+            document.body.appendChild(modal);
+
+            const grid = modal.querySelector('.media-grid');
+            const search = modal.querySelector('.media-search');
+            const close = () => modal.remove();
+
+            modal.querySelector('.media-close').addEventListener('click', close);
+            modal.addEventListener('click', (event) => {
+                if (event.target === modal) close();
+            });
+
+            const render = (items) => {
+                grid.innerHTML = '';
+                if (!items.length) {
+                    grid.innerHTML = '<p class="col-span-full text-center text-sm text-[var(--color-steel)] py-8">No media found.</p>';
+                    return;
+                }
+                items.forEach((item) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'group border hairline rounded-lg overflow-hidden text-left hover:border-[var(--color-red)] transition';
+
+                    btn.innerHTML =
+                        '<div class="aspect-square bg-[var(--color-paper-dim)] flex items-center justify-center overflow-hidden"><img src="' + item.url + '" alt="" loading="lazy" class="w-full h-full object-cover"></div>' +
+                        '<p class="px-2 py-1.5 text-xs text-[var(--color-steel)] truncate">' + String(item.name).replace(/</g, '&lt;') + '</p>';
+                    btn.addEventListener('click', () => {
+                        if (isMultiple) {
+                            appendMedia(item);
+                        } else {
+                            hidden.value = item.path;
+                            setPreview(item.path);
+                        }
+                        close();
+                        if (typeof showToast === 'function') showToast('Media selected.', 'success');
+                    });
+                    grid.appendChild(btn);
+                });
+            };
+
+            let timer = null;
+            const load = (query) => {
+                grid.innerHTML = '<p class="col-span-full text-center text-sm text-[var(--color-steel)] py-8">Loading…</p>';
+                const params = new URLSearchParams({ accept: accept });
+                if (query) params.set('search', query);
+                fetch(url + '?' + params.toString(), { headers: { Accept: 'application/json' } })
+                    .then((response) => response.json())
+                    .then((payload) => render(payload.data || []))
+                    .catch(() => {
+                        grid.innerHTML = '<p class="col-span-full text-center text-sm text-[var(--color-red)] py-8">Could not load media.</p>';
+                    });
+            };
+
+            search.addEventListener('input', function () {
+                const query = this.value.trim();
+                clearTimeout(timer);
+                timer = setTimeout(() => load(query), 250);
+            });
+
+            load('');
+        };
+
+        button.addEventListener('click', openModal);
+    });
 }
 
-function previewReplaceImage(input, index) {
-    const item = document.getElementById('image-item-' + index);
-    if (!item) return;
-    const img = item.querySelector('img');
-    const file = input.files[0];
-
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = function (loadEvent) {
-        img.src = loadEvent.target.result;
-    };
-    reader.readAsDataURL(file);
+if (document.querySelector('[data-media-picker]')) {
+    setupMediaPickers();
 }
-
-// Delegated handlers (no inline on* attributes, per CSP). The list element
-// persists, so dynamically added rows are covered by the same listeners.
-imagesList.addEventListener('change', function (event) {
-    const input = event.target.closest('input[type="file"]');
-    if (!input || !input.dataset.action) return;
-    const action = input.dataset.action;
-    if (action === 'preview-replace-image') {
-        previewReplaceImage(input, input.dataset.index);
-    } else if (action === 'preview-new-image') {
-        previewNewImage(input, input.dataset.index);
-    } else if (action === 'preview-dyn-image') {
-        previewDynImage(input, input.dataset.dynIndex);
-    }
-});
-
-imagesList.addEventListener('click', function (event) {
-    const btn = event.target.closest('button[data-action]');
-    if (!btn) return;
-    const action = btn.dataset.action;
-    if (action === 'remove-image') {
-        removeImage(btn.dataset.index);
-    } else if (action === 'replace-image') {
-        replaceImage(btn.dataset.index, btn);
-    } else if (action === 'remove-dyn') {
-        removeDynImage(btn.closest('.group').id);
-    }
-});
 
 applyPosition(currentPosition());
 </script>

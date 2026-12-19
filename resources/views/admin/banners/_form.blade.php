@@ -65,7 +65,7 @@
                                     </button>
 
                                     <div class="w-20 h-14 flex-shrink-0 rounded border hairline overflow-hidden bg-[var(--color-paper-dim)] relative">
-                                        <img src="{{ asset('storage/' . $imgPath) }}" alt="Banner image {{ $idx + 1 }}" class="w-full h-full object-cover">
+                                        <img src="{{ asset('storage/' . $imgPath) }}" alt="Banner image {{ $idx + 1 }}" id="existing-image-preview-{{ $idx }}" class="w-full h-full object-cover">
                                     </div>
 
                                     <div class="flex-1 min-w-0 space-y-2">
@@ -78,11 +78,7 @@
                                                 <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Duration (ms)</label>
                                                 <input type="number" name="image_timedelay[{{ $idx }}]" value="{{ old('image_timedelay.' . $idx, $existingTimedelay) }}" min="1000" max="300000" step="1000" class="w-full border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000">
                                             </div>
-                                            <button type="button" data-action="replace-image" data-index="{{ $idx }}" class="text-xs bg-white border hairline rounded px-3 py-1.5 text-[var(--color-ink-soft)] hover:bg-[var(--color-line)] transition whitespace-nowrap">
-                                                <svg class="w-3.5 h-3.5 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                                                Replace
-                                            </button>
-                                            <input type="file" name="replace_images[{{ $idx }}]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="hidden" data-action="preview-replace-image" data-index="{{ $idx }}">
+<x-admin.media-picker name="replace_images_path[{{ $idx }}]" :value="$imgPath" target="existing-image-preview-{{ $idx }}" label="Replace" />
                                         </div>
                                     </div>
                                 </div>
@@ -92,15 +88,11 @@
                         @for($i = count($existingImages); $i < min(5, count($existingImages) + 1); $i++)
                             <div id="image-item-new-{{ $i }}" class="group relative bg-[var(--color-paper)] border hairline border-dashed rounded-lg p-3 hover:border-[var(--color-line)] transition-colors">
                                 <div class="flex items-start gap-3">
-                                    <div class="w-20 h-14 flex-shrink-0 rounded border hairline relative overflow-hidden bg-[var(--color-paper-dim)]">
-                                        <label class="absolute inset-0 w-full h-full cursor-pointer flex flex-col items-center justify-center gap-2 bg-[var(--color-paper-dim)]/50 hover:bg-[var(--color-paper-dim)]/80 transition-colors" for="new-image-{{ $i }}">
-                                            <svg class="w-8 h-8 text-[var(--color-steel)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                                            <span class="text-[10px] text-[var(--color-steel)] font-medium">Click to upload</span>
-                                        </label>
-                                        <input type="file" id="new-image-{{ $i }}" name="images[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" data-action="preview-new-image" data-index="{{ $i }}">
-                                        <div id="new-image-preview-{{ $i }}" class="absolute inset-0 w-full h-full flex items-center justify-center text-[var(--color-steel)] text-xs overflow-hidden hidden">
-                                            <img src="" alt="Preview" class="w-full h-full object-cover">
-                                        </div>
+                                    <div class="w-20 h-14 flex-shrink-0 rounded border hairline overflow-hidden bg-[var(--color-paper-dim)]">
+                                        <img id="new-image-preview-{{ $i }}" src="" alt="Preview" class="w-full h-full object-cover hidden">
+                                    </div>
+                                    <div class="mt-2 w-20">
+                                        <x-admin.media-picker name="images_path[]" :multiple="true" label="Choose Media" target="new-image-preview-{{ $i }}" />
                                     </div>
 
                                     <div class="flex-1 min-w-0 space-y-2">
