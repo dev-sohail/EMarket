@@ -73,7 +73,7 @@
                 <div>
                     <span class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Availability</span>
                     <input type="hidden" name="is_active" value="0">
-                    <label class="inline-flex items-center gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition">
+                    <label class="inline-flex items-center gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition" data-is-active-toggle>
                         <input type="checkbox" name="is_active" value="1" {{ old('is_active', $paymentMethod->is_active) ? 'checked' : '' }}
                                class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)] mt-0.5">
                         <span>
@@ -87,7 +87,7 @@
             @if(! $paymentMethod->is_cod && ! in_array($paymentMethod->code, ['online', 'card'], true))
             <div class="mt-5">
                 <input type="hidden" name="requires_reference" value="0">
-                <label class="inline-flex items-start gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition">
+                <label class="inline-flex items-start gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition" data-requires-reference-toggle>
                     <input type="checkbox" name="requires_reference" value="1" {{ old('requires_reference', $paymentMethod->requires_reference) ? 'checked' : '' }}
                            class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)] mt-0.5">
                     <span>
@@ -279,6 +279,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     syncToggleBorder('input[name="stripe_enabled"][type="checkbox"]', '[data-stripe-toggle]');
     syncToggleBorder('input[name="stripe_sandbox"][type="checkbox"]', '[data-sandbox-toggle]');
+    syncToggleBorder('input[name="is_active"][type="checkbox"]', '[data-is-active-toggle]');
+    const requiresRef = document.querySelector('input[name="requires_reference"][type="checkbox"]');
+    if (requiresRef) {
+        syncToggleBorder('input[name="requires_reference"][type="checkbox"]', '[data-requires-reference-toggle]');
+    }
 });
 </script>
 @endpush
