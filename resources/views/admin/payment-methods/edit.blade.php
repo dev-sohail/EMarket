@@ -73,11 +73,11 @@
                 <div>
                     <span class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Availability</span>
                     <input type="hidden" name="is_active" value="0">
-                    <label class="inline-flex items-center gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition has-checked:border-[var(--color-red)]">
+                    <label class="inline-flex items-center gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition">
                         <input type="checkbox" name="is_active" value="1" {{ old('is_active', $paymentMethod->is_active) ? 'checked' : '' }}
-                               class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
-                        <span class="text-sm text-[var(--color-ink)]" id="availability-label">
-                            {{ old('is_active', $paymentMethod->is_active) ? 'Active — offered at checkout' : 'Inactive — hidden from checkout' }}
+                               class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)] mt-0.5">
+                        <span>
+                            <span class="block text-sm text-[var(--color-ink)]" id="availability-label">{{ old('is_active', $paymentMethod->is_active) ? 'Active — offered at checkout' : 'Inactive — hidden from checkout' }}</span>
                         </span>
                     </label>
                     @error('is_active') <p class="text-xs text-[var(--color-red)] mt-1">{{ $message }}</p> @enderror
@@ -87,7 +87,7 @@
             @if(! $paymentMethod->is_cod && ! in_array($paymentMethod->code, ['online', 'card'], true))
             <div class="mt-5">
                 <input type="hidden" name="requires_reference" value="0">
-                <label class="inline-flex items-start gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition has-checked:border-[var(--color-red)]">
+                <label class="inline-flex items-start gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition">
                     <input type="checkbox" name="requires_reference" value="1" {{ old('requires_reference', $paymentMethod->requires_reference) ? 'checked' : '' }}
                            class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)] mt-0.5">
                     <span>
@@ -157,7 +157,7 @@
             <div class="space-y-5">
                 <div>
                     <input type="hidden" name="stripe_enabled" value="0">
-                    <label class="inline-flex items-start gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition has-checked:border-[var(--color-red)]">
+                    <label class="inline-flex items-start gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition" data-stripe-toggle>
                         <input type="checkbox" name="stripe_enabled" value="1" {{ old('stripe_enabled', $paymentMethod->stripe_enabled) ? 'checked' : '' }}
                                class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)] mt-0.5">
                         <span>
@@ -200,7 +200,7 @@
 
                 <div>
                     <input type="hidden" name="stripe_sandbox" value="0">
-                    <label class="inline-flex items-center gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition has-checked:border-[var(--color-red)]">
+                    <label class="inline-flex items-center gap-2 px-3 py-2.5 w-full border hairline rounded-lg cursor-pointer hover:bg-[var(--color-paper-dim)] transition" data-sandbox-toggle>
                         <input type="checkbox" name="stripe_sandbox" value="1" {{ old('stripe_sandbox', $paymentMethod->stripe_sandbox) ? 'checked' : '' }}
                                class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
                         <span class="text-sm text-[var(--color-ink)]">
@@ -260,6 +260,26 @@ document.addEventListener('DOMContentLoaded', function () {
         stripeToggle.addEventListener('change', syncStripeFields);
         syncStripeFields();
     }
+
+    function syncToggleBorder(checkboxSelector, labelSelector) {
+        const checkbox = document.querySelector(checkboxSelector);
+        const label = document.querySelector(labelSelector);
+        if (!checkbox || !label) return;
+        const sync = () => {
+            if (checkbox.checked) {
+                label.classList.add('border-[var(--color-red)]');
+                label.classList.remove('border-[var(--color-line)]');
+            } else {
+                label.classList.remove('border-[var(--color-red)]');
+                label.classList.add('border-[var(--color-line)]');
+            }
+        };
+        checkbox.addEventListener('change', sync);
+        sync();
+    }
+
+    syncToggleBorder('input[name="stripe_enabled"][type="checkbox"]', '[data-stripe-toggle]');
+    syncToggleBorder('input[name="stripe_sandbox"][type="checkbox"]', '[data-sandbox-toggle]');
 });
 </script>
 @endpush
