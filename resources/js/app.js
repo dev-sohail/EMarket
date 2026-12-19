@@ -497,10 +497,11 @@ if (document.querySelector('input[name="color_ink"]')) {
  * preview element is configured, swaps its image.
  */
 function setupMediaPickers() {
-    const pickers = document.querySelectorAll('[data-media-picker]');
+    const pickers = document.querySelectorAll('[data-media-picker]:not([data-picker-ready])');
     if (!pickers.length) return;
 
     pickers.forEach((picker) => {
+        picker.dataset.pickerReady = '1';
         const button = picker.querySelector('.media-picker-open');
         const isMultiple = picker.dataset.mediaPickerMultiple === '1';
         const hidden = picker.querySelector('input[type="hidden"]');
@@ -633,6 +634,10 @@ function setupMediaPickers() {
 if (document.querySelector('[data-media-picker]')) {
     setupMediaPickers();
 }
+
+// Expose globally so inline view scripts (e.g. banner form dynamic rows) can
+// (re)initialize pickers for elements added after the initial page load.
+window.setupMediaPickers = setupMediaPickers;
 
 // ---------------------------------------------------------------------------
 // Analytics real-time refresh
