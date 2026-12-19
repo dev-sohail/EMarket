@@ -137,6 +137,20 @@ positionSelect.addEventListener('change', function () {
     applyPosition(this.value);
 });
 
+const statusSelect = document.getElementById('status-select');
+const scheduleStartField = document.getElementById('field-schedule-start');
+const scheduleEndField = document.getElementById('field-schedule-end');
+
+if (statusSelect && scheduleStartField && scheduleEndField) {
+    const syncScheduleFields = function () {
+        const show = statusSelect.value === 'schedule';
+        scheduleStartField.classList.toggle('hidden', !show);
+        scheduleEndField.classList.toggle('hidden', !show);
+    };
+    statusSelect.addEventListener('change', syncScheduleFields);
+    syncScheduleFields();
+}
+
 [titleInput, subtitleInput, descriptionInput, ctaInput, cta2Input].forEach((input) => {
     input.addEventListener('input', renderPreview);
 });

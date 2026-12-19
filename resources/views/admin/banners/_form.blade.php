@@ -85,42 +85,16 @@
                                 <input type="hidden" name="existing_images[{{ $idx }}]" value="{{ $imgPath }}">
                             </div>
                         @endforeach
-                        @for($i = count($existingImages); $i < min(5, count($existingImages) + 1); $i++)
-                            <div id="image-item-new-{{ $i }}" class="group relative bg-[var(--color-paper)] border hairline border-dashed rounded-lg p-3 hover:border-[var(--color-line)] transition-colors">
-                                <div class="flex items-start gap-3">
-                                    <div class="w-20 h-14 flex-shrink-0 rounded border hairline overflow-hidden bg-[var(--color-paper-dim)]">
-                                        <img id="new-image-preview-{{ $i }}" src="" alt="Preview" class="w-full h-full object-cover hidden">
-                                    </div>
-                                    <div class="mt-2 w-20">
-                                        <x-admin.media-picker name="images_path[]" :multiple="true" label="Choose Media" target="new-image-preview-{{ $i }}" />
-                                    </div>
-
-                                    <div class="flex-1 min-w-0 space-y-2">
-                                        <div class="flex items-center gap-2">
-                                            <label class="text-[10px] uppercase tracking-wider text-[var(--color-steel)] font-medium">Image {{ $i + 1 }}</label>
-                                            <span class="px-2 py-0.5 text-[10px] bg-[var(--color-ink-soft)]/10 text-[var(--color-ink-soft)] rounded">New</span>
-                                        </div>
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-28">
-                                                <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Duration (ms)</label>
-                                                <input type="number" name="image_timedelay[]" value="{{ old('image_timedelay.' . $i, $existingTimedelay) }}" min="1000" max="300000" step="1000" class="w-full border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endfor
-                    </div>
-                    <button type="button" id="add-image-btn" class="w-full py-2.5 border border-[var(--color-line)] border-dashed rounded-lg text-sm text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-dim)] hover:border-[var(--color-red)] hover:text-[var(--color-red)] transition flex items-center justify-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg>
-                        Add another image
-                    </button>
-                    <div class="mt-3">
-                        <x-admin.media-picker name="images_path[]" :multiple="true" label="Choose from Media" />
-                    </div>
-                    @error('images') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                    @error('images_path') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                    <p class="mt-1 text-xs text-[var(--color-steel)]">Pick from Media Library. Set how long each image shows (milliseconds) in the hero carousel.</p>
+<button type="button" id="add-image-btn" class="w-full py-2.5 border border-[var(--color-line)] border-dashed rounded-lg text-sm text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-dim)] hover:border-[var(--color-red)] hover:text-[var(--color-red)] transition flex items-center justify-center gap-2">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg>
+    Add another image
+</button>
+<div class="mt-3">
+    <x-admin.media-picker name="images_path[]" :multiple="true" label="Choose from Media" />
+</div>
+@error('images') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+@error('images_path') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+<p class="mt-1 text-xs text-[var(--color-steel)]">Pick from Media Library. Set how long each image shows (milliseconds) in the hero carousel.</p>
                 </div>
 
                 {{-- Single image upload (footer / sale) --}}
@@ -187,11 +161,20 @@
                     <label for="sort-input" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Sort Order</label>
                     <input type="number" id="sort-input" name="sort_order" value="{{ old('sort_order', $banner?->sort_order ?? 0) }}" min="0" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)]">
                 </div>
-                <div id="field-schedule">
+                <div id="field-status">
+                    <label for="status-select" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Status</label>
+                    <select id="status-select" name="status" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)]">
+                        <option value="publish" @selected(old('status', $banner?->status() ?? 'publish') === 'publish')>Publish (visible now)</option>
+                        <option value="schedule" @selected(old('status', $banner?->status() ?? 'publish') === 'schedule')>Schedule (starts in the future)</option>
+                        <option value="unpublish" @selected(old('status', $banner?->status() ?? 'publish') === 'unpublish')>Unpublish (hidden)</option>
+                    </select>
+                    <p class="text-[11px] text-[var(--color-steel)] mt-1">Publish = live now. Schedule = set start date below. Unpublish = hidden from storefront.</p>
+                </div>
+                <div id="field-schedule-start" class="hidden">
                     <label for="starts-input" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Starts At</label>
                     <input type="datetime-local" id="starts-input" name="starts_at" value="{{ old('starts_at', $banner?->starts_at?->format('Y-m-d\TH:i')) }}" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)]">
                 </div>
-                <div id="field-schedule-end">
+                <div id="field-schedule-end" class="hidden">
                     <label for="ends-input" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Ends At</label>
                     <input type="datetime-local" id="ends-input" name="ends_at" value="{{ old('ends_at', $banner?->ends_at?->format('Y-m-d\TH:i')) }}" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)]">
                 </div>

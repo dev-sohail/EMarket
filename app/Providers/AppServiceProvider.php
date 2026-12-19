@@ -81,6 +81,7 @@ class AppServiceProvider extends ServiceProvider
         'review' => Review::class,
         'invoice' => Invoice::class,
         'media' => Media::class,
+        'medium' => Media::class,
         'faq' => Faq::class,
         'banner' => Banner::class,
         'popup' => Popup::class,

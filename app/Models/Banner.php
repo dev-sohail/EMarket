@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -68,6 +69,20 @@ class Banner extends PrefixedModel
         }
 
         return null;
+    }
+
+    public function status(): string
+    {
+        if (! $this->is_active) {
+            return 'unpublish';
+        }
+
+        $now = Carbon::now();
+        if ($this->starts_at && $this->starts_at->gt($now)) {
+            return 'schedule';
+        }
+
+        return 'publish';
     }
 
     public function scopeActive(Builder $query): Builder

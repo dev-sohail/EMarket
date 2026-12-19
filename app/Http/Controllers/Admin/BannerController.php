@@ -126,6 +126,7 @@ class BannerController extends Controller
             }
         }
 
+        $validated = $this->mapStatus($validated);
         $validated = $this->normalizeDates($validated);
 
         Banner::create($validated);
@@ -187,12 +188,47 @@ class BannerController extends Controller
             unset($validated['existing_images']);
         }
 
+        $validated = $this->mapStatus($validated, $banner);
         $validated = $this->normalizeDates($validated);
 
         $banner->update($validated);
 
         return redirect()->route('admin.banners.index')
             ->with('success', 'Banner updated successfully.');
+    }
+
+    private function mapStatus(array $validated, ?Banner $banner = null): array
+    {
+        $status = $validated['status'] ?? null;
+
+        if (! $status) {
+            // No status submitted: keep existing values
+            if ($banner) {
+                $validated['is_active'] = $banner->is_active;
+                $validated['starts_at'] = $banner->starts_at;
+                $validated['ends_at'] = $banner->ends_at;
+            }
+            unset($validated['status']);
+
+            return $validated;
+        }
+
+        if ($status === 'publish') {
+            $validated['is_active'] = true;
+            $validated['starts_at'] = null;
+            $validated['ends_at'] = null;
+        } elseif ($status === 'schedule') {
+            $validated['is_active'] = true;
+            // starts_at / ends_at come from the form
+        } elseif ($status === 'unpublish') {
+            $validated['is_active'] = false;
+            $validated['starts_at'] = null;
+            $validated['ends_at'] = null;
+        }
+
+        unset($validated['status']);
+
+        return $validated;
     }
 
     private function deleteBannerFiles(Banner $banner): void

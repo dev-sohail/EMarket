@@ -186,12 +186,15 @@
                         ])->filter(fn ($cta) => filled($cta['label']));
                     @endphp
                     <tr class="hover:bg-[var(--color-paper-dim)] transition-colors">
-                        <td class="px-6 py-4">
-                            @if($banner->image)
-                                <a href="{{ route('admin.banners.edit', $banner->getKey()) }}" class="block w-24 h-14 rounded-md overflow-hidden bg-[var(--color-paper-dim)] border hairline flex-shrink-0" title="Edit {{ $banner->title }}">
-                                    <img src="{{ asset('storage/' . $banner->image) }}" alt="{{ $banner->title }}" class="w-full h-full object-cover">
-                                </a>
-                            @elseif($banner->color)
+<td class="px-6 py-4">
+    @php
+        $previewImage = $banner->image ?? ($banner->images[0] ?? null);
+    @endphp
+    @if($previewImage)
+        <a href="{{ route('admin.banners.edit', $banner->getKey()) }}" class="block w-24 h-14 rounded-md overflow-hidden bg-[var(--color-paper-dim)] border hairline flex-shrink-0" title="Edit {{ $banner->title }}">
+            <img src="{{ asset('storage/' . $previewImage) }}" alt="{{ $banner->title }}" class="w-full h-full object-cover">
+        </a>
+    @elseif($banner->color)
                                 <div class="w-24 h-14 rounded-md border hairline flex items-center justify-center" style="background-color: {{ $banner->color }}" title="{{ $banner->color }}">
                                     <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-black/30 text-white uppercase">{{ $banner->color }}</span>
                                 </div>
