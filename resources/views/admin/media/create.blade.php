@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Upload Media | Media Center - ' . config('app.name'))
+@section('title', 'Upload Media | Media Center')
 
 @section('meta')
     <meta name="description" content="Upload images, videos, and documents to the OrbitTech media library. Manage your digital assets with alt text, categories, and SEO-friendly file URLs.">
@@ -77,19 +77,26 @@
 @endsection
 
 @push('scripts')
-<script nonce="{{ $cspNonce }}" type="application/ld+json">
+@php
+    $__jsonLdUrl = route('admin.media.create');
+    $__jsonLdAppName = config('app.name');
+    $__jsonLdSiteUrl = url('/');
+@endphp
+@verbatim
+<script nonce="<?php echo e($cspNonce); ?>" type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "WebPage",
         "name": "Upload Media | Media Center",
         "description": "Upload images, videos, and documents to the OrbitTech media library.",
-        "url": "{{ route('admin.media.create') }}",
+        "url": "<?php echo e($__jsonLdUrl); ?>",
         "inLanguage": "en-US",
         "isPartOf": {
             "@type": "WebSite",
-            "name": "{{ config('app.name') }}",
-            "url": "{{ url('/') }}"
+            "name": "<?php echo e($__jsonLdAppName); ?>",
+            "url": "<?php echo e($__jsonLdSiteUrl); ?>"
         }
     }
 </script>
+@endverbatim
 @endpush
