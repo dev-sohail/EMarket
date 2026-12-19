@@ -44,6 +44,7 @@ class PermissionSeeder extends Seeder
             'blogs' => ['view', 'create', 'update', 'delete'],
             'popups' => ['view', 'create', 'update', 'delete'],
             'payment_methods' => ['view', 'update'],
+            'media' => ['view', 'create', 'update', 'delete'],
             'api_management' => ['view', 'create', 'update', 'delete'],
         ];
 
