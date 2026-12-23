@@ -88,7 +88,7 @@
                 <h2 class="font-semibold text-[var(--color-ink)] mb-4">Image</h2>
                 <div class="mb-3">
                     @if($popup->image)
-                        <img id="image-preview-img" src="{{ asset('storage/' . $popup->image) }}" alt="Preview" class="w-40 h-24 object-cover rounded border">
+                        <img id="image-preview-img" src="{{ media_url($popup->image) }}" alt="Preview" class="w-40 h-24 object-cover rounded border">
                     @else
                         <img id="image-preview-img" src="" alt="Preview" class="w-40 h-24 object-cover rounded border hidden">
                     @endif
@@ -236,7 +236,7 @@
                             <h3 class="font-display text-xl font-bold text-[var(--color-ink)] mt-1" x-show="title" x-text="title"></h3>
                             <p class="text-sm text-[var(--color-steel)] mt-2" x-show="description" x-text="description"></p>
                         </div>
-                        <img x-show="type === 'image' && (imagePreview || $popup?.image)" :src="imagePreview || '{{ $popup->image ? asset('storage/' . $popup->image) : '' }}'" class="w-full h-32 object-cover" alt="Preview">
+                        <img x-show="type === 'image' && (imagePreview || $popup?.image)" :src="imagePreview || '{{ $popup->image ? media_url($popup->image) : '' }}'" class="w-full h-32 object-cover" alt="Preview">
                         <div x-show="type === 'custom_html'" class="p-5" x-ref="customHtmlOutput" x-effect="renderCustomHtml()"></div>
                         @if($popup->cta_text ?? false)
                             <div class="p-4 border-t hairline flex justify-end">
@@ -289,7 +289,7 @@ document.addEventListener('alpine:init', function () {
 
                 // Initialize image preview if exists
                 if ('{{ $popup->image ?? '' }}') {
-                    this.imagePreview = '{{ $popup->image ? asset('storage/' . $popup->image) : '' }}';
+                    this.imagePreview = '{{ $popup->image ? media_url($popup->image) : '' }}';
                 }
             },
 

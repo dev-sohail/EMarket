@@ -207,7 +207,7 @@
                                         @foreach($flashSale->products->take(3) as $product)
                                             <span class="w-6 h-6 rounded-full border-2 border-[var(--color-paper)] bg-[var(--color-paper-dim)] overflow-hidden flex items-center justify-center" title="{{ $product->name }}">
                                                 @if($product->primary_image)
-                                                    <img src="{{ asset('storage/' . $product->primary_image) }}" alt="" class="w-full h-full object-cover">
+                                                    <img src="{{ media_url($product->primary_image) }}" alt="" class="w-full h-full object-cover">
                                                 @else
                                                     <i class="fa-solid fa-image text-[10px] text-[var(--color-steel)]"></i>
                                                 @endif

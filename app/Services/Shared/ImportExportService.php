@@ -8,7 +8,6 @@ use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\Tag;
-use CsvSanitizer;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -77,12 +76,12 @@ class ImportExportService
             'match' => ['email', 'code'],
             'fillable' => [
                 'code', 'first_name', 'last_name', 'name', 'email', 'phone',
-                'contact_person', 'address', 'ntn',
+                'contact_person', 'ntn',
             ],
             'relations' => [],
             'columns' => [
                 'code', 'first_name', 'last_name', 'name', 'email', 'phone',
-                'contact_person', 'address', 'ntn',
+                'contact_person', 'ntn',
             ],
         ],
         'suppliers' => [
@@ -198,29 +197,40 @@ class ImportExportService
             $payload[$field] = $this->importCell($field, $data[$field], $record);
         }
 
-        // Handle belongs-to-many relations (pipe-separated names).
+        // Resolve belongs-to-many values first, but defer the sync until the
+        // record has a key. sync() on an unsaved model writes NULL into the
+        // pivot table (and violates its foreign keys), while create() returns
+        // a new instance instead of filling the one we prepared here.
         $relationMap = $schema['relationMap'] ?? [];
+        $relationIds = [];
         foreach ($relations as $relation => $relatedModel) {
             if (! array_key_exists($relation, $data) || $data[$relation] === '') {
                 continue;
             }
-            $names = collect(explode('|', $data[$relation]))
+
+            $ids = collect(explode('|', $data[$relation]))
                 ->map(fn ($n) => trim($n))
-                ->filter();
-            if ($names->isNotEmpty()) {
-                $method = $relationMap[$relation] ?? $relation;
-                $record->$method()->sync(
-                    $names->map(fn ($name) => $relatedModel::firstOrCreate(
-                        ['name' => $name, 'slug' => Str::slug($name)],
-                    )->getKey())->toArray()
-                );
+                ->filter()
+                ->map(fn ($name) => $relatedModel::firstOrCreate(
+                    ['name' => $name, 'slug' => Str::slug($name)],
+                )->getKey())
+                ->values()
+                ->all();
+
+            if ($ids !== []) {
+                $relationIds[$relationMap[$relation] ?? $relation] = $ids;
             }
         }
 
         if ($isNew) {
-            $record->create($payload);
+            $record->fill($payload);
+            $record->save();
         } else {
             $record->update($payload);
+        }
+
+        foreach ($relationIds as $method => $ids) {
+            $record->$method()->sync($ids);
         }
 
         return ['imported' => $isNew, 'updated' => ! $isNew, 'error' => null];

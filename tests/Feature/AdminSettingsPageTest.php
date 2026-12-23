@@ -81,8 +81,7 @@ class AdminSettingsPageTest extends TestCase
     private const PAGE_FIELDS = [
         '/admin/settings' => [
             'store_name', 'store_tagline', 'store_description', 'store_top_bar_message',
-            'store_logo', 'store_logo_path', 'favicon', 'favicon_path',
-            'header_logo', 'header_logo_path', 'footer_logo', 'footer_logo_path',
+            'store_logo_path', 'favicon_path', 'header_logo_path', 'footer_logo_path',
             'meta_title', 'meta_description', 'meta_keywords',
             'facebook_url', 'instagram_url', 'twitter_url', 'youtube_url', 'tiktok_url',
         ],

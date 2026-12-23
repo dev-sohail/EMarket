@@ -36,7 +36,7 @@
                             $cartImage = $item->variant?->images->first()?->path ?? $item->product?->primary_image;
                         @endphp
                         @if($cartImage)
-                                <img src="{{ asset('storage/' . $cartImage) }}" alt="{{ $item->product->name ?? 'Product' }}" class="w-full h-full object-cover" loading="lazy">
+                                <img src="{{ media_url($cartImage) }}" alt="{{ $item->product->name ?? 'Product' }}" class="w-full h-full object-cover" loading="lazy">
                         @else
                             <i class="fa-solid fa-image text-3xl text-[var(--color-line)]"></i>
                         @endif

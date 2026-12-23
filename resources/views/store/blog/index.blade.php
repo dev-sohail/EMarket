@@ -58,7 +58,7 @@
                     <div class="grid grid-cols-1 lg:grid-cols-5">
                         <div class="lg:col-span-3 bg-[var(--color-paper-dim)] overflow-hidden flex items-center justify-center min-h-[260px] lg:min-h-[420px]">
                             @if($featured->featured_image)
-                                <img src="{{ asset('storage/' . $featured->featured_image) }}" alt="{{ $featured->title }}" class="w-full h-full object-cover hero-image">
+                                <img src="{{ media_url($featured->featured_image) }}" alt="{{ $featured->title }}" class="w-full h-full object-cover hero-image">
                             @else
                                 <i class="fa-regular fa-image text-5xl text-[var(--color-steel)]"></i>
                             @endif
@@ -108,7 +108,7 @@
                     <div class="bg-[var(--color-paper)] border hairline rounded-lg overflow-hidden flex flex-col hover:border-[var(--color-ink)] transition">
                         <div class="aspect-[16/9] overflow-hidden bg-[var(--color-paper-dim)]">
                             @if($post->featured_image)
-                                <img src="{{ asset('storage/' . $post->featured_image) }}" alt="{{ $post->title }}" class="w-full h-full object-cover">
+                                <img src="{{ media_url($post->featured_image) }}" alt="{{ $post->title }}" class="w-full h-full object-cover">
                             @else
                                 <div class="w-full h-full flex items-center justify-center text-[var(--color-steel)]"><i class="fa-regular fa-image text-3xl"></i></div>
                             @endif

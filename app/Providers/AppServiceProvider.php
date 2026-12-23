@@ -44,7 +44,6 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
-use Illuminate\Support\ViewErrorBag;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -106,12 +105,6 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        View::composer('*', function ($view) {
-            if (! $view->offsetExists('errors')) {
-                $view->with('errors', new ViewErrorBag);
-            }
-        });
-
         View::composer(['components.admin.sidebar', 'layouts.admin'], function ($view) {
             $sections = [];
             $counts = [];

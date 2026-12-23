@@ -108,13 +108,11 @@ class QuoteController extends BaseController
                 QuoteLine::create([
                     'quote_id' => $quote->_id,
                     'product_id' => $line['product_id'],
-                    'sequence' => $index + 1,
-                    'quantity' => $line['quantity'],
+                    'qty' => $line['quantity'],
                     'unit_price' => $line['unit_price'],
                     'discount_percent' => $line['discount_percent'] ?? 0,
                     'discount_amount' => $lineDiscount,
-                    'tax_percent' => $line['tax_percent'] ?? 0,
-                    'tax_amount' => $lineTax,
+                    'tax_rate' => $line['tax_percent'] ?? 0,
                     'line_total' => $lineTaxable + $lineTax,
                 ]);
             }
@@ -216,13 +214,11 @@ class QuoteController extends BaseController
                 QuoteLine::create([
                     'quote_id' => $quote->_id,
                     'product_id' => $line['product_id'],
-                    'sequence' => $index + 1,
-                    'quantity' => $line['quantity'],
+                    'qty' => $line['quantity'],
                     'unit_price' => $line['unit_price'],
                     'discount_percent' => $line['discount_percent'] ?? 0,
                     'discount_amount' => $lineDiscount,
-                    'tax_percent' => $line['tax_percent'] ?? 0,
-                    'tax_amount' => $lineTax,
+                    'tax_rate' => $line['tax_percent'] ?? 0,
                     'line_total' => $lineTaxable + $lineTax,
                 ]);
             }

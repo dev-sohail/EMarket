@@ -25,7 +25,12 @@ services:
       MAIL_MAILER: log
     volumes:
       - ./storage:/var/www/html/storage
-      - ./bootstrap/cache:/var/www/html/bootstrap/cache
+      - ./app:/var/www/html/app:ro
+      - ./resources:/var/www/html/resources:ro
+      - ./routes:/var/www/html/routes:ro
+      - ./config:/var/www/html/config:ro
+      - ./database:/var/www/html/database:ro
+      - ./public:/var/www/html/public:ro
       - ./.env:/var/www/html/.env:ro
     depends_on:
       db:
@@ -125,7 +130,11 @@ services:
       REDIS_PORT: 6379
     volumes:
       - ./storage:/var/www/html/storage
-      - ./bootstrap/cache:/var/www/html/bootstrap/cache
+      - ./app:/var/www/html/app:ro
+      - ./resources:/var/www/html/resources:ro
+      - ./routes:/var/www/html/routes:ro
+      - ./config:/var/www/html/config:ro
+      - ./database:/var/www/html/database:ro
     depends_on:
       db:
         condition: service_healthy
@@ -157,7 +166,11 @@ services:
       REDIS_PORT: 6379
     volumes:
       - ./storage:/var/www/html/storage
-      - ./bootstrap/cache:/var/www/html/bootstrap/cache
+      - ./app:/var/www/html/app:ro
+      - ./resources:/var/www/html/resources:ro
+      - ./routes:/var/www/html/routes:ro
+      - ./config:/var/www/html/config:ro
+      - ./database:/var/www/html/database:ro
     depends_on:
       db:
         condition: service_healthy

@@ -52,7 +52,7 @@
                     <div class="flex {{ $popup->image ? 'md:flex-row' : 'flex-col' }} items-center gap-0">
                         @if($popup->image)
                             <div class="md:w-1/2">
-                                <img src="{{ asset('storage/' . $popup->image) }}" alt="{{ $popup->title }}" class="w-full h-full object-cover">
+                                <img src="{{ media_url($popup->image) }}" alt="{{ $popup->title }}" class="w-full h-full object-cover">
                             </div>
                         @endif
                         <div class="p-6 {{ $popup->image ? 'md:w-1/2' : 'text-center' }} flex-1">

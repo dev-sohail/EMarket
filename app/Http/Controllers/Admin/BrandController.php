@@ -7,13 +7,14 @@ use App\Http\Requests\Admin\StoreBrandRequest;
 use App\Http\Requests\Admin\UpdateBrandRequest;
 use App\Models\Brand;
 use App\Services\Catalog\BrandService;
+use App\Services\Media\MediaLibraryService;
 use Illuminate\Http\Request;
 
 class BrandController extends Controller
 {
     protected BrandService $brandService;
 
-    public function __construct(BrandService $brandService)
+    public function __construct(BrandService $brandService, protected MediaLibraryService $library)
     {
         $this->brandService = $brandService;
     }
@@ -76,9 +77,9 @@ class BrandController extends Controller
         unset($data['logo_path']);
 
         if ($request->hasFile('logo')) {
-            $data['logo'] = $request->file('logo')->store('brands', 'public');
+            $data['logo'] = $this->library->store($request->file('logo'), 'image', compress: true)->path;
         } elseif ($request->filled('logo_path')) {
-            $data['logo'] = $request->input('logo_path');
+            $data['logo'] = $this->library->organizePath($request->input('logo_path'), 'image');
         }
 
         $this->brandService->create($data);
@@ -98,19 +99,19 @@ class BrandController extends Controller
 
         unset($data['logo_path']);
 
+        $oldLogo = $brand->logo;
+
         if ($request->hasFile('logo')) {
-            if ($brand->logo) {
-                \Storage::disk('public')->delete($brand->logo);
-            }
-            $data['logo'] = $request->file('logo')->store('brands', 'public');
+            $data['logo'] = $this->library->store($request->file('logo'), 'image', compress: true)->path;
         } elseif ($request->filled('logo_path') && $request->input('logo_path') !== $brand->logo) {
-            if ($brand->logo) {
-                \Storage::disk('public')->delete($brand->logo);
-            }
-            $data['logo'] = $request->input('logo_path');
+            $data['logo'] = $this->library->organizePath($request->input('logo_path'), 'image');
         }
 
         $this->brandService->update($brand->getKey(), $data);
+
+        if ($oldLogo && ($data['logo'] ?? null) !== $oldLogo) {
+            $this->library->deleteIfUnreferenced($oldLogo);
+        }
 
         return redirect()->route('admin.brands.index')
             ->with('success', 'Brand updated successfully.');

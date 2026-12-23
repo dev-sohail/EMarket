@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('user_id', 36)->nullable();
             $table->enum('status', [
                 'pending',
+                'under_verification',
                 'confirmed',
                 'processing',
                 'ready_to_ship',

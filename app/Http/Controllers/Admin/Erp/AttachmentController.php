@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Admin\Erp;
 use App\Http\Controllers\Admin\BaseController;
 use App\Models\Attachment;
 use App\Models\Company;
+use App\Services\Media\MediaLibraryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class AttachmentController extends BaseController
 {
+    public function __construct(protected MediaLibraryService $library) {}
+
     public function index(Request $request)
     {
         $query = Attachment::with(['company', 'attachable', 'uploadedBy'])
@@ -65,7 +68,17 @@ class AttachmentController extends BaseController
         $size = $file->getSize();
         $extension = $file->getClientOriginalExtension();
 
-        $path = $file->store('attachments/'.$validated['company_id'], 'public');
+        $category = $this->library->inferCategory($originalName, null, $mimeType);
+        $path = $this->library->store(
+            $file,
+            $category,
+            [
+                'original_name' => $originalName,
+                'mime_type' => $mimeType,
+                'file_size' => $size,
+            ],
+            subfolder: 'attachments/'.$validated['company_id']
+        )->path;
 
         $validated['file_path'] = $path;
         $validated['original_name'] = $originalName;
@@ -83,12 +96,12 @@ class AttachmentController extends BaseController
 
             return redirect()->route('admin.erp.master-data.attachments.show', $attachment)
                 ->with('success', 'Attachment uploaded successfully.');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
-            // Clean up uploaded file
+            report($e);
             Storage::disk('public')->delete($path);
 
-            return back()->withInput()->with('error', 'Failed to upload Attachment: '.$e->getMessage());
+            return back()->withInput()->with('error', 'Failed to upload Attachment. Please try again.');
         }
     }
 
@@ -112,18 +125,20 @@ class AttachmentController extends BaseController
     {
         DB::beginTransaction();
         try {
-            // Delete file from storage
-            Storage::disk('public')->delete($attachment->file_path);
+            $path = $attachment->file_path;
 
             $attachment->delete();
             DB::commit();
 
+            $this->library->deleteIfUnreferenced($path);
+
             return redirect()->route('admin.erp.master-data.attachments.index')
                 ->with('success', 'Attachment deleted successfully.');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
+            report($e);
 
-            return back()->with('error', 'Failed to delete Attachment: '.$e->getMessage());
+            return back()->with('error', 'Failed to delete Attachment. Please try again.');
         }
     }
 

@@ -65,7 +65,7 @@
                 <div>
                     <p class="text-sm text-[var(--color-steel)] mb-3">Preview how uploaded media is referenced on the storefront:</p>
                     <div class="p-3 rounded bg-[var(--color-paper-dim)] border hairline text-xs text-[var(--color-steel)] font-mono break-all">
-                        {{ asset('storage/media/example.jpg') }}
+                        {{ media_url('media/example.jpg') }}
                     </div>
                     <p class="text-[11px] text-[var(--color-steel)] mt-3">Every media record exposes a <code class="font-mono">{{ url('/') }}</code>-based URL through its <code class="font-mono">url</code> accessor.</p>
                 </div>

@@ -105,6 +105,16 @@ return [
         'admin.inventory.low-stock' => 'inventory.view',
         'admin.inventory.update' => 'inventory.update',
         'admin.inventory.adjust' => 'inventory.update',
+        'admin.inventory.lots' => 'inventory.view',
+        'admin.inventory.stock-entries.index' => 'inventory.view',
+        'admin.inventory.stock-entries.create' => 'inventory.view',
+        'admin.inventory.stock-entries.show' => 'inventory.view',
+        'admin.inventory.stock-entries.store' => 'inventory.update',
+        'admin.inventory.imports.index' => 'inventory.view',
+        'admin.inventory.imports.create' => 'inventory.view',
+        'admin.inventory.imports.show' => 'inventory.view',
+        'admin.inventory.imports.store' => 'inventory.update',
+        'admin.inventory.imports.post' => 'inventory.update',
 
         // Customers
         'admin.customers.index' => 'customers.view',

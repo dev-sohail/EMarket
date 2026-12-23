@@ -1,9 +1,11 @@
 {{--
     Flash and validation messages for the back office.
 
-    Rendered as toast notifications via the single showToast() system so that
-    every message flows through one consistent UI instead of ad-hoc alert
-    boxes.
+    Rendered as inline HTML alerts (role="alert") so messages are visible in
+    the page markup. The three message sources (session('success'),
+    session('error'), $errors validation bag) are rendered independently — none
+    gates on another. A showToast() call is intentionally omitted here so the
+    same message text is not duplicated between the inline alert and the toast.
 --}}
 @php
     $flashes = array_filter([
@@ -14,17 +16,20 @@
     $errorBag = $errors ?? new Illuminate\Support\ViewErrorBag;
 @endphp
 
-<script nonce="{{ $cspNonce ?? '' }}">
-document.addEventListener('DOMContentLoaded', function () {
-    @foreach ($flashes as $level => $message)
-        if (typeof showToast === 'function') {
-            showToast(@json($message), '{{ $level === 'error' ? 'error' : 'success' }}');
-        }
-    @endforeach
-    @if ($errorBag->any())
-        if (typeof showToast === 'function') {
-            showToast(@json(trans_choice('There is :count problem with this form.|There are :count problems with this form.', $errorBag->count(), ['count' => $errorBag->count()])), 'error');
-        }
-    @endif
-});
-</script>
+@foreach ($flashes as $level => $message)
+    @php
+        $alertClass = $level === 'success'
+            ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)] border-[var(--color-sale)]/20'
+            : 'bg-[var(--color-red)]/10 text-[var(--color-red)] border-[var(--color-red)]/20';
+    @endphp
+    <div role="alert" class="p-4 rounded-lg border hairline mb-4 {{ $alertClass }}">
+        {{ $message }}
+    </div>
+@endforeach
+
+@if ($errorBag->any())
+    <div role="alert" class="p-4 rounded-lg border hairline mb-4 bg-[var(--color-red)]/10 text-[var(--color-red)] border-[var(--color-red)]/20">
+        <p class="font-medium">{{ trans_choice('There is :count problem with this form.|There are :count problems with this form.', $errorBag->count(), ['count' => $errorBag->count()]) }}</p>
+        <p class="mt-1 text-sm">Fix the fields marked below.</p>
+    </div>
+@endif

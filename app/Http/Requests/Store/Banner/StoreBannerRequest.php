@@ -26,9 +26,21 @@ class StoreBannerRequest extends FormRequest
             'ends_at' => 'nullable|date|after_or_equal:starts_at',
             'subtitle' => 'nullable|string|max:255',
             'media_id' => 'nullable|exists:media,_id',
+            'media_type' => 'nullable|string|in:image,video',
             'image_path' => 'nullable|string|max:255',
             'images_path' => 'nullable|array|max:5',
             'images_path.*' => 'nullable|string|max:255',
+            'video_path' => 'nullable|string|max:255',
+            'poster_path' => 'nullable|string|max:255',
+            'mobile_image' => 'nullable|string|max:255',
+            'background_type' => 'nullable|string|in:none,image,video',
+            'background_image' => 'nullable|string|max:255',
+            'background_video' => 'nullable|string|max:255',
+            'overlay_opacity' => 'nullable|integer|min:0|max:100',
+            'layout' => 'nullable|string|in:split,overlay,background,color',
+            'autoplay' => 'nullable|boolean',
+            'muted' => 'nullable|boolean',
+            'loop' => 'nullable|boolean',
         ];
 
         if ($position === 'sale') {
@@ -57,7 +69,6 @@ class StoreBannerRequest extends FormRequest
                     $fail('Color must be a valid hex code (e.g. #DE9500).');
                 }
             }];
-            $rules['image_path'] = 'required|string|max:255';
         }
 
         if (in_array($position, ['homepage', 'promotional'])) {
@@ -65,8 +76,29 @@ class StoreBannerRequest extends FormRequest
             $rules['description'] = 'nullable|string';
             $rules['cta_text'] = 'nullable|string|max:255';
             $rules['cta_text_2'] = 'nullable|string|max:255';
-            $rules['images_path'] = 'required_without:image_path|nullable|array|max:5';
-            $rules['images_path.*'] = 'nullable|string|max:255';
+        }
+
+        if ($position === 'homepage') {
+            $hasBackground = in_array($this->input('background_type'), ['image', 'video'], true);
+            $isVideo = $this->input('media_type') === 'video';
+
+            if (! $isVideo && ! $hasBackground) {
+                // The hero needs at least one foreground image unless the
+                // operator deliberately selected a video or background media.
+                $rules['images_path'] = [
+                    'required', 'array', 'min:1', 'max:5',
+                    function ($attribute, $value, $fail) {
+                        if (! collect($value)->contains(fn ($path) => filled($path))) {
+                            $fail('At least one banner image is required.');
+                        }
+                    },
+                ];
+                $rules['images_path.*'] = 'nullable|string|max:255';
+            }
+
+            if ($isVideo && ! $hasBackground) {
+                $rules['video_path'] = 'required_without:media_id|string|max:255';
+            }
         }
 
         return $rules;
@@ -77,6 +109,7 @@ class StoreBannerRequest extends FormRequest
         return [
             'title.required' => 'Banner title is required.',
             'image_path.required' => 'Banner image is required.',
+            'images_path.required' => 'At least one banner image is required.',
             'images_path.required_without' => 'At least one banner image is required.',
             'images_path.required_without_all' => 'At least one banner image is required.',
             'images_path.array' => 'Images must be an array.',

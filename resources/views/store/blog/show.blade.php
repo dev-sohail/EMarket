@@ -158,7 +158,7 @@
     @if($post->featured_image)
         <div class="max-w-5xl mx-auto px-4 sm:px-6 -mt-7 sm:-mt-10">
             <div class="hero-image-wrap relative overflow-hidden rounded-lg border hairline bg-[var(--color-paper)]">
-                <img src="{{ asset('storage/' . $post->featured_image) }}" alt="{{ $post->title }}"
+                <img src="{{ media_url($post->featured_image) }}" alt="{{ $post->title }}"
                      class="hero-image w-full aspect-[16/8] object-cover">
             </div>
             @if($post->excerpt)
@@ -283,7 +283,7 @@
                             <div class="bg-[var(--color-paper)] border hairline rounded-lg overflow-hidden hover:border-[var(--color-ink)] transition flex flex-col">
                                 <div class="aspect-[16/9] overflow-hidden bg-[var(--color-paper-dim)]">
                                     @if($item->featured_image)
-                                        <img src="{{ asset('storage/' . $item->featured_image) }}" alt="{{ $item->title }}" class="w-full h-full object-cover">
+                                        <img src="{{ media_url($item->featured_image) }}" alt="{{ $item->title }}" class="w-full h-full object-cover">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-[var(--color-steel)]"><i class="fa-regular fa-image text-3xl"></i></div>
                                     @endif

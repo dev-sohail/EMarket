@@ -9,7 +9,7 @@
     <title>@yield('title', 'Admin Panel') - {{ config('app.name') }}</title>
     @if(setting('favicon'))
         @php $faviconExt = pathinfo(setting('favicon'), PATHINFO_EXTENSION); @endphp
-        <link rel="icon" type="{{ in_array($faviconExt, ['png','jpg','jpeg']) ? 'image/' . ($faviconExt === 'jpg' ? 'jpeg' : $faviconExt) : 'image/x-icon' }}" href="{{ asset('storage/' . setting('favicon')) }}">
+        <link rel="icon" type="{{ in_array($faviconExt, ['png','jpg','jpeg']) ? 'image/' . ($faviconExt === 'jpg' ? 'jpeg' : $faviconExt) : 'image/x-icon' }}" href="{{ media_url(setting('favicon')) }}">
     @endif
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])

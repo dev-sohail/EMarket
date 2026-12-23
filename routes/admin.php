@@ -59,6 +59,8 @@ use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\ShippingController;
+use App\Http\Controllers\Admin\StockEntryController;
+use App\Http\Controllers\Admin\StockImportController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\TaxController;
 use App\Http\Controllers\Admin\TrustBenefitController;
@@ -151,6 +153,20 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     Route::post('/inventory', [InventoryController::class, 'store'])->name('admin.inventory.store');
     Route::get('/inventory/movements', [InventoryController::class, 'movements'])->name('admin.inventory.movements');
     Route::get('/inventory/low-stock', [InventoryController::class, 'lowStock'])->name('admin.inventory.low-stock');
+
+    // Lot-aware stock entries and staged CSV imports. Declared before the
+    // /inventory/{inventory} wildcard so these literals are not swallowed.
+    Route::get('/inventory/lots', [StockEntryController::class, 'lots'])->name('admin.inventory.lots');
+    Route::get('/inventory/stock-entries', [StockEntryController::class, 'index'])->name('admin.inventory.stock-entries.index');
+    Route::get('/inventory/stock-entries/create', [StockEntryController::class, 'create'])->name('admin.inventory.stock-entries.create');
+    Route::post('/inventory/stock-entries', [StockEntryController::class, 'store'])->name('admin.inventory.stock-entries.store');
+    Route::get('/inventory/stock-entries/{stockEntry}', [StockEntryController::class, 'show'])->name('admin.inventory.stock-entries.show');
+    Route::get('/inventory/imports', [StockImportController::class, 'index'])->name('admin.inventory.imports.index');
+    Route::get('/inventory/imports/create', [StockImportController::class, 'create'])->name('admin.inventory.imports.create');
+    Route::post('/inventory/imports', [StockImportController::class, 'store'])->name('admin.inventory.imports.store');
+    Route::post('/inventory/imports/{stockImport}/post', [StockImportController::class, 'post'])->name('admin.inventory.imports.post');
+    Route::get('/inventory/imports/{stockImport}', [StockImportController::class, 'show'])->name('admin.inventory.imports.show');
+
     Route::get('/inventory/{inventory}', [InventoryController::class, 'show'])->name('admin.inventory.show');
     Route::put('/inventory/{inventory}', [InventoryController::class, 'update'])->name('admin.inventory.update');
     Route::post('/inventory/{inventory}/adjust', [InventoryController::class, 'update'])->name('admin.inventory.adjust');
@@ -346,9 +362,10 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
         'index' => 'admin.media.index', 'create' => 'admin.media.create',
         'store' => 'admin.media.store', 'edit' => 'admin.media.edit',
         'update' => 'admin.media.update', 'destroy' => 'admin.media.destroy',
-    ])->except('show');
+    ])->parameters(['media' => 'media'])->except('show');
     Route::get('/media/{media}/download', [MediaController::class, 'download'])->name('admin.media.download');
     Route::patch('/media/{media}/toggle-status', [MediaController::class, 'toggleStatus'])->name('admin.media.toggleStatus');
+    Route::delete('/media/bulk-destroy', [MediaController::class, 'bulkDestroy'])->name('admin.media.bulkDestroy');
 
     // Popups
     Route::patch('/popups/reorder', [PopupController::class, 'reorder'])->name('admin.popups.reorder');

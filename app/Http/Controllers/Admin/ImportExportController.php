@@ -63,7 +63,7 @@ class ImportExportController extends Controller
         $callback = function () use ($columns, $service, $model) {
             $handle = fopen('php://output', 'w');
             fputcsv($handle, $columns);
-            fputcsv($handle, array_map(fn ($cell) => CsvSanitizerCell($cell), $service->sampleRow($model)));
+            fputcsv($handle, array_map(fn ($cell) => CsvSanitizer::cell((string) $cell), $service->sampleRow($model)));
             fclose($handle);
         };
 
@@ -100,18 +100,18 @@ class ImportExportController extends Controller
             $data = array_combine($header, $row);
 
             try {
-                DB::beginTransaction();
-                $result = $service->importRow($model, $data);
-                DB::commit();
+                $result = DB::transaction(fn () => $service->importRow($model, $data));
 
                 if ($result['imported']) {
                     $imported++;
                 } elseif ($result['updated']) {
                     $updated++;
                 }
-            } catch (\Exception $e) {
-                DB::rollBack();
-                $errors[] = 'Row '.($imported + $updated + count($errors) + 1).': '.$e->getMessage();
+            } catch (\Throwable $e) {
+                report($e);
+                // A QueryException carries SQL, bound values and schema names;
+                // never render it to the admin who uploaded the file.
+                $errors[] = 'Row '.($imported + $updated + count($errors) + 1).': This row could not be imported. Please check its values and try again.';
             }
         }
 

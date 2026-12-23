@@ -73,7 +73,7 @@
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-6 space-y-4">
             <h2 class="font-semibold text-[var(--color-ink)]">Featured Image</h2>
             @if($blogPost->featured_image)
-                <img id="blog-featured-preview" src="{{ asset('storage/' . $blogPost->featured_image) }}" class="w-full h-32 object-cover rounded-lg border hairline mb-3">
+                <img id="blog-featured-preview" src="{{ media_url($blogPost->featured_image) }}" class="w-full h-32 object-cover rounded-lg border hairline mb-3">
             @else
                 <div id="blog-featured-preview" class="w-full h-32 rounded-lg border hairline bg-[var(--color-paper-dim)] flex items-center justify-center mb-3">
                     <i class="fa-solid fa-image text-[var(--color-steel)]"></i>

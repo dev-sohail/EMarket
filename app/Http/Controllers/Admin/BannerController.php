@@ -6,18 +6,70 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBannerRequest;
 use App\Http\Requests\Admin\UpdateBannerRequest;
 use App\Models\Banner;
+use App\Models\Media;
+use App\Services\Media\MediaLibraryService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class BannerController extends Controller
 {
+    public function __construct(protected MediaLibraryService $mediaLibrary) {}
+
     private function normalizeDates(array $validated): array
     {
         foreach (['starts_at', 'ends_at'] as $field) {
             if (! empty($validated[$field])) {
-                $validated[$field] = Carbon::createFromFormat('Y-m-d\TH:i', $validated[$field])->toDateTimeString();
+                // Validation accepts any parseable date (including the
+                // `Y-m-d H:i:s` format used by the database), while the form
+                // sends `datetime-local` values. Parsing here must handle both
+                // or a valid POST becomes a 500 in createFromFormat().
+                $validated[$field] = Carbon::parse($validated[$field])->toDateTimeString();
             }
+        }
+
+        return $validated;
+    }
+
+    /**
+     * Every placement uses the same media contract, so normalize the optional
+     * presentation fields here instead of relying on database defaults. A blank
+     * checkbox must become false explicitly; absent checkboxes are the common
+     * case and HTML never posts them.
+     */
+    private function normalizeMediaFields(
+        array $validated,
+        Request $request,
+        string $position,
+        ?Banner $banner = null
+    ): array {
+        $layouts = [
+            'homepage' => 'split',
+            'promotional' => 'overlay',
+            'sale' => 'color',
+            'footer' => 'split',
+        ];
+
+        $defaults = [
+            'media_type' => 'image',
+            'background_type' => 'none',
+            'layout' => $layouts[$position] ?? 'split',
+            'overlay_opacity' => 35,
+        ];
+
+        foreach ($defaults as $field => $default) {
+            if (! array_key_exists($field, $validated)) {
+                $validated[$field] = $banner?->{$field} ?: $default;
+            }
+        }
+
+        foreach (['video_path', 'poster_path', 'mobile_image', 'background_image', 'background_video'] as $field) {
+            if (! array_key_exists($field, $validated) && $banner) {
+                $validated[$field] = $banner->{$field};
+            }
+        }
+
+        foreach (['autoplay', 'muted', 'loop'] as $field) {
+            $validated[$field] = $request->boolean($field);
         }
 
         return $validated;
@@ -98,34 +150,50 @@ class BannerController extends Controller
         unset($validated['image_path'], $validated['images_path']);
 
         if (! empty($validated['media_id'] ?? null)) {
-            $media = App\Models\Media::where('_id', $validated['media_id'])->first();
+            $media = Media::where('_id', $validated['media_id'])->first();
             if ($media) {
-                $validated['image'] = $media->path;
+                if ($media->category === 'video') {
+                    $validated['media_type'] = 'video';
+                    $validated['video_path'] = $media->path;
+                } else {
+                    $validated['media_type'] = 'image';
+                    $validated['image'] = $media->path;
+                }
             }
             unset($validated['images']);
         }
 
         $position = $request->input('position');
 
+        if (($validated['media_type'] ?? 'image') === 'video') {
+            // A video slide has no image carousel; keep the two media stores
+            // from disagreeing about what the storefront should render.
+            $validated['images'] = [];
+            $validated['image'] = null;
+        }
+
         if ($position === 'sale') {
-            unset($validated['image']);
-            unset($validated['images']);
-        } elseif ($position === 'footer') {
-            if (filled($pickedImage)) {
-                $validated['image'] = $pickedImage;
-                $validated['images'] = [];
-            }
-        } else {
-            // homepage / promotional: picked images become the carousel list
+            unset($validated['image'], $validated['images']);
+        } elseif ($position === 'homepage') {
+            // Homepage hero: picked images become the carousel list.
             if (! empty($pickedImages)) {
-                $validated['images'] = array_slice($pickedImages, 0, 5);
+                // De-duplicate so one asset picked twice cannot occupy two
+                // slides; keep the first occurrence and cap at five.
+                $validated['images'] = array_values(array_slice(array_unique($pickedImages), 0, 5));
                 $validated['image'] = null;
             } elseif (filled($pickedImage)) {
                 $validated['image'] = $pickedImage;
                 $validated['images'] = [];
             }
+        } else {
+            // promotional / footer: a single image.
+            if (filled($pickedImage)) {
+                $validated['image'] = $pickedImage;
+                $validated['images'] = [];
+            }
         }
 
+        $validated = $this->normalizeMediaFields($validated, $request, $position);
         $validated = $this->mapStatus($validated);
         $validated = $this->normalizeDates($validated);
 
@@ -151,43 +219,70 @@ class BannerController extends Controller
         unset($validated['image_path'], $validated['images_path'], $validated['replace_images_path']);
 
         if (! empty($validated['media_id'] ?? null)) {
-            $media = App\Models\Media::where('_id', $validated['media_id'])->first();
+            $media = Media::where('_id', $validated['media_id'])->first();
             if ($media) {
-                $validated['image'] = $media->path;
+                if ($media->category === 'video') {
+                    $validated['media_type'] = 'video';
+                    $validated['video_path'] = $media->path;
+                } else {
+                    $validated['media_type'] = 'image';
+                    $validated['image'] = $media->path;
+                }
             }
             unset($validated['images']);
         }
 
         $position = $request->input('position');
 
+        if (($validated['media_type'] ?? 'image') === 'video') {
+            if (! empty($banner->images) || filled($banner->image)) {
+                $this->pruneOrphanedImages($banner, []);
+            }
+            $validated['images'] = [];
+            $validated['image'] = null;
+        }
+
         if ($position === 'sale') {
             $this->deleteBannerFiles($banner);
             $validated['image'] = null;
             $validated['images'] = [];
-        } elseif ($position === 'footer') {
+        } elseif ($position === 'homepage') {
+            // Homepage hero carousel: merge existing_images + replacements + new picks.
+            // Keep the original keys so replace_images_path[idx] still lines up
+            // when a different slot was removed and the list has gaps.
+            $existing = array_filter((array) ($validated['existing_images'] ?? []), fn ($path) => filled($path));
+
+            // Run whenever the carousel form sent anything, so removals (a
+            // disabled row) and replacements save even with no new pick.
+            if ($existing || $replacePaths || $pickedImages) {
+                // Apply replacements: replace_images_path[idx] overrides existing_images[idx]
+                foreach ($replacePaths as $slot => $path) {
+                    if (filled($path) && array_key_exists($slot, $existing)) {
+                        $existing[$slot] = $path;
+                    }
+                }
+
+                $merged = array_values(array_unique(array_filter(array_merge(array_values($existing), $pickedImages))));
+                $this->pruneOrphanedImages($banner, $merged);
+                $validated['images'] = array_slice($merged, 0, 5);
+                $validated['image'] = null;
+            } elseif (filled($pickedImage)) {
+                // Import a single image when the banner had no carousel rows.
+                $validated['image'] = $pickedImage;
+                $validated['images'] = [];
+            }
+        } else {
+            // promotional / footer: a single image.
             if (filled($pickedImage) && $pickedImage !== ($validated['image'] ?? $banner->image)) {
                 $this->deleteBannerFiles($banner);
                 $validated['image'] = $pickedImage;
                 $validated['images'] = [];
             }
-        } else {
-            // homepage / promotional: merge existing_images + replacements + new picks
-            $existing = array_values(array_filter((array) ($validated['existing_images'] ?? [])));
-
-            // Apply replacements: replace_images_path[idx] overrides existing_images[idx]
-            foreach ($replacePaths as $slot => $path) {
-                if (filled($path) && isset($existing[$slot])) {
-                    $existing[$slot] = $path;
-                }
-            }
-
-            $merged = array_values(array_filter(array_merge($existing, $pickedImages)));
-            $this->pruneOrphanedImages($banner, $merged);
-            $validated['images'] = array_slice($merged, 0, 5);
-            $validated['image'] = null;
-            unset($validated['existing_images']);
         }
 
+        unset($validated['existing_images']);
+
+        $validated = $this->normalizeMediaFields($validated, $request, $position, $banner);
         $validated = $this->mapStatus($validated, $banner);
         $validated = $this->normalizeDates($validated);
 
@@ -233,12 +328,8 @@ class BannerController extends Controller
 
     private function deleteBannerFiles(Banner $banner): void
     {
-        if ($banner->image) {
-            Storage::disk('public')->delete($banner->image);
-        }
-
-        foreach ($banner->images as $img) {
-            Storage::disk('public')->delete($img);
+        foreach (array_merge([$banner->image], $banner->images) as $path) {
+            $this->mediaLibrary->deleteIfUnreferenced($path, $banner->getKey());
         }
     }
 
@@ -251,26 +342,30 @@ class BannerController extends Controller
 
         foreach ($banner->images as $old) {
             if (! isset($keep[$old])) {
-                Storage::disk('public')->delete($old);
+                $this->mediaLibrary->deleteIfUnreferenced($old, $banner->getKey());
             }
         }
 
-        if ($banner->image && ! in_array($banner->image, $keep, true)) {
-            Storage::disk('public')->delete($banner->image);
+        // `array_flip()` made the paths the keys and their old positions the
+        // values. in_array() compared a path against those numeric positions,
+        // so the legacy single image was deleted even when the carousel still
+        // referenced it.
+        if ($banner->image && ! array_key_exists($banner->image, $keep)) {
+            $this->mediaLibrary->deleteIfUnreferenced($banner->image, $banner->getKey());
         }
     }
 
     public function destroy(Banner $banner)
     {
-        if ($banner->image) {
-            Storage::disk('public')->delete($banner->image);
-        }
-
-        foreach ($banner->images as $img) {
-            Storage::disk('public')->delete($img);
-        }
+        // Capture paths before deletion, then remove only files that no other
+        // Media Center consumer still uses.
+        $paths = array_merge([$banner->image], $banner->images);
 
         $banner->delete();
+
+        foreach ($paths as $path) {
+            $this->mediaLibrary->deleteIfUnreferenced($path);
+        }
 
         return redirect()->route('admin.banners.index')
             ->with('success', 'Banner deleted successfully.');

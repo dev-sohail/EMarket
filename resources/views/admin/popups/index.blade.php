@@ -42,7 +42,7 @@
              data-popup-size="{{ $popup->size }}"
              data-popup-color="{{ $popup->color ?? '#DE9500' }}"
              data-popup-overlay-color="{{ $popup->overlay_color ?? '#000000' }}"
-             data-popup-image="{{ $popup->image ? asset('storage/' . $popup->image) : '' }}"
+             data-popup-image="{{ $popup->image ? media_url($popup->image) : '' }}"
              data-popup-cta-text="{{ e($popup->cta_text ?? '') }}"
              data-popup-url="{{ e($popup->url ?? '') }}"
              data-popup-is-active="{{ $popup->is_active ? '1' : '0' }}"
@@ -68,7 +68,7 @@
                 <div class="flex-shrink-0">
                     @if($popup->type === 'image' && $popup->image)
                         <div class="w-20 h-12 rounded border">
-                            <img src="{{ asset('storage/' . $popup->image) }}" alt="Preview" class="w-full h-full object-cover">
+                            <img src="{{ media_url($popup->image) }}" alt="Preview" class="w-full h-full object-cover">
                         </div>
                     @elseif($popup->type === 'solid_color')
                         <div class="w-20 h-12 rounded border" style="background-color: {{ $popup->color ?? '#DE9500' }}"></div>

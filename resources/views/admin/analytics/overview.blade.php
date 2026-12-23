@@ -196,7 +196,7 @@
                             <td class="py-3">
                                 <div class="flex items-center gap-3">
                                     @if($product['image'])
-                                        <img src="{{ asset('storage/' . $product['image']) }}" alt="" class="w-10 h-10 rounded object-cover flex-shrink-0">
+                                        <img src="{{ media_url($product['image']) }}" alt="" class="w-10 h-10 rounded object-cover flex-shrink-0">
                                     @else
                                         <div class="w-10 h-10 rounded bg-[var(--color-paper-dim)] flex items-center justify-center flex-shrink-0">
                                             <i class="fa-solid fa-box text-[var(--color-steel)]"></i>

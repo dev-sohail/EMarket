@@ -265,7 +265,7 @@ class ProductController extends Controller
         $cropData = is_string($data['crop_data']) ? json_decode($data['crop_data'], true) : $data['crop_data'];
         $this->productService->cropImage($image, $cropData);
 
-        return response()->json(['success' => true, 'url' => asset('storage/'.$image->path)]);
+        return response()->json(['success' => true, 'url' => media_url($image->path)]);
     }
 
     public function rotateImage(Product $product, ProductImage $image)

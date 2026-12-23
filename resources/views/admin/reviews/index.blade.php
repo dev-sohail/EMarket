@@ -135,7 +135,7 @@
                             @if($review->images && $review->images->isNotEmpty())
                                 <div class="mt-2 flex items-center gap-1">
                                     @foreach($review->images as $image)
-                                        <img src="{{ asset('storage/'.$image->path) }}" alt="Review image" class="w-8 h-8 rounded border hairline object-cover">
+                                        <img src="{{ media_url($image->path) }}" alt="Review image" class="w-8 h-8 rounded border hairline object-cover">
                                     @endforeach
                                 </div>
                             @endif
@@ -143,7 +143,7 @@
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-2">
                                 @if($review->product && $review->product->getPrimaryImageAttribute())
-                                    <img src="{{ asset('storage/'.$review->product->getPrimaryImageAttribute()) }}" alt="{{ $review->product->name }}" class="w-10 h-10 rounded border hairline object-cover flex-shrink-0">
+                                    <img src="{{ media_url($review->product->getPrimaryImageAttribute()) }}" alt="{{ $review->product->name }}" class="w-10 h-10 rounded border hairline object-cover flex-shrink-0">
                                 @else
                                     <div class="w-10 h-10 rounded border hairline flex-shrink-0 flex items-center justify-center bg-[var(--color-paper-dim)]">
                                         <i class="fa-solid fa-image text-[var(--color-steel)]"></i>

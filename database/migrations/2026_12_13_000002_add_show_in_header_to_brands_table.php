@@ -22,7 +22,9 @@ return new class extends Migration
         }
 
         Schema::table('brands', function (Blueprint $table) {
-            $table->boolean('show_in_header')->default(false)->after('show_on_home');
+            // `after('show_on_home')` referenced a column brands never had, so
+            // this migration aborted on MySQL (SQLite ignores `after`).
+            $table->boolean('show_in_header')->default(false)->after('is_active');
         });
     }
 

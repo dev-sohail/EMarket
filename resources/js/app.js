@@ -517,6 +517,16 @@ function setupMediaPickers() {
         // (under the same array name) plus a removable thumbnail chip, so one
         // form can carry several library images.
         const appendMedia = (item) => {
+            // Never add the same asset twice: one `images_path[]` field used to
+            // be driven by two pickers, so the same file could be appended
+            // repeatedly and the carousel rendered duplicate slides.
+            const already = Array.from(picker.querySelectorAll('input[type="hidden"][name="' + name + '"]'))
+                .some((el) => el.value === item.path);
+            if (already) {
+                if (typeof showToast === 'function') showToast('That image is already in the list.', 'warning');
+                return;
+            }
+
             const input = document.createElement('input');
             input.type = 'hidden';
             input.name = name;
@@ -537,11 +547,13 @@ function setupMediaPickers() {
             list.appendChild(chip);
         };
 
-        const setPreview = (path) => {
-            if (!targetId || !path) return;
+        // The picker endpoint already returns a fully resolved URL. Building
+        // '/storage/' + path here produced broken/empty src when a row carried
+        // a leading slash, a `storage/` prefix or a remote URL.
+        const setPreview = (src) => {
+            if (!targetId || !src) return;
             const preview = document.getElementById(targetId);
             if (!preview) return;
-            const src = '/storage/' + path;
             preview.classList.remove('hidden');
             if (preview.tagName === 'IMG') {
                 preview.src = src;
@@ -596,7 +608,7 @@ function setupMediaPickers() {
                             appendMedia(item);
                         } else {
                             hidden.value = item.path;
-                            setPreview(item.path);
+                            setPreview(item.url);
                         }
                         close();
                         if (typeof showToast === 'function') showToast('Media selected.', 'success');
@@ -820,70 +832,117 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // ---------------------------------------------------------------------------
-// Hero banner carousel (storefront)
+// Storefront banner carousels (hero, promotional, sale, footer)
 // ---------------------------------------------------------------------------
 (function () {
-    var root = document.querySelector('[data-hero-carousel]');
-    if (!root) return;
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    var track = root.querySelector('[data-carousel-track]');
-    var prevBtn = root.querySelector('[data-carousel-prev]');
-    var nextBtn = root.querySelector('[data-carousel-next]');
-    var dotsContainer = root.querySelector('[data-carousel-dots]');
-    var slides = track.children;
-    var autoplayDelay = parseInt(root.getAttribute('data-autoplay')) || 5000;
+    document.querySelectorAll('[data-banner-carousel], [data-hero-carousel]').forEach(function (root) {
+        var track = root.querySelector('[data-carousel-track]');
+        if (!track) return;
 
-    if (slides.length <= 1) return;
+        var slides = Array.from(track.children);
+        if (slides.length <= 1) return;
 
-    var index = 0;
-    var interval = null;
+        var prevBtn = root.querySelector('[data-carousel-prev]');
+        var nextBtn = root.querySelector('[data-carousel-next]');
+        var dotsContainer = root.querySelector('[data-carousel-dots]');
+        var autoplayDelay = parseInt(root.getAttribute('data-autoplay'), 10) || 5000;
+        var index = 0;
+        var interval = null;
 
-    function goTo(i) {
-        index = (i + slides.length) % slides.length;
-        track.style.transform = 'translateX(-' + index * 100 + '%)';
-        updateDots();
-    }
+        function syncVideos() {
+            slides.forEach(function (slide, i) {
+                slide.querySelectorAll('video').forEach(function (video) {
+                    if (i !== index) {
+                        video.pause();
+                        return;
+                    }
 
-    function next() {
-        goTo(index + 1);
-    }
+                    if (!reduceMotion && video.autoplay) {
+                        var promise = video.play();
+                        if (promise && typeof promise.catch === 'function') promise.catch(function () {});
+                    }
+                });
+            });
+        }
 
-    function prev() {
-        goTo(index - 1);
-    }
+        function updateDots() {
+            if (!dotsContainer) return;
+            dotsContainer.querySelectorAll('[data-carousel-dot]').forEach(function (dot, i) {
+                dot.classList.toggle('is-active', i === index);
+                dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+            });
+        }
 
-    function updateDots() {
-        if (!dotsContainer) return;
-        dotsContainer.querySelectorAll('[data-carousel-dot]').forEach(function (dot, i) {
-            if (i === index) {
-                dot.classList.add('bg-white');
-                dot.classList.remove('bg-white/40');
+        function goTo(i) {
+            index = (i + slides.length) % slides.length;
+            track.style.transform = 'translateX(-' + (index * 100) + '%)';
+            slides.forEach(function (slide, slideIndex) {
+                slide.setAttribute('aria-hidden', slideIndex === index ? 'false' : 'true');
+            });
+            updateDots();
+            syncVideos();
+        }
+
+        function start() {
+            if (reduceMotion || interval) return;
+            interval = setInterval(function () { goTo(index + 1); }, autoplayDelay);
+        }
+
+        function stop() {
+            if (!interval) return;
+            clearInterval(interval);
+            interval = null;
+        }
+
+        function restart() {
+            stop();
+            start();
+        }
+
+        if (prevBtn) prevBtn.addEventListener('click', function () { restart(); goTo(index - 1); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { restart(); goTo(index + 1); });
+
+        if (dotsContainer) {
+            dotsContainer.querySelectorAll('[data-carousel-dot]').forEach(function (dot, i) {
+                dot.addEventListener('click', function () { restart(); goTo(i); });
+            });
+        }
+
+        var touchStartX = null;
+        var touchStartY = null;
+
+        root.addEventListener('touchstart', function (event) {
+            if (event.touches.length !== 1) return;
+            touchStartX = event.touches[0].clientX;
+            touchStartY = event.touches[0].clientY;
+            stop();
+        }, { passive: true });
+
+        root.addEventListener('touchend', function (event) {
+            if (touchStartX === null || !event.changedTouches.length) return;
+            var deltaX = event.changedTouches[0].clientX - touchStartX;
+            var deltaY = event.changedTouches[0].clientY - touchStartY;
+            touchStartX = null;
+            touchStartY = null;
+
+            if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                restart();
+                goTo(index + (deltaX < 0 ? 1 : -1));
             } else {
-                dot.classList.remove('bg-white');
-                dot.classList.add('bg-white/40');
+                start();
             }
+        }, { passive: true });
+
+        root.addEventListener('mouseenter', stop);
+        root.addEventListener('mouseleave', start);
+        root.addEventListener('focusin', stop);
+        root.addEventListener('focusout', function (event) {
+            if (!root.contains(event.relatedTarget)) start();
         });
-    }
 
-    function start() {
-        interval = setInterval(next, autoplayDelay);
-    }
-
-    function stop() {
-        clearInterval(interval);
-    }
-
-    if (prevBtn) prevBtn.addEventListener('click', function () { stop(); prev(); start(); });
-    if (nextBtn) nextBtn.addEventListener('click', function () { stop(); next(); start(); });
-
-    if (dotsContainer) {
-        dotsContainer.querySelectorAll('[data-carousel-dot]').forEach(function (dot, i) {
-            dot.addEventListener('click', function () { stop(); goTo(i); start(); });
-        });
-    }
-
-    root.addEventListener('mouseenter', stop);
-    root.addEventListener('mouseleave', start);
-
-    start();
+        goTo(0);
+        start();
+    });
 })();

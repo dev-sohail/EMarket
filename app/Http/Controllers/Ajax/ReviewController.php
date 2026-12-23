@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Ajax;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Ajax\AjaxReviewRequest;
+use App\Services\Media\MediaLibraryService;
 use App\Services\Review\ReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
@@ -11,7 +12,8 @@ use Illuminate\Http\UploadedFile;
 class ReviewController extends Controller
 {
     public function __construct(
-        protected ReviewService $reviewService
+        protected ReviewService $reviewService,
+        protected MediaLibraryService $library
     ) {}
 
     public function store(AjaxReviewRequest $request): JsonResponse
@@ -70,11 +72,7 @@ class ReviewController extends Controller
                 continue;
             }
 
-            $path = $image->store('reviews', 'public');
-
-            if (is_string($path)) {
-                $paths[] = $path;
-            }
+            $paths[] = $this->library->store($image, 'image', compress: true)->path;
         }
 
         return $paths;

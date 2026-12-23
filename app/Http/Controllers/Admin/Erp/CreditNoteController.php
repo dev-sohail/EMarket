@@ -123,17 +123,14 @@ class CreditNoteController extends BaseController
                 $lineTax = $lineTaxable * ($line['tax_percent'] ?? 0) / 100;
 
                 CreditNoteLine::create([
-                    'credit_note_id' => $creditNote->_id,
-                    'sequence' => $index + 1,
-                    'description' => $line['description'],
-                    'quantity' => $line['quantity'],
+                    'cn_id' => $creditNote->_id,
+                    'reason' => $line['description'],
+                    'qty' => $line['quantity'],
                     'unit_price' => $line['unit_price'],
                     'discount_percent' => $line['discount_percent'] ?? 0,
                     'discount_amount' => $lineDiscount,
-                    'tax_percent' => $line['tax_percent'] ?? 0,
-                    'tax_amount' => $lineTax,
+                    'tax_rate' => $line['tax_percent'] ?? 0,
                     'line_total' => $lineTaxable + $lineTax,
-                    'account_id' => $line['account_id'] ?? null,
                 ]);
             }
 
@@ -240,17 +237,14 @@ class CreditNoteController extends BaseController
                 $lineTax = $lineTaxable * ($line['tax_percent'] ?? 0) / 100;
 
                 CreditNoteLine::create([
-                    'credit_note_id' => $creditNote->_id,
-                    'sequence' => $index + 1,
-                    'description' => $line['description'],
-                    'quantity' => $line['quantity'],
+                    'cn_id' => $creditNote->_id,
+                    'reason' => $line['description'],
+                    'qty' => $line['quantity'],
                     'unit_price' => $line['unit_price'],
                     'discount_percent' => $line['discount_percent'] ?? 0,
                     'discount_amount' => $lineDiscount,
-                    'tax_percent' => $line['tax_percent'] ?? 0,
-                    'tax_amount' => $lineTax,
+                    'tax_rate' => $line['tax_percent'] ?? 0,
                     'line_total' => $lineTaxable + $lineTax,
-                    'account_id' => $line['account_id'] ?? null,
                 ]);
             }
 

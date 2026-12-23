@@ -14,6 +14,7 @@ return [
         ]],
         ['label' => 'Sales', 'items' => [
             ['label' => 'Orders', 'route' => 'admin.orders.index', 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01', 'badge' => 'pending_orders'],
+            ['label' => 'Order Settings', 'route' => 'admin.orders.settings', 'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 010 2.572c-1.274 2.601-2.22 5.279-2.67 8.045a1.724 1.724 0 010 1.907c.45 2.766 1.396 5.444 2.67 8.045a1.724 1.724 0 011.907 0c-1.274-2.601-2.22-5.279-2.67-8.045a1.724 1.724 0 010-1.907c-.45-2.766-1.396-5.444-2.67-8.045a1.724 1.724 0 010-2.572zM12 8a4 4 0 100 8 4 4 0 000-8z'],
             ['label' => 'Order Processor', 'route' => 'admin.order-processor.index', 'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
             ['label' => 'Quotes', 'route' => 'admin.erp.sales.quotes.index', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
             ['label' => 'Coupons', 'route' => 'admin.coupons.index', 'icon' => 'M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z'],
@@ -24,6 +25,9 @@ return [
         ]],
         ['label' => 'Inventory & Shipping', 'items' => [
             ['label' => 'Stock', 'route' => 'admin.inventory.index', 'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
+            ['label' => 'Stock Entries', 'route' => 'admin.inventory.stock-entries.index', 'icon' => 'M12 4v16m8-8H4'],
+            ['label' => 'Lots', 'route' => 'admin.inventory.lots', 'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
+            ['label' => 'Stock Imports', 'route' => 'admin.inventory.imports.index', 'icon' => 'M12 16V4m0 0L7 9m5-5l5 5M4 17v3h16v-3'],
             ['label' => 'Batches', 'route' => 'admin.erp.inventory.batches.index', 'icon' => 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'],
             ['label' => 'Stock Movements', 'route' => 'admin.erp.inventory.stock-movements.index', 'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
             ['label' => 'Locations', 'route' => 'admin.erp.master-data.locations.index', 'icon' => 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'],

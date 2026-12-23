@@ -6,14 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StorePopupRequest;
 use App\Http\Requests\Admin\UpdatePopupRequest;
 use App\Models\Popup;
-use App\Services\Shared\ImageCompression;
+use App\Services\Media\MediaLibraryService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class PopupController extends Controller
 {
-    public function __construct(protected ImageCompression $compression) {}
+    public function __construct(protected MediaLibraryService $library) {}
 
     private function normalizeDates(array $validated): array
     {
@@ -48,9 +47,9 @@ class PopupController extends Controller
         unset($validated['image_path']);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $this->compression->compress($request->file('image'), 1400, 82)->store('popups', 'public');
+            $validated['image'] = $this->library->store($request->file('image'), 'image', compress: true)->path;
         } elseif (filled($picked)) {
-            $validated['image'] = $picked;
+            $validated['image'] = $this->library->organizePath($picked, 'image');
         }
 
         $validated = $this->normalizeDates($validated);
@@ -75,23 +74,21 @@ class PopupController extends Controller
         $picked = $validated['image_path'] ?? null;
         unset($validated['image_path']);
 
+        $oldImage = $popup->image;
+
         if ($request->hasFile('image')) {
-            if ($popup->image) {
-                Storage::disk('public')->delete($popup->image);
-            }
-
-            $validated['image'] = $this->compression->compress($request->file('image'), 1400, 82)->store('popups', 'public');
+            $validated['image'] = $this->library->store($request->file('image'), 'image', compress: true)->path;
         } elseif (filled($picked) && $picked !== $popup->image) {
-            if ($popup->image) {
-                Storage::disk('public')->delete($popup->image);
-            }
-
-            $validated['image'] = $picked;
+            $validated['image'] = $this->library->organizePath($picked, 'image');
         }
 
         $validated = $this->normalizeDates($validated);
 
         $popup->update($validated);
+
+        if ($oldImage && ($validated['image'] ?? null) !== $oldImage) {
+            $this->library->deleteIfUnreferenced($oldImage);
+        }
 
         return redirect()->route('admin.popups.index')
             ->with('success', 'Popup updated successfully.');
@@ -99,11 +96,11 @@ class PopupController extends Controller
 
     public function destroy(Popup $popup)
     {
-        if ($popup->image) {
-            Storage::disk('public')->delete($popup->image);
-        }
+        $oldImage = $popup->image;
 
         $popup->delete();
+
+        $this->library->deleteIfUnreferenced($oldImage);
 
         return redirect()->route('admin.popups.index')
             ->with('success', 'Popup deleted successfully.');

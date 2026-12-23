@@ -4,6 +4,7 @@ namespace App\Services\Catalog;
 
 use App\Models\Category;
 use App\Services\Audit\AuditService;
+use App\Services\Media\MediaLibraryService;
 use App\Services\Notification\NotificationService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
@@ -15,7 +16,8 @@ class CategoryService
     public function __construct(
         protected Category $category,
         protected NotificationService $notificationService,
-        protected AuditService $auditService
+        protected AuditService $auditService,
+        protected MediaLibraryService $mediaLibrary
     ) {}
 
     /**
@@ -147,9 +149,9 @@ class CategoryService
         $image = $data['image'] ?? null;
 
         if ($image instanceof UploadedFile) {
-            $data['image'] = $image->store('categories', 'public');
+            $data['image'] = $this->mediaLibrary->store($image, 'image', compress: true)->path;
         } elseif (filled($picked) && ! isset($data['image'])) {
-            $data['image'] = $picked;
+            $data['image'] = $this->mediaLibrary->organizePath($picked, 'image');
         }
 
         return $data;

@@ -62,7 +62,7 @@
         @forelse($product->images ?? [] as $img)
             <div class="relative border hairline rounded-lg overflow-hidden group" data-id="{{ $img->getKey() }}">
                 <div class="relative">
-                    <img src="{{ asset('storage/' . $img->path) }}" class="w-full h-48 object-cover cursor-move" alt="{{ $img->alt_text }}">
+                    <img src="{{ media_url($img->path) }}" class="w-full h-48 object-cover cursor-move" alt="{{ $img->alt_text }}">
                     <div class="absolute top-2 left-2">
                         <input type="checkbox" class="image-checkbox rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]" name="image_ids[]" form="bulk-delete-form" value="{{ $img->getKey() }}" aria-label="Select image">
                     </div>
@@ -80,7 +80,7 @@
                                 {{ $img->is_public ? '<i class="fa-solid fa-eye mr-1"></i> Public' : '<i class="fa-solid fa-eye-slash mr-1"></i> Private' }}
                             </button>
                         </form>
-                        <button type="button" data-action="cropImage" data-image-id="{{ $img->getKey() }}" data-image-url="{{ asset('storage/' . $img->path) }}" class="flex-1 text-xs bg-[var(--color-paper-dim)] text-[var(--color-ink)] px-2 py-1.5 rounded hover:bg-[var(--color-line)] transition">
+                        <button type="button" data-action="cropImage" data-image-id="{{ $img->getKey() }}" data-image-url="{{ media_url($img->path) }}" class="flex-1 text-xs bg-[var(--color-paper-dim)] text-[var(--color-ink)] px-2 py-1.5 rounded hover:bg-[var(--color-line)] transition">
                             <i class="fa-solid fa-crop mr-1"></i> Crop
                         </button>
                         <form method="POST" action="{{ route('admin.products.images.rotate', [$product->getKey(), $img->getKey()]) }}" class="flex-1">

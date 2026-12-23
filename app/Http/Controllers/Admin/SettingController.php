@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
-use App\Services\Shared\ImageCompression;
+use App\Services\Media\MediaLibraryService;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
 {
-    public function __construct(protected ImageCompression $compression) {}
+    public function __construct(protected MediaLibraryService $library) {}
 
     /**
      * Theme colour tokens and their fallbacks. Kept here so every settings page
@@ -53,6 +53,10 @@ class SettingController extends Controller
         'twitter_url' => 'social',
         'youtube_url' => 'social',
         'tiktok_url' => 'social',
+        'returns_enabled' => 'checkout',
+        'guest_checkout' => 'checkout',
+        'affiliate_enabled' => 'affiliate',
+        'low_stock_threshold' => 'inventory',
     ];
 
     public function index()
@@ -106,6 +110,11 @@ class SettingController extends Controller
             'twitter_url' => 'nullable|url',
             'youtube_url' => 'nullable|url',
             'tiktok_url' => 'nullable|url',
+            'timezone' => 'nullable|string|max:100',
+            'returns_enabled' => 'nullable|boolean',
+            'guest_checkout' => 'nullable|boolean',
+            'affiliate_enabled' => 'nullable|boolean',
+            'low_stock_threshold' => 'nullable|integer|min:0',
         ]);
 
         $this->persistTextFields($validated);
@@ -217,25 +226,44 @@ class SettingController extends Controller
 
     private function persistLogos(Request $request): void
     {
+        $previous = [];
+
         try {
             foreach (['store_logo', 'header_logo', 'footer_logo'] as $logoField) {
+                $previous[$logoField] = Setting::where('key', $logoField)->value('value');
+
                 if ($request->hasFile($logoField)) {
-                    $path = $this->compression->compress($request->file($logoField), 400, 85)->store('settings', 'public');
+                    $path = $this->library->store(
+                        $request->file($logoField),
+                        'image',
+                        compress: true,
+                        maxWidth: 400,
+                        quality: 85
+                    )->path;
                     Setting::put($logoField, $path);
                 } elseif ($request->filled($logoField.'_path')) {
                     // Reused from the Media Center instead of a fresh upload.
-                    Setting::put($logoField, $request->input($logoField.'_path'));
+                    Setting::put($logoField, $this->library->organizePath($request->input($logoField.'_path'), 'image'));
                 }
             }
 
+            $previous['favicon'] = Setting::where('key', 'favicon')->value('value');
+
             if ($request->hasFile('favicon')) {
-                $path = $request->file('favicon')->store('settings', 'public');
-                Setting::put('favicon', $path);
+                Setting::put('favicon', $this->library->store($request->file('favicon'), 'image')->path);
             } elseif ($request->filled('favicon_path')) {
-                Setting::put('favicon', $request->input('favicon_path'));
+                Setting::put('favicon', $this->library->organizePath($request->input('favicon_path'), 'image'));
             }
         } finally {
             setting_forget();
+        }
+
+        foreach ($previous as $key => $oldPath) {
+            $newPath = Setting::where('key', $key)->value('value');
+
+            if ($oldPath && $oldPath !== $newPath) {
+                $this->library->deleteIfUnreferenced($oldPath);
+            }
         }
     }
 

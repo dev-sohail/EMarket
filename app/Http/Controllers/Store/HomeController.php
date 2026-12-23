@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
-use App\Models\Banner;
 use App\Models\FlashSale;
+use App\Services\Banner\BannerPresentationService;
 use App\Services\Catalog\BrandService;
 use App\Services\Catalog\CategoryService;
 use App\Services\Catalog\ProductService;
@@ -14,7 +14,8 @@ class HomeController extends Controller
     public function __construct(
         protected ProductService $productService,
         protected CategoryService $categoryService,
-        protected BrandService $brandService
+        protected BrandService $brandService,
+        protected BannerPresentationService $banners
     ) {}
 
     public function index()
@@ -25,10 +26,12 @@ class HomeController extends Controller
         $categories = $this->categoryService->getTree();
         $brands = $this->brandService->getAll();
 
-        $homepageBanners = Banner::active()->position('homepage')->orderBy('sort_order')->first();
-        $promotionalBanners = Banner::active()->position('promotional')->orderBy('sort_order')->first();
-        $saleBanners = Banner::active()->position('sale')->orderBy('sort_order')->first();
-        $footerBanners = Banner::active()->position('footer')->orderBy('sort_order')->first();
+        // Variables stay plural because each placement is now a collection of
+        // live slides (multiple banners and/or carousel images).
+        $homepageBanners = $this->banners->slides('homepage');
+        $promotionalBanners = $this->banners->slides('promotional');
+        $saleBanners = $this->banners->slides('sale');
+        $footerBanners = $this->banners->slides('footer');
 
         $flashSales = FlashSale::active()
             ->with(['products' => function ($q) {

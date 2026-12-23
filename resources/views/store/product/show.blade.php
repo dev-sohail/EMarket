@@ -29,10 +29,10 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         {{-- Product Images --}}
         <div id="product-gallery"
-             x-data="{ activeImage: 0, images: {{ Js::from($product->images->map(fn ($image) => asset('storage/' . $image->path))->values()) }} }">
+             x-data="{ activeImage: 0, images: {{ Js::from($product->images->map(fn ($image) => media_url($image->path))->values()) }} }">
             <div class="bg-[var(--color-paper-dim)] border hairline overflow-hidden mb-4 mx-auto w-full sm:max-w-[500px] lg:max-w-[700px]">
                 @if(count($product->images))
-                    <img :src="images[activeImage]" src="{{ asset('storage/' . $product->images->first()->path) }}" alt="{{ $product->name }}" class="w-full h-auto">
+                    <img :src="images[activeImage]" src="{{ media_url($product->images->first()->path) }}" alt="{{ $product->name }}" class="w-full h-auto">
                 @else
                     <div class="w-full h-full flex items-center justify-center">
                         <i class="fa-solid fa-image text-6xl text-[var(--color-line)]"></i>
@@ -43,7 +43,7 @@
                 <div class="grid grid-cols-5 gap-2">
                     @foreach($product->images as $index => $image)
                         <button @click="activeImage = {{ $index }}" :class="activeImage === {{ $index }} ? 'border-[var(--color-ink)]' : 'border-[var(--color-line)]'" class="aspect-square bg-[var(--color-paper-dim)] border-2 overflow-hidden">
-                            <img src="{{ asset('storage/' . $image->path) }}" alt="{{ $product->name }} - {{ $index + 1 }}" class="w-full h-full object-cover">
+                            <img src="{{ media_url($image->path) }}" alt="{{ $product->name }} - {{ $index + 1 }}" class="w-full h-full object-cover">
                         </button>
                     @endforeach
                 </div>
@@ -294,6 +294,14 @@ let selectedVariantStock = null;
 let selectedAttributeValues = {};
 let isAddingToCart = false;
 const currencySymbol = '{{ currency_symbol() }}';
+const storageBase = '{{ asset('storage') }}';
+
+function resolveMediaUrl(path) {
+    if (!path) return null;
+    const value = String(path).replace(/\\\\/g, '/').trim();
+    if (!value || /^(https?:)?\/\//i.test(value) || value.startsWith('data:')) return value || null;
+    return storageBase + '/' + value.replace(/^\/+/, '').replace(/^storage\//, '');
+}
 
 function selectVariant(variantId) {
     const btn = document.querySelector(`[data-variant-id="${variantId}"]`);
@@ -381,8 +389,9 @@ function updateVariantImage(image) {
     if (!gallery) return;
 
     const mainImg = gallery.querySelector('img');
-    if (mainImg) {
-        mainImg.src = '{{ asset('storage/') }}' + image;
+    const resolved = resolveMediaUrl(image);
+    if (mainImg && resolved) {
+        mainImg.src = resolved;
     }
 }
 

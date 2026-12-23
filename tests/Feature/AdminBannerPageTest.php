@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Banner;
+use App\Models\Media;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -215,5 +217,217 @@ class AdminBannerPageTest extends TestCase
         // The position config is applied on load, otherwise an edit opens with
         // every field showing until the position select is touched.
         $this->assertStringContainsString('applyPosition(currentPosition())', $html);
+    }
+
+    public function test_a_homepage_banner_stores_the_carousel_images(): void
+    {
+        $this->actingAs($this->admin(), 'admin')
+            ->post('/admin/banners', [
+                'position' => 'homepage',
+                'title' => 'Hero',
+                'images_path' => ['banners/a.jpg', 'banners/b.jpg'],
+            ])
+            ->assertRedirect(route('admin.banners.index'));
+
+        $banner = Banner::where('title', 'Hero')->firstOrFail();
+        $this->assertSame(['banners/a.jpg', 'banners/b.jpg'], $banner->images);
+        // The carousel is the only image source for the hero; a lone image column
+        // would be a second, contradictory store the storefront never reads.
+        $this->assertNull($banner->image);
+    }
+
+    public function test_a_homepage_banner_requires_an_image(): void
+    {
+        $this->actingAs($this->admin(), 'admin')
+            ->post('/admin/banners', ['position' => 'homepage', 'title' => 'No image'])
+            ->assertSessionHasErrors('images_path');
+
+        $this->assertDatabaseMissing('banners', ['title' => 'No image']);
+    }
+
+    public function test_a_promotional_banner_stores_a_single_image(): void
+    {
+        $this->actingAs($this->admin(), 'admin')
+            ->post('/admin/banners', [
+                'position' => 'promotional',
+                'title' => 'Promo',
+                'image_path' => 'banners/promo.jpg',
+            ])
+            ->assertRedirect(route('admin.banners.index'));
+
+        // The storefront renders promotional banners from `image`; storing a
+        // carousel here was the contradiction that made the picker do nothing.
+        $banner = Banner::where('title', 'Promo')->firstOrFail();
+        $this->assertSame('banners/promo.jpg', $banner->image);
+        $this->assertSame([], $banner->images);
+    }
+
+    public function test_a_sale_banner_ignores_an_image(): void
+    {
+        $this->actingAs($this->admin(), 'admin')
+            ->post('/admin/banners', [
+                'position' => 'sale',
+                'title' => 'Sale',
+                'color' => '#DE9500',
+                'image_path' => 'banners/ignored.jpg',
+            ])
+            ->assertRedirect(route('admin.banners.index'));
+
+        // A sale banner renders as a colour block only.
+        $banner = Banner::where('title', 'Sale')->firstOrFail();
+        $this->assertNull($banner->image);
+        $this->assertSame([], $banner->images);
+    }
+
+    public function test_editing_a_homepage_banner_replaces_a_carousel_image(): void
+    {
+        $banner = Banner::create([
+            'title' => 'Hero',
+            'position' => 'homepage',
+            'images' => ['banners/old.jpg'],
+        ]);
+
+        $this->actingAs($this->admin(), 'admin')
+            ->put('/admin/banners/'.$banner->getKey(), [
+                'position' => 'homepage',
+                'title' => 'Hero',
+                'existing_images' => [0 => 'banners/old.jpg'],
+                'replace_images_path' => [0 => 'banners/new.jpg'],
+            ])
+            ->assertRedirect(route('admin.banners.index'));
+
+        $this->assertSame(['banners/new.jpg'], $banner->fresh()->images);
+    }
+
+    public function test_a_homepage_banner_deduplicates_carousel_images_on_store(): void
+    {
+        $this->actingAs($this->admin(), 'admin')
+            ->post('/admin/banners', [
+                'position' => 'homepage',
+                'title' => 'Hero',
+                'images_path' => ['banners/a.jpg', 'banners/a.jpg', 'banners/b.jpg'],
+            ])
+            ->assertRedirect(route('admin.banners.index'));
+
+        // The same asset picked twice must occupy one slide, not two.
+        $banner = Banner::where('title', 'Hero')->firstOrFail();
+        $this->assertSame(['banners/a.jpg', 'banners/b.jpg'], $banner->images);
+    }
+
+    public function test_the_model_reads_a_legacy_duplicate_carousel_as_unique_images(): void
+    {
+        $banner = Banner::create([
+            'title' => 'Hero',
+            'position' => 'homepage',
+            'images' => ['banners/dup.jpg', 'banners/dup.jpg'],
+        ]);
+
+        $this->assertSame(['banners/dup.jpg'], $banner->images);
+
+        $html = $this->actingAs($this->admin(), 'admin')
+            ->get('/admin/banners/'.$banner->getKey().'/edit')
+            ->assertOk()
+            ->getContent();
+
+        // One existing row, not two identical "Existing" rows.
+        $this->assertStringContainsString('existing_images[0]', $html);
+        $this->assertStringNotContainsString('existing_images[1]', $html);
+    }
+
+    public function test_editing_deduplicates_a_carousel_image_added_twice(): void
+    {
+        $banner = Banner::create([
+            'title' => 'Hero',
+            'position' => 'homepage',
+            'images' => ['banners/a.jpg'],
+        ]);
+
+        $this->actingAs($this->admin(), 'admin')
+            ->put('/admin/banners/'.$banner->getKey(), [
+                'position' => 'homepage',
+                'title' => 'Hero',
+                'existing_images' => [0 => 'banners/a.jpg'],
+                'images_path' => ['banners/a.jpg', 'banners/b.jpg'],
+            ])
+            ->assertRedirect(route('admin.banners.index'));
+
+        $this->assertSame(['banners/a.jpg', 'banners/b.jpg'], $banner->fresh()->images);
+    }
+
+    public function test_a_media_id_resolves_to_the_media_path_on_store(): void
+    {
+        Storage::fake('public');
+
+        $media = Media::create([
+            'path' => 'banners/from-media.jpg',
+            'original_name' => 'from-media.jpg',
+            'mime_type' => 'image/jpeg',
+            'file_size' => 1024,
+            'category' => 'image',
+        ]);
+
+        $this->actingAs($this->admin(), 'admin')
+            ->post('/admin/banners', [
+                'position' => 'promotional',
+                'title' => 'From Media',
+                'media_id' => $media->getKey(),
+            ])
+            ->assertRedirect(route('admin.banners.index'));
+
+        $banner = Banner::where('title', 'From Media')->firstOrFail();
+        $this->assertSame('banners/from-media.jpg', $banner->image);
+    }
+
+    public function test_a_valid_database_date_string_can_be_scheduled(): void
+    {
+        $this->actingAs($this->admin(), 'admin')
+            ->post('/admin/banners', [
+                'position' => 'promotional',
+                'title' => 'Scheduled banner',
+                'image_path' => 'banners/promo.jpg',
+                'status' => 'schedule',
+                'starts_at' => '2027-01-02 03:04:05',
+            ])
+            ->assertRedirect(route('admin.banners.index'));
+
+        $banner = Banner::where('title', 'Scheduled banner')->firstOrFail();
+        $this->assertSame('2027-01-02 03:04', $banner->starts_at->format('Y-m-d H:i'));
+    }
+
+    public function test_pruning_a_carousel_keeps_a_still_referenced_single_image(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('banners/keep.jpg', 'image');
+
+        $banner = Banner::create([
+            'title' => 'Legacy hero',
+            'position' => 'homepage',
+            'image' => 'banners/keep.jpg',
+            'images' => [],
+        ]);
+
+        $this->actingAs($this->admin(), 'admin')
+            ->put('/admin/banners/'.$banner->getKey(), [
+                'position' => 'homepage',
+                'title' => 'Legacy hero',
+                'existing_images' => [0 => 'banners/keep.jpg'],
+            ])
+            ->assertRedirect(route('admin.banners.index'));
+
+        $this->assertTrue(Storage::disk('public')->exists('banners/keep.jpg'));
+        $this->assertSame(['banners/keep.jpg'], $banner->fresh()->images);
+    }
+
+    public function test_homepage_requires_at_least_one_non_empty_image_path(): void
+    {
+        $this->actingAs($this->admin(), 'admin')
+            ->post('/admin/banners', [
+                'position' => 'homepage',
+                'title' => 'Blank carousel',
+                'images_path' => [''],
+            ])
+            ->assertSessionHasErrors('images_path');
+
+        $this->assertDatabaseMissing('banners', ['title' => 'Blank carousel']);
     }
 }

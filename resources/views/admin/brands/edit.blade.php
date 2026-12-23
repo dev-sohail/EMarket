@@ -26,7 +26,7 @@
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-1">Logo</label>
             @if($brand->logo)
-                <img id="brand-logo-preview" src="{{ asset('storage/' . $brand->logo) }}" class="w-20 h-20 object-cover rounded mb-2 border hairline">
+                <img id="brand-logo-preview" src="{{ media_url($brand->logo) }}" class="w-20 h-20 object-cover rounded mb-2 border hairline">
             @else
                 <div id="brand-logo-preview" class="w-20 h-20 rounded border hairline bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
                     <i class="fa-solid fa-image text-[var(--color-steel)]"></i>

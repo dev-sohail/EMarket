@@ -149,7 +149,7 @@
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 bg-[var(--color-paper-dim)] rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden">
                                     @if($product->primary_image)
-                                        <img src="{{ asset('storage/' . $product->primary_image) }}" alt="" class="w-full h-full object-cover">
+                                        <img src="{{ media_url($product->primary_image) }}" alt="" class="w-full h-full object-cover">
                                     @else
                                         <i class="fa-solid fa-image text-[var(--color-steel)]"></i>
                                     @endif

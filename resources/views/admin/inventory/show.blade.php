@@ -21,7 +21,7 @@
                         $displayImage = $inventory->variant->image ?? $inventory->product->primary_image ?? null;
                     @endphp
                         @if($displayImage)
-                            <img src="{{ asset('storage/' . $displayImage) }}" alt="{{ $inventory->product->name }}" class="w-48 h-48 object-cover rounded-lg border mx-auto">
+                            <img src="{{ media_url($displayImage) }}" alt="{{ $inventory->product->name }}" class="w-48 h-48 object-cover rounded-lg border mx-auto">
                         @else
                             <div class="w-48 h-48 rounded-lg border bg-[var(--color-paper-dim)] flex items-center justify-center mx-auto">
                                 <i class="fa-solid fa-box text-[var(--color-steel)] text-3xl"></i>

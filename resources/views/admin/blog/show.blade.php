@@ -17,7 +17,7 @@
     <div class="lg:col-span-2">
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-6">
             @if($blogPost->featured_image)
-                <img src="{{ asset('storage/' . $blogPost->featured_image) }}" class="w-full h-64 object-cover rounded-lg mb-4">
+                <img src="{{ media_url($blogPost->featured_image) }}" class="w-full h-64 object-cover rounded-lg mb-4">
             @endif
             <div class="prose prose-sm max-w-none text-[var(--color-ink-soft)]">{!! $blogPost->content !!}</div>
         </div>

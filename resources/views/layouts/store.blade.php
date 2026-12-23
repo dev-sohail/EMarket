@@ -12,7 +12,7 @@
     <meta name="description" content="@yield('meta_description', 'Your premium e-commerce destination')">
     @if(setting('favicon'))
         @php $faviconExt = pathinfo(setting('favicon'), PATHINFO_EXTENSION); @endphp
-        <link rel="icon" type="{{ in_array($faviconExt, ['png','jpg','jpeg']) ? 'image/' . ($faviconExt === 'jpg' ? 'jpeg' : $faviconExt) : 'image/x-icon' }}" href="{{ asset('storage/' . setting('favicon')) }}">
+        <link rel="icon" type="{{ in_array($faviconExt, ['png','jpg','jpeg']) ? 'image/' . ($faviconExt === 'jpg' ? 'jpeg' : $faviconExt) : 'image/x-icon' }}" href="{{ media_url(setting('favicon')) }}">
     @endif
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -94,7 +94,7 @@
     {{-- Mobile Menu --}}
     <div id="mobile-menu" class="fixed inset-0 z-50 hidden" role="dialog" aria-label="Mobile Menu" aria-modal="true">
         <div class="absolute inset-0 bg-[var(--color-ink)]/50" data-toggle="mobile-menu" aria-hidden="true"></div>
-        <div class="absolute left-0 top-0 h-full w-80 bg-[var(--color-paper)] shadow-xl overflow-y-auto">
+        <div class="absolute left-0 top-0 h-full w-[min(20rem,85vw)] bg-[var(--color-paper)] shadow-xl overflow-y-auto">
             <div class="flex items-center justify-between p-4 border-b hairline">
                 <h3 class="font-display font-bold text-lg">Menu</h3>
                 <button type="button" data-toggle="mobile-menu" class="p-2 hover:bg-[var(--color-paper-dim)] rounded-full" aria-label="Close menu">

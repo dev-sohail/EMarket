@@ -264,7 +264,7 @@
                         <div class="flex items-center gap-3">
                             <div class="w-12 h-12 bg-[var(--color-paper-dim)] flex-shrink-0 flex items-center justify-center relative">
                                 @if($item->product?->primary_image)
-                                    <img src="{{ asset('storage/' . $item->product->primary_image) }}" alt="{{ $item->product->name ?? '' }}" class="w-full h-full object-cover" loading="lazy">
+                                    <img src="{{ media_url($item->product->primary_image) }}" alt="{{ $item->product->name ?? '' }}" class="w-full h-full object-cover" loading="lazy">
                                 @else
                                     <i class="fa-solid fa-image text-lg text-[var(--color-line)]"></i>
                                 @endif

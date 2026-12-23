@@ -35,7 +35,6 @@ class Customer extends PrefixedModel
         'email',
         'phone',
         'contact_person',
-        'address',
         'shipping_address',
         'ntn',
         'strn',

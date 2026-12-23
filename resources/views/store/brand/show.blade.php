@@ -16,7 +16,7 @@
     {{-- Brand Header --}}
     <div class="bg-gradient-to-r from-gray-800 to-gray-900 rounded-2xl p-8 sm:p-12 text-white mb-8">
         @if($brand->logo)
-            <img src="{{ asset('storage/' . $brand->logo) }}" alt="{{ $brand->name }}" class="h-12 mb-4" loading="lazy">
+            <img src="{{ media_url($brand->logo) }}" alt="{{ $brand->name }}" class="h-12 mb-4" loading="lazy">
         @endif
         <h1 class="text-3xl sm:text-4xl font-bold mb-2">{{ $brand->name }}</h1>
         @if($brand->description)

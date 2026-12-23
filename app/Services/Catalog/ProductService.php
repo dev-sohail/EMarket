@@ -12,6 +12,7 @@ use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Services\Audit\AuditService;
 use App\Services\Inventory\InventoryService;
+use App\Services\Media\MediaLibraryService;
 use App\Services\Notification\NotificationService;
 use App\Services\Shared\ImageCompression;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -23,17 +24,13 @@ use Illuminate\Validation\ValidationException;
 
 class ProductService
 {
-    protected ImageCompression $compression;
-
     public function __construct(
         protected Product $product,
-        ImageCompression $compression,
         protected NotificationService $notificationService,
         protected AuditService $auditService,
-        protected InventoryService $inventoryService
-    ) {
-        $this->compression = $compression;
-    }
+        protected InventoryService $inventoryService,
+        protected MediaLibraryService $mediaLibrary
+    ) {}
 
     private const ALLOWED_SEARCH_SORT_COLUMNS = [
         'name', 'sku', 'base_price', 'created_at', 'updated_at',
@@ -516,7 +513,7 @@ class ProductService
         $image = $variantData['image'] ?? null;
 
         if ($image instanceof UploadedFile) {
-            $variantData['image'] = $image->store('product-variants', 'public');
+            $variantData['image'] = $this->mediaLibrary->store($image, 'image', compress: true)->path;
         }
 
         return $variantData;
@@ -712,10 +709,16 @@ class ProductService
             }
         }
 
-        $compressed = $this->compression->compressMultiple($files, 1000, 80);
+        foreach (array_values($files) as $index => $file) {
+            $path = $this->mediaLibrary->store(
+                $file,
+                'image',
+                ['alt_text' => $product->name],
+                compress: true,
+                maxWidth: 1000,
+                quality: 80
+            )->path;
 
-        foreach ($compressed as $index => $file) {
-            $path = $file->store('products', 'public');
             $product->images()->create([
                 'path' => $path,
                 'alt_text' => $product->name,
@@ -740,7 +743,7 @@ class ProductService
 
         foreach (array_values($paths) as $path) {
             $product->images()->create([
-                'path' => $path,
+                'path' => $this->mediaLibrary->organizePath($path, 'image'),
                 'alt_text' => $product->name,
                 'sort_order' => $sortOrder++,
             ]);
@@ -749,9 +752,12 @@ class ProductService
 
     public function deleteImage(ProductImage $image): bool
     {
-        \Storage::disk('public')->delete($image->path);
+        $path = $image->path;
+        $deleted = $image->delete();
 
-        return $image->delete();
+        $this->mediaLibrary->deleteIfUnreferenced($path);
+
+        return $deleted;
     }
 
     public function setPrimaryImage(Product $product, ProductImage $image): ProductImage

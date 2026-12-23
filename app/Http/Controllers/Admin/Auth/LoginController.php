@@ -22,6 +22,9 @@ class LoginController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
+        ], [
+            'email.email' => 'The email field must be a valid email address.',
+            'password.required' => 'The password field is required.',
         ]);
 
         $remember = $request->boolean('remember');

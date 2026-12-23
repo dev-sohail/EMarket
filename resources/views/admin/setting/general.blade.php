@@ -12,7 +12,7 @@
 <div class="flex gap-6">
     @include('admin.setting._nav')
 
-    <form method="POST" action="{{ route('admin.settings.update') }}" class="flex-1 min-w-0 space-y-6">
+    <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="flex-1 min-w-0 space-y-6">
         @csrf @method('PUT')
 
         {{-- Store identity --}}
@@ -52,53 +52,49 @@
                 <div>
                     <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Store Logo</label>
                     @if($settings['store_logo'] ?? '')
-                        <img src="{{ asset('storage/' . $settings['store_logo']) }}" class="w-20 h-20 object-cover rounded-full mb-2 border hairline" id="logo-preview">
+                        <img src="{{ media_url($settings['store_logo']) }}" class="w-20 h-20 object-cover rounded-full mb-2 border hairline" id="logo-preview">
                     @else
                         <div id="logo-preview" class="w-20 h-20 rounded-full border hairline bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
                             <i class="fa-solid fa-image text-[var(--color-steel)] text-2xl"></i>
                         </div>
                     @endif
                     <x-admin.media-picker name="store_logo_path" :value="$settings['store_logo'] ?? ''" target="logo-preview" label="Choose Media" />
-                    @error('store_logo') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     <p class="mt-1 text-xs text-[var(--color-steel)]">Select from Media Center.</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Favicon</label>
                     @if($settings['favicon'] ?? '')
-                        <img src="{{ asset('storage/' . $settings['favicon']) }}" class="w-12 h-12 object-cover rounded-full mb-2 border hairline" id="favicon-preview">
+                        <img src="{{ media_url($settings['favicon']) }}" class="w-12 h-12 object-cover rounded-full mb-2 border hairline" id="favicon-preview">
                     @else
                         <div id="favicon-preview" class="w-12 h-12 rounded-full border hairline bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
                             <i class="fa-solid fa-image text-[var(--color-steel)] text-xl"></i>
                         </div>
                     @endif
                     <x-admin.media-picker name="favicon_path" :value="$settings['favicon'] ?? ''" target="favicon-preview" label="Choose Media" />
-                    @error('favicon') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     <p class="mt-1 text-xs text-[var(--color-steel)]">Select from Media Center.</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Header Logo</label>
                     @if($settings['header_logo'] ?? $settings['store_logo'] ?? '')
-                        <img src="{{ asset('storage/' . ($settings['header_logo'] ?? $settings['store_logo'])) }}" class="w-20 h-20 object-cover rounded-full mb-2 border hairline" id="header-logo-preview">
+                        <img src="{{ media_url(($settings['header_logo'] ?? $settings['store_logo'])) }}" class="w-20 h-20 object-cover rounded-full mb-2 border hairline" id="header-logo-preview">
                     @else
                         <div id="header-logo-preview" class="w-20 h-20 rounded-full border hairline bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
                             <i class="fa-solid fa-image text-[var(--color-steel)] text-2xl"></i>
                         </div>
                     @endif
                     <x-admin.media-picker name="header_logo_path" :value="$settings['header_logo'] ?? ''" target="header-logo-preview" label="Choose Media" />
-                    @error('header_logo') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     <p class="mt-1 text-xs text-[var(--color-steel)]">Select from Media Center.</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Footer Logo</label>
                     @if($settings['footer_logo'] ?? $settings['store_logo'] ?? '')
-                        <img src="{{ asset('storage/' . ($settings['footer_logo'] ?? $settings['store_logo'])) }}" class="w-20 h-20 object-cover rounded-full mb-2 border hairline" id="footer-logo-preview">
+                        <img src="{{ media_url(($settings['footer_logo'] ?? $settings['store_logo'])) }}" class="w-20 h-20 object-cover rounded-full mb-2 border hairline" id="footer-logo-preview">
                     @else
                         <div id="footer-logo-preview" class="w-20 h-20 rounded-full border hairline bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
                             <i class="fa-solid fa-image text-[var(--color-steel)] text-2xl"></i>
                         </div>
                     @endif
                     <x-admin.media-picker name="footer_logo_path" :value="$settings['footer_logo'] ?? ''" target="footer-logo-preview" label="Choose Media" />
-                    @error('footer_logo') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     <p class="mt-1 text-xs text-[var(--color-steel)]">Select from Media Center.</p>
                 </div>
             </div>
@@ -166,7 +162,6 @@
         </button>
     </div>
 </form>
-</div>
 </div>
 </section>
 @endsection

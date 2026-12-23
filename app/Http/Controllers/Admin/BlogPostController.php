@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
 use App\Models\Setting;
+use App\Services\Media\MediaLibraryService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -12,6 +13,8 @@ use Illuminate\Validation\Rule;
 
 class BlogPostController extends Controller
 {
+    public function __construct(protected MediaLibraryService $library) {}
+
     public function index(Request $request)
     {
         $query = BlogPost::with('author')->latest();
@@ -59,9 +62,9 @@ class BlogPostController extends Controller
         unset($data['featured_image_path']);
 
         if ($request->hasFile('featured_image')) {
-            $data['featured_image'] = $request->file('featured_image')->store('blogs', 'public');
+            $data['featured_image'] = $this->library->store($request->file('featured_image'), 'image', compress: true)->path;
         } elseif (filled($picked)) {
-            $data['featured_image'] = $picked;
+            $data['featured_image'] = $this->library->organizePath($picked, 'image');
         }
 
         BlogPost::create($data);
@@ -99,9 +102,9 @@ class BlogPostController extends Controller
         unset($data['featured_image_path']);
 
         if ($request->hasFile('featured_image')) {
-            $data['featured_image'] = $request->file('featured_image')->store('blogs', 'public');
+            $data['featured_image'] = $this->library->store($request->file('featured_image'), 'image', compress: true)->path;
         } elseif (filled($picked)) {
-            $data['featured_image'] = $picked;
+            $data['featured_image'] = $this->library->organizePath($picked, 'image');
         }
 
         $blogPost->update($data);

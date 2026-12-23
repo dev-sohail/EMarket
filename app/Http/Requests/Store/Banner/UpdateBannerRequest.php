@@ -26,9 +26,28 @@ class UpdateBannerRequest extends FormRequest
             'ends_at' => 'nullable|date|after_or_equal:starts_at',
             'subtitle' => 'nullable|string|max:255',
             'media_id' => 'nullable|exists:media,_id',
+            'media_type' => 'nullable|string|in:image,video',
             'image_path' => 'nullable|string|max:255',
             'images_path' => 'nullable|array|max:5',
             'images_path.*' => 'nullable|string|max:255',
+            'video_path' => 'nullable|string|max:255',
+            'poster_path' => 'nullable|string|max:255',
+            'mobile_image' => 'nullable|string|max:255',
+            'background_type' => 'nullable|string|in:none,image,video',
+            'background_image' => 'nullable|string|max:255',
+            'background_video' => 'nullable|string|max:255',
+            'overlay_opacity' => 'nullable|integer|min:0|max:100',
+            'layout' => 'nullable|string|in:split,overlay,background,color',
+            'autoplay' => 'nullable|boolean',
+            'muted' => 'nullable|boolean',
+            'loop' => 'nullable|boolean',
+            // Carousel edit transport fields. They must be validated here or
+            // validated() omits them and the controller silently loses every
+            // existing image and ignores every "Replace" pick on save.
+            'existing_images' => 'nullable|array|max:5',
+            'existing_images.*' => 'nullable|string|max:255',
+            'replace_images_path' => 'nullable|array|max:5',
+            'replace_images_path.*' => 'nullable|string|max:255',
         ];
 
         if ($position === 'sale') {

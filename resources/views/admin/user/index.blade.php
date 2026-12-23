@@ -105,7 +105,7 @@
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
                                 @if($user->avatar)
-                                    <img src="{{ asset('storage/' . $user->avatar) }}" alt="" class="w-10 h-10 rounded-full object-cover flex-shrink-0">
+                                    <img src="{{ media_url($user->avatar) }}" alt="" class="w-10 h-10 rounded-full object-cover flex-shrink-0">
                                 @else
                                     <div class="w-10 h-10 rounded-full bg-[var(--color-paper-dim)] flex items-center justify-center text-[var(--color-red)] font-semibold text-sm flex-shrink-0">{{ $letter }}</div>
                                 @endif

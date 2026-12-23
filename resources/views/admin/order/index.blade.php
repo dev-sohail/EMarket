@@ -34,6 +34,7 @@
      */
     $statusTone = fn (OrderStatus $status): string => match ($status) {
         OrderStatus::Pending => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]',
+        OrderStatus::UnderVerification => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]',
         OrderStatus::Confirmed => 'bg-[var(--color-blue-light)]/10 text-[#2563EB]',
         OrderStatus::Processing => 'bg-[var(--color-red)]/10 text-[var(--color-red-dark)]',
         OrderStatus::ReadyToShip, OrderStatus::Shipped, OrderStatus::OutForDelivery => 'bg-[var(--color-blue)]/10 text-[#0E7490]',

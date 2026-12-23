@@ -173,7 +173,7 @@
                                 @endif
                                 <div class="w-10 h-10 bg-[var(--color-paper-dim)] rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
                                     @if($category->image)
-                                        <img src="{{ asset('storage/' . $category->image) }}" alt="" class="w-full h-full object-cover">
+                                        <img src="{{ media_url($category->image) }}" alt="" class="w-full h-full object-cover">
                                     @else
                                         <i class="fa-solid fa-folder text-[var(--color-steel)]"></i>
                                     @endif

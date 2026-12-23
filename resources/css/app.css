@@ -212,4 +212,154 @@
     .sidebar-border {
         border-color: var(--color-ink-soft);
     }
+
+    /* ---- Storefront banner system ---- */
+
+    .banner-surface {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+    }
+
+    .banner-surface--hero,
+    .banner-surface--footer {
+        min-height: 22rem;
+    }
+
+    .banner-surface--promotional {
+        min-height: 16rem;
+    }
+
+    .banner-surface--sale {
+        min-height: 12rem;
+    }
+
+    .banner-surface .banner-copy {
+        min-height: inherit;
+        overflow-wrap: anywhere;
+    }
+
+    .banner-bg-media {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+    }
+
+    .banner-media-asset {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .banner-bg-media .banner-media-asset {
+        object-position: center;
+    }
+
+    .banner-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .banner-media-frame {
+        background-color: rgba(0, 0, 0, 0.18);
+    }
+
+    .banner-carousel {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .banner-carousel-viewport {
+        overflow: hidden;
+    }
+
+    .banner-carousel-track {
+        display: flex;
+        will-change: transform;
+        transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .banner-carousel-slide {
+        display: flex;
+        flex: 0 0 100%;
+        min-width: 100%;
+    }
+
+    .banner-carousel-slide > .banner-surface {
+        width: 100%;
+    }
+
+    .banner-carousel-control {
+        position: absolute;
+        top: 50%;
+        z-index: 20;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        transform: translateY(-50%);
+        border-radius: 9999px;
+        background-color: rgba(17, 17, 17, 0.35);
+        color: #fff;
+        transition: background-color 150ms ease, opacity 150ms ease;
+    }
+
+    .banner-carousel-control:hover,
+    .banner-carousel-control:focus-visible {
+        background-color: rgba(17, 17, 17, 0.6);
+    }
+
+    .banner-carousel-prev { left: 1rem; }
+    .banner-carousel-next { right: 1rem; }
+
+    .banner-carousel-dots {
+        position: absolute;
+        bottom: 1.25rem;
+        left: 50%;
+        z-index: 20;
+        display: flex;
+        gap: 0.5rem;
+        transform: translateX(-50%);
+    }
+
+    .banner-carousel-dot {
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 9999px;
+        background-color: rgba(255, 255, 255, 0.45);
+        transition: width 150ms ease, background-color 150ms ease;
+    }
+
+    .banner-carousel-dot.is-active {
+        width: 1.5rem;
+        background-color: #fff;
+    }
+
+    @media (max-width: 640px) {
+        /* Dots and touch swipe replace side arrows on small screens so the
+           controls never cover the banner copy or CTA buttons. */
+        .banner-carousel-control {
+            display: none;
+        }
+
+        .banner-surface--hero,
+        .banner-surface--footer {
+            min-height: 18rem;
+        }
+
+        .banner-surface .banner-copy {
+            padding-top: 3rem;
+            padding-bottom: 4rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .banner-carousel-track {
+            transition: none;
+        }
+    }
 }

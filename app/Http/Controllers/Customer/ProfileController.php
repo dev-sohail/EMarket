@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\UpdateProfileRequest;
+use App\Services\Media\MediaLibraryService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
+    public function __construct(protected MediaLibraryService $library) {}
+
     public function edit()
     {
         $customer = auth()->user()->customer;
@@ -25,11 +27,10 @@ class ProfileController extends Controller
 
             $data = $request->validated();
 
+            $oldAvatar = $customer->avatar;
+
             if ($request->hasFile('avatar')) {
-                if ($customer->avatar) {
-                    Storage::disk('public')->delete($customer->avatar);
-                }
-                $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
+                $data['avatar'] = $this->library->store($request->file('avatar'), 'image', compress: true)->path;
             }
 
             $user->update([
@@ -45,6 +46,10 @@ class ProfileController extends Controller
                 'email' => $data['email'],
                 'phone' => $data['phone'] ?? null,
             ]);
+
+            if ($oldAvatar && ($data['avatar'] ?? null) !== $oldAvatar) {
+                $this->library->deleteIfUnreferenced($oldAvatar);
+            }
 
             return redirect()->route('customer.profile')
                 ->with('success', 'Profile updated successfully.');

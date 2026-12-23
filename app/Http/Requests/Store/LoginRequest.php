@@ -19,4 +19,11 @@ class LoginRequest extends FormRequest
             'remember' => ['nullable', 'boolean'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'email' => 'email field',
+        ];
+    }
 }

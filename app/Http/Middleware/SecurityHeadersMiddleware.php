@@ -67,7 +67,7 @@ class SecurityHeadersMiddleware
             "font-src 'self' data: https://fonts.gstatic.com",
             "img-src 'self' data: https: blob:",
             "connect-src 'self' https://api.stripe.com https://cdn.jsdelivr.net",
-            "frame-src 'self' https://js.stripe.com https://api.stripe.com https://hooks.stripe.com",
+            "frame-src 'self' https://js.stripe.com https://api.stripe.com https://hooks.stripe.com https://www.google.com https://maps.google.com",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",

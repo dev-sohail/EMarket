@@ -6,14 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreMediaRequest;
 use App\Http\Requests\Admin\UpdateMediaRequest;
 use App\Models\Media;
-use App\Services\Shared\ImageCompression;
+use App\Services\Media\MediaLibraryService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
-    public function __construct(protected ImageCompression $compression) {}
+    public function __construct(protected MediaLibraryService $library) {}
 
     public function index(Request $request)
     {
@@ -52,6 +51,8 @@ class MediaController extends Controller
 
         $media = Media::query()
             ->where('is_active', true)
+            ->whereNotNull('path')
+            ->where('path', '!=', '')
             ->when($accept !== 'all', fn ($q) => $q->where('category', $accept === 'document' ? 'document' : $accept))
             ->when($request->search, fn ($q, $search) => $q->where(fn ($w) => $w
                 ->where('original_name', 'like', '%'.addcslashes($search, '%_\\').'%')
@@ -84,43 +85,15 @@ class MediaController extends Controller
         $validated = $request->validated();
         $file = $request->file('file');
 
-        $dimensions = @getimagesize($file->getRealPath());
-        $width = $dimensions[0] ?? null;
-        $height = $dimensions[1] ?? null;
+        $this->library->store(
+            $file,
+            $validated['category'],
+            ['alt_text' => $validated['alt_text'] ?? null],
+            compress: $validated['category'] === 'image'
+        );
 
-        DB::beginTransaction();
-        try {
-            $path = $this->compression->compress($file, 1400, 82)->store('media', 'public');
-
-            $media = Media::create([
-                'path' => $path,
-                'original_name' => $file->getClientOriginalName(),
-                'mime_type' => $file->getMimeType(),
-                'file_size' => $file->getSize(),
-                'category' => $validated['category'],
-                'is_active' => true,
-                'alt_text' => $validated['alt_text'] ?? null,
-                'width' => $width,
-                'height' => $height,
-                'uploaded_by' => auth('admin')->user()?->getKey(),
-                'metadata' => [],
-            ]);
-
-            DB::commit();
-
-            return redirect()->route('admin.media.index')
-                ->with('success', 'Media uploaded successfully.');
-        } catch (\Throwable $e) {
-            DB::rollBack();
-
-            if (isset($path)) {
-                if ($path !== null) {
-                    Storage::disk('public')->delete($path);
-                }
-            }
-
-            throw $e;
-        }
+        return redirect()->route('admin.media.index')
+            ->with('success', 'Media uploaded successfully.');
     }
 
     public function edit(Media $media)
@@ -131,58 +104,75 @@ class MediaController extends Controller
     public function update(UpdateMediaRequest $request, Media $media)
     {
         $validated = $request->validated();
-        $oldPath = $media->path;
-        $newPath = null;
+        $category = $validated['category'] ?? $media->category;
 
-        DB::beginTransaction();
-        try {
-            if ($request->hasFile('file')) {
-                $file = $request->file('file');
-
-                $dimensions = @getimagesize($file->getRealPath());
-                $validated['width'] = $dimensions[0] ?? null;
-                $validated['height'] = $dimensions[1] ?? null;
-                $validated['path'] = $this->compression->compress($file, 1400, 82)->store('media', 'public');
-                $validated['original_name'] = $file->getClientOriginalName();
-                $validated['mime_type'] = $file->getMimeType();
-                $validated['file_size'] = $file->getSize();
-
-                $newPath = $validated['path'];
-            }
-
-            $media->update($validated);
-
-            if ($newPath !== null && $oldPath !== $newPath) {
-                Storage::disk('public')->delete($oldPath);
-            }
-
-            DB::commit();
+        if ($request->hasFile('file')) {
+            $this->library->replace(
+                $media,
+                $request->file('file'),
+                $category,
+                ['alt_text' => $validated['alt_text'] ?? null],
+                compress: $category === 'image'
+            );
 
             return redirect()->route('admin.media.index')
                 ->with('success', 'Media updated successfully.');
-        } catch (\Throwable $e) {
-            DB::rollBack();
-
-            if ($newPath !== null) {
-                Storage::disk('public')->delete($newPath);
-            }
-
-            throw $e;
         }
+
+        // Changing the category of an existing record must also move its file
+        // into that category's folder, otherwise the picker filter and disk
+        // layout disagree.
+        $newPath = $this->library->organizePath($media->path, $category);
+        $oldPath = $media->path;
+
+        if ($newPath && $newPath !== $oldPath && Storage::disk('public')->exists($oldPath)) {
+            Storage::disk('public')->move($oldPath, $newPath);
+            $validated['path'] = $newPath;
+        }
+
+        $media->update($validated);
+
+        return redirect()->route('admin.media.index')
+            ->with('success', 'Media updated successfully.');
     }
 
     public function destroy(Media $media)
     {
         $path = $media->path;
 
-        DB::statement('DELETE FROM media WHERE _id = ?', [$media->getKey()]);
+        // Soft-delete the library record so its id can still be audited, but
+        // only remove the physical file when no other live record references it.
+        $mediaId = $media->getKey();
+        $media->delete();
 
-        if ($path !== null) {
-            Storage::disk('public')->delete($path);
-        }
+        $this->library->deleteIfUnreferenced($path, exceptMediaId: $mediaId);
 
         return redirect()->route('admin.media.index')
             ->with('success', 'Media deleted successfully.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:media,_id',
+        ]);
+
+        $deleted = 0;
+
+        foreach ($request->input('ids') as $mediaId) {
+            $media = Media::where('_id', $mediaId)->first();
+            if (! $media) {
+                continue;
+            }
+
+            $path = $media->path;
+            $media->delete();
+            $this->library->deleteIfUnreferenced($path, exceptMediaId: $mediaId);
+            $deleted++;
+        }
+
+        return back()->with('success', "{$deleted} media item(s) deleted successfully.");
     }
 
     public function download(Media $media)

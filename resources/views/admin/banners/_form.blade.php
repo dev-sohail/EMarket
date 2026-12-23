@@ -2,7 +2,13 @@
     $banner = $banner ?? null;
     $isEdit = $banner !== null;
     $imageValue = old('image', $banner?->image);
-    $existingImages = $isEdit ? (array) $banner->images : [];
+    $isHero = $isEdit && $banner->position === 'homepage';
+    $existingImages = $isHero ? (array) $banner->images : [];
+    // A homepage banner saved before the carousel existed stores a single
+    // `image`; surface it as a carousel slide so editing cannot silently drop it.
+    if ($isHero && empty($existingImages) && $banner->image) {
+        $existingImages = [$banner->image];
+    }
     $existingTimedelay = $isEdit ? $banner->timedelay : 5000;
 @endphp
 
@@ -50,51 +56,56 @@
                     @error('description') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                 </div>
 
-                {{-- Multi-image upload (homepage / promotional) --}}
+                {{-- Multi-image carousel picker (homepage hero only) --}}
                 <div id="field-images">
                     <div class="flex items-baseline justify-between mb-3">
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Banner Images <span class="image-required text-[var(--color-red)]">*</span></label>
-                        <span class="text-xs text-[var(--color-steel)] font-normal">Up to 5 images for hero carousel</span>
+                        <span class="text-xs text-[var(--color-steel)] font-normal">Up to 5 images for the hero carousel</span>
                     </div>
+
+                    {{-- Existing carousel images. Each can be removed or replaced.
+                         The list element is always present (even when empty) so the
+                         banner script can bind its delegated remove handler. --}}
                     <div id="images-list" class="space-y-3">
                         @foreach($existingImages as $idx => $imgPath)
                             <div id="image-item-{{ $idx }}" class="group relative bg-[var(--color-paper)] border hairline rounded-lg p-3">
-                                <div class="flex items-start gap-3">
-                                    <button type="button" data-action="remove-image" data-index="{{ $idx }}" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] transition-colors mt-1" title="Remove image">
+                                <div class="flex items-center gap-3">
+                                    <button type="button" data-action="remove-image" data-index="{{ $idx }}" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] transition-colors" title="Remove image">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                     </button>
 
                                     <div class="w-20 h-14 flex-shrink-0 rounded border hairline overflow-hidden bg-[var(--color-paper-dim)] relative">
-                                        <img src="{{ asset('storage/' . $imgPath) }}" alt="Banner image {{ $idx + 1 }}" id="existing-image-preview-{{ $idx }}" class="w-full h-full object-cover">
+                                        <img src="{{ media_url($imgPath) }}" alt="Banner image {{ $idx + 1 }}" id="existing-image-preview-{{ $idx }}" class="w-full h-full object-cover">
                                     </div>
 
-                                    <div class="flex-1 min-w-0 space-y-2">
-                                        <div class="flex items-center gap-2">
-                                            <label class="text-[10px] uppercase tracking-wider text-[var(--color-steel)] font-medium">Image {{ $idx + 1 }}</label>
-                                            <span class="px-2 py-0.5 text-[10px] bg-[var(--color-red)]/10 text-[var(--color-red)] rounded">Existing</span>
-                                        </div>
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-28">
-                                                <label class="block text-[10px] uppercase tracking-wider text-[var(--color-steel)] mb-1">Duration (ms)</label>
-                                                <input type="number" name="image_timedelay[{{ $idx }}]" value="{{ old('image_timedelay.' . $idx, $existingTimedelay) }}" min="1000" max="300000" step="1000" class="w-full border hairline rounded px-2 py-1.5 text-xs text-[var(--color-ink)] focus:ring-1 focus:ring-[var(--color-red)]" placeholder="5000">
-                                            </div>
-<x-admin.media-picker name="replace_images_path[{{ $idx }}]" :value="$imgPath" target="existing-image-preview-{{ $idx }}" label="Replace" />
-                                        </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[10px] uppercase tracking-wider text-[var(--color-steel)] font-medium">Image {{ $idx + 1 }}</span>
+                                        <span class="px-2 py-0.5 text-[10px] bg-[var(--color-red)]/10 text-[var(--color-red)] rounded">Existing</span>
+                                    </div>
+
+                                    <div class="ml-auto">
+                                        <x-admin.media-picker name="replace_images_path[{{ $idx }}]" :value="$imgPath" target="existing-image-preview-{{ $idx }}" label="Replace" />
                                     </div>
                                 </div>
                                 <input type="hidden" name="existing_images[{{ $idx }}]" value="{{ $imgPath }}">
                             </div>
                         @endforeach
-<button type="button" id="add-image-btn" class="w-full py-2.5 border border-[var(--color-line)] border-dashed rounded-lg text-sm text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-dim)] hover:border-[var(--color-red)] hover:text-[var(--color-red)] transition flex items-center justify-center gap-2">
-    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg>
-    Add another image
-</button>
-<div class="mt-3">
-    <x-admin.media-picker name="images_path[]" :multiple="true" label="Choose from Media" />
-</div>
-@error('images') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-@error('images_path') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-<p class="mt-1 text-xs text-[var(--color-steel)]">Pick from Media Library. Set how long each image shows (milliseconds) in the hero carousel.</p>
+                    </div>
+
+                    <div class="mt-3 p-3 border border-dashed border-[var(--color-line)] rounded-lg">
+                        <x-admin.media-picker name="images_path[]" :multiple="true" label="Choose from Media" />
+                        <p class="mt-2 text-xs text-[var(--color-steel)]">{{ $existingImages ? 'Add more images to the carousel, or remove the existing ones above.' : 'Pick the images for the carousel.' }}</p>
+                    </div>
+
+                    <div class="mt-4 w-44">
+                        <label for="timedelay-input" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Slide Duration (ms)</label>
+                        <input type="number" id="timedelay-input" name="timedelay" value="{{ old('timedelay', $existingTimedelay) }}" min="1000" max="300000" step="1000" placeholder="5000" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)] @error('timedelay') border-[var(--color-red)] @enderror">
+                        <p class="mt-1 text-xs text-[var(--color-steel)]">How long each image shows, in milliseconds (1000&ndash;300000).</p>
+                        @error('timedelay') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                    </div>
+
+                    @error('images') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                    @error('images_path') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Single image upload (footer / sale) --}}
@@ -102,7 +113,7 @@
                     <label for="image-input" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Image <span class="image-required text-[var(--color-red)]">*</span></label>
                     @if($isEdit && $banner->image)
                     <div class="mb-3">
-                        <img id="banner-image-preview" src="{{ asset('storage/' . $banner->image) }}" alt="{{ $banner->title }}" class="w-48 h-28 object-cover rounded border hairline">
+                        <img id="banner-image-preview" src="{{ media_url($banner->image) }}" alt="{{ $banner->title }}" class="w-48 h-28 object-cover rounded border hairline">
                     </div>
                     @else
                     <div class="mb-3">
@@ -113,9 +124,6 @@
                     @error('image') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     @error('image_path') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     <p class="mt-1 text-xs text-[var(--color-steel)]">Select from Media Center.{{ $isEdit ? ' Leave empty to keep the current image.' : '' }}</p>
-                    <div id="image-preview" class="mt-3 hidden">
-                        <img src="" alt="Preview" class="w-48 h-28 object-cover rounded border hairline">
-                    </div>
                 </div>
 
                 <div id="field-color" class="hidden">
@@ -126,6 +134,87 @@
                     </div>
                     @error('color') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     <div id="color-preview" class="mt-3 h-12 rounded-lg border hairline" style="background-color: {{ old('color', $banner?->color ?? '#DE9500') }}"></div>
+                </div>
+
+                {{-- Shared media contract. Every position can use a single image,
+                     an image carousel, a standalone video, or background media. --}}
+                <div id="field-media-type">
+                    <label for="media-type" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Media Type</label>
+                    <select name="media_type" id="media-type" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)]">
+                        @foreach(['image' => 'Image / carousel', 'video' => 'Video'] as $value => $label)
+                            <option value="{{ $value }}" @selected(old('media_type', $banner?->media_type ?? 'image') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div id="field-video" class="hidden">
+                    <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Banner Video</label>
+                    <x-admin.media-picker name="video_path" :value="old('video_path', $banner?->video_path)" accept="video" label="Choose Video" />
+                    @error('video_path') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                </div>
+
+                <div id="field-poster" class="hidden">
+                    <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Video Poster</label>
+                    <x-admin.media-picker name="poster_path" :value="old('poster_path', $banner?->poster_path)" label="Choose Poster" />
+                    <p class="mt-1 text-xs text-[var(--color-steel)]">Shown until the video starts and when autoplay is unavailable.</p>
+                </div>
+
+                <div id="field-mobile-image" class="hidden">
+                    <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Mobile Image</label>
+                    <x-admin.media-picker name="mobile_image" :value="old('mobile_image', $banner?->mobile_image)" label="Choose Mobile Image" />
+                    <p class="mt-1 text-xs text-[var(--color-steel)]">Optional replacement for small screens.</p>
+                </div>
+
+                <div id="field-background-type">
+                    <label for="background-type" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Background</label>
+                    <select name="background_type" id="background-type" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)]">
+                        @foreach(['none' => 'None', 'image' => 'Background image', 'video' => 'Background video'] as $value => $label)
+                            <option value="{{ $value }}" @selected(old('background_type', $banner?->background_type ?? 'none') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div id="field-background-image" class="hidden">
+                    <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Background Image</label>
+                    <x-admin.media-picker name="background_image" :value="old('background_image', $banner?->background_image)" label="Choose Background" />
+                </div>
+
+                <div id="field-background-video" class="hidden">
+                    <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Background Video</label>
+                    <x-admin.media-picker name="background_video" :value="old('background_video', $banner?->background_video)" accept="video" label="Choose Background Video" />
+                </div>
+
+                <div id="field-overlay" class="hidden">
+                    <label for="overlay-opacity" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Background Overlay</label>
+                    <input type="number" id="overlay-opacity" name="overlay_opacity" min="0" max="100"
+                           value="{{ old('overlay_opacity', $banner?->overlay_opacity ?? 35) }}"
+                           class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)] @error('overlay_opacity') border-[var(--color-red)] @enderror">
+                    <p class="mt-1 text-xs text-[var(--color-steel)]">Darkness over background media, from 0 to 100 percent.</p>
+                    @error('overlay_opacity') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                </div>
+
+                <div id="field-layout" class="hidden">
+                    <label for="layout" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Layout</label>
+                    <select name="layout" id="layout" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)]">
+                        @foreach(['split' => 'Split text and media', 'overlay' => 'Text over media', 'background' => 'Background media', 'color' => 'Solid colour'] as $value => $label)
+                            <option value="{{ $value }}" @selected(old('layout', $banner?->layout ?? 'split') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div id="field-playback" class="hidden border hairline rounded-lg p-3">
+                    <p class="text-sm font-medium mb-2">Video playback</p>
+                    <div class="flex flex-wrap gap-4 text-sm">
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="autoplay" value="1" @checked(old('autoplay', $banner?->autoplay ?? true))> Autoplay
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="muted" value="1" @checked(old('muted', $banner?->muted ?? true))> Muted
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="loop" value="1" @checked(old('loop', $banner?->loop ?? true))> Loop
+                        </label>
+                    </div>
                 </div>
 
                 <div id="field-url">
@@ -168,7 +257,7 @@
                         <option value="schedule" @selected(old('status', $banner?->status() ?? 'publish') === 'schedule')>Schedule (starts in the future)</option>
                         <option value="unpublish" @selected(old('status', $banner?->status() ?? 'publish') === 'unpublish')>Unpublish (hidden)</option>
                     </select>
-                    <p class="text-[11px] text-[var(--color-steel)] mt-1">Publish = live now. Schedule = set start date below. Unpublish = hidden from storefront.</p>
+                    <p class="text-[11px] text-[var(--color-steel)] mt-1">Publish = live now. Schedule = set the start and end dates below. Unpublish = hidden from storefront.</p>
                 </div>
                 <div id="field-schedule-start" class="hidden">
                     <label for="starts-input" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Starts At</label>
@@ -177,13 +266,6 @@
                 <div id="field-schedule-end" class="hidden">
                     <label for="ends-input" class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Ends At</label>
                     <input type="datetime-local" id="ends-input" name="ends_at" value="{{ old('ends_at', $banner?->ends_at?->format('Y-m-d\TH:i')) }}" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)]">
-                </div>
-                <div class="pt-3 border-t hairline">
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="hidden" name="is_active" value="0">
-                        <input type="checkbox" name="is_active" value="1" @checked((bool) old('is_active', $banner?->is_active ?? true)) class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
-                        <span class="text-sm text-[var(--color-ink-soft)]">Active</span>
-                    </label>
                 </div>
             </div>
         </div>

@@ -120,7 +120,7 @@ class PaymentMethod extends PrefixedModel
 
     public function iconUrl(): ?string
     {
-        return filled($this->icon_path) ? asset('storage/'.$this->icon_path) : null;
+        return media_url($this->icon_path);
     }
 
     protected function getIdPrefix(): string

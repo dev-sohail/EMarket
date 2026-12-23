@@ -100,7 +100,7 @@
                 <div>
                     <label for="image" class="block text-sm font-medium text-[var(--color-ink)] mb-1">Image</label>
                     @if($isEdit && $category->image)
-                        <img id="category-image-preview" src="{{ asset('storage/' . $category->image) }}" alt="" class="w-20 h-20 object-cover rounded-lg mb-2 border hairline">
+                        <img id="category-image-preview" src="{{ media_url($category->image) }}" alt="" class="w-20 h-20 object-cover rounded-lg mb-2 border hairline">
                     @else
                         <div id="category-image-preview" class="w-20 h-20 rounded-lg mb-2 border hairline bg-[var(--color-paper-dim)] flex items-center justify-center">
                             <i class="fa-solid fa-image text-[var(--color-steel)]"></i>
