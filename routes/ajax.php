@@ -4,7 +4,6 @@ use App\Http\Controllers\Ajax\CartController;
 use App\Http\Controllers\Ajax\CheckoutController;
 use App\Http\Controllers\Ajax\ProductController;
 use App\Http\Controllers\Ajax\ReturnController;
-use App\Http\Controllers\Ajax\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:60,1')->prefix('ajax')->group(function () {
@@ -15,8 +14,7 @@ Route::middleware('throttle:60,1')->prefix('ajax')->group(function () {
     Route::get('/cart/count', [CartController::class, 'count'])->name('ajax.cart.count');
     Route::get('/cart/summary', [CartController::class, 'summary'])->name('ajax.cart.summary');
 
-    // Wishlist Routes
-    Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('ajax.wishlist.toggle');
+    // Wishlist routes are registered by CustomerModuleServiceProvider via routes/customer.php.
 
     // Product Routes
     Route::get('/products/search', [ProductController::class, 'search'])->name('ajax.products.search');

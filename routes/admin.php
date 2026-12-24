@@ -1,20 +1,17 @@
 <?php
 
-use App\Http\Controllers\Admin\AffiliateController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\ApiManagement\ApiDefinitionController;
 use App\Http\Controllers\Admin\ApiManagement\ApiDefinitionReflectorController;
 use App\Http\Controllers\Admin\ApiManagement\ApiEndpointController;
 use App\Http\Controllers\Admin\AttributeController;
 use App\Http\Controllers\Admin\AuditLogController;
-use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CampaignController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChatShopController;
 use App\Http\Controllers\Admin\CouponController;
-use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DataExportController;
 use App\Http\Controllers\Admin\Erp\AccountController;
@@ -49,7 +46,6 @@ use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReturnController;
-use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\ShippingController;
 use App\Http\Controllers\Admin\StockEntryController;
@@ -57,25 +53,19 @@ use App\Http\Controllers\Admin\StockImportController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\TaxController;
 use App\Http\Controllers\Admin\TrustBenefitController;
-use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/admin', [DashboardController::class, 'index'])
     ->middleware(['auth:admin', 'admin'])
     ->name('admin.dashboard');
 
-Route::middleware(['guest:admin'])->prefix('admin')->group(function () {
-    Route::get('/login', [LoginController::class, 'showForm'])->name('admin.login');
-    Route::post('/login', [LoginController::class, 'login'])->name('admin.login.store')->middleware('throttle:5,1');
-});
+// Customer module admin routes (login/logout, customers, users, roles, affiliate)
+// are registered by CustomerModuleServiceProvider via routes/customer.php.
 
 Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     Route::get('dashboard', function () {
         return redirect('/admin');
     })->name('admin.dashboard.redirect');
-    Route::post('/logout', [LoginController::class, 'logout'])->name('admin.logout');
-    Route::get('/delete-approval', [CustomerController::class, 'deleteApproval'])->name('admin.delete-approval');
-    Route::post('/delete-approval/{id}/force-delete', [CustomerController::class, 'forceDelete'])->name('admin.force-delete');
 
     // Products
     Route::resource('products', ProductController::class)->names([
@@ -185,18 +175,6 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     Route::get('/order-processor/{order}/picking-list', [OrderProcessorController::class, 'generatePickingList'])->name('admin.order-processor.picking-list');
     Route::get('/order-processor/{order}/label', [OrderProcessorController::class, 'generateLabel'])->name('admin.order-processor.label');
     Route::get('/order-processor/{order}/receipt', [OrderProcessorController::class, 'generateReceipt'])->name('admin.order-processor.receipt');
-
-    // Customers
-    Route::get('/customers', [CustomerController::class, 'index'])->name('admin.customers.index');
-    Route::get('/customers/create', [CustomerController::class, 'create'])->name('admin.customers.create');
-    Route::post('/customers', [CustomerController::class, 'store'])->name('admin.customers.store');
-    Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('admin.customers.show');
-    Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->name('admin.customers.edit');
-    Route::put('/customers/{customer}', [CustomerController::class, 'update'])->name('admin.customers.update');
-    Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->name('admin.customers.destroy');
-    Route::put('/customers/{customer}/status', [CustomerController::class, 'toggleStatus'])->name('admin.customers.status');
-    Route::post('/customers/{customer}/user-account', [CustomerController::class, 'createUserAccount'])->name('admin.customers.user-account');
-    Route::post('/customers/{customer}/impersonate', [CustomerController::class, 'impersonate'])->name('admin.customers.impersonate');
 
     // Coupons
     Route::resource('coupons', CouponController::class)->names([
@@ -317,20 +295,6 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     ])->except('show');
     Route::patch('/banners/{banner}/toggle-status', [BannerController::class, 'toggleStatus'])->name('admin.banners.toggleStatus');
 
-    // Affiliate
-    Route::get('/affiliate', [AffiliateController::class, 'index'])->name('admin.affiliate.index');
-    Route::put('/affiliate/settings', [AffiliateController::class, 'updateSettings'])->name('admin.affiliate.settings');
-    Route::post('/affiliate', [AffiliateController::class, 'store'])->name('admin.affiliate.store');
-    Route::put('/affiliate/{affiliate}', [AffiliateController::class, 'update'])->name('admin.affiliate.update');
-    Route::delete('/affiliate/{affiliate}', [AffiliateController::class, 'destroy'])->name('admin.affiliate.destroy');
-    Route::post('/affiliate/commissions/{commission}/approve', [AffiliateController::class, 'approveCommission'])->name('admin.affiliate.commissions.approve');
-    Route::post('/affiliate/commissions/{commission}/reject', [AffiliateController::class, 'rejectCommission'])->name('admin.affiliate.commissions.reject');
-    Route::post('/affiliate/commissions/{commission}/mark-paid', [AffiliateController::class, 'markCommissionPaid'])->name('admin.affiliate.commissions.markPaid');
-    Route::post('/affiliate/commissions/approve-all', [AffiliateController::class, 'bulkApproveCommissions'])->name('admin.affiliate.commissions.approveAll');
-    Route::post('/affiliate/commissions/pay-approved', [AffiliateController::class, 'bulkPayApprovedCommissions'])->name('admin.affiliate.commissions.payApproved');
-    Route::get('/affiliate/commissions/export', [AffiliateController::class, 'exportCommissions'])->name('admin.affiliate.commissions.export');
-    Route::get('/affiliate/export', [AffiliateController::class, 'exportAffiliates'])->name('admin.affiliate.export');
-
     // Settings
     Route::get('/settings', [SettingController::class, 'index'])->name('admin.settings.index');
     Route::put('/settings', [SettingController::class, 'update'])->name('admin.settings.update');
@@ -350,26 +314,6 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     // Chat Shop
     Route::get('/chat-shop', [ChatShopController::class, 'index'])->name('admin.chat-shop.index');
     Route::put('/chat-shop', [ChatShopController::class, 'update'])->name('admin.chat-shop.update');
-
-    // Users
-    Route::resource('users', UserController::class)->names([
-        'index' => 'admin.users.index',
-        'create' => 'admin.users.create',
-        'store' => 'admin.users.store',
-        'edit' => 'admin.users.edit',
-        'update' => 'admin.users.update',
-        'destroy' => 'admin.users.destroy',
-    ])->except('show');
-
-    // Roles
-    Route::resource('roles', RoleController::class)->names([
-        'index' => 'admin.roles.index',
-        'create' => 'admin.roles.create',
-        'store' => 'admin.roles.store',
-        'edit' => 'admin.roles.edit',
-        'update' => 'admin.roles.update',
-        'destroy' => 'admin.roles.destroy',
-    ])->except('show');
 
     // Audit Logs
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('admin.audit-logs.index');
@@ -714,7 +658,5 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     });
 });
 
-Route::middleware(['auth:admin', 'admin', 'impersonating'])->prefix('admin')->group(function () {
-    Route::post('/stop-impersonating', [CustomerController::class, 'stopImpersonating'])
-        ->name('admin.customers.stop-impersonating');
-});
+// Stop-impersonating route is registered by CustomerModuleServiceProvider
+// via routes/customer.php.

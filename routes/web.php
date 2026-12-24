@@ -1,26 +1,12 @@
 <?php
 
 use App\Http\Controllers\Checkout\CheckoutController;
-use App\Http\Controllers\Customer\AddressController;
-use App\Http\Controllers\Customer\AffiliateController as CustomerAffiliateController;
-use App\Http\Controllers\Customer\Auth\ForgotPasswordController;
-use App\Http\Controllers\Customer\Auth\LoginController;
-use App\Http\Controllers\Customer\Auth\RegisterController;
-use App\Http\Controllers\Customer\Auth\VerificationController;
-use App\Http\Controllers\Customer\DashboardController;
-use App\Http\Controllers\Customer\OrderController;
-use App\Http\Controllers\Customer\ProfileController;
-use App\Http\Controllers\Customer\ReturnController;
-use App\Http\Controllers\Customer\ReviewController;
-use App\Http\Controllers\Customer\WishlistController;
-use App\Http\Controllers\Store\AffiliateController as StoreAffiliateController;
 use App\Http\Controllers\Store\BrandController;
 use App\Http\Controllers\Store\CampaignController;
 use App\Http\Controllers\Store\CartController;
 use App\Http\Controllers\Store\CategoryController;
 use App\Http\Controllers\Store\FlashSaleController;
 use App\Http\Controllers\Store\HomeController;
-use App\Http\Controllers\Store\ReferralController;
 use App\Http\Controllers\Store\SearchController;
 use App\Http\Controllers\Store\ShopController;
 use App\Http\Controllers\StripeController;
@@ -30,6 +16,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // Store Frontend Routes
+// Customer module routes (/login, /register, /affiliate, /customer/*) are
+// registered by CustomerModuleServiceProvider via routes/customer.php.
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/cart', [CartController::class, 'index'])->name('cart');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
@@ -44,12 +32,6 @@ Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('
 
 // Content module routes (/blog, /faq, /contact, /{page}) are registered by
 // ContentModuleServiceProvider via routes/content.php.
-
-// Affiliate referral capture
-Route::get('/ref/{code}', [ReferralController::class, 'go'])->name('referral.go');
-
-// Affiliate program landing page
-Route::get('/affiliate', [StoreAffiliateController::class, 'landing'])->name('affiliate')->middleware('affiliate.enabled');
 
 // System Status Page
 //
@@ -193,57 +175,6 @@ Route::middleware(['auth:admin', 'admin:audit_logs.view'])
         return view('store.pages.up-status', compact('statuses', 'allOperational', 'systemInfo'));
     })->name('up-status');
 
-// Auth Routes (Customer)
-// The write endpoints are throttled at the same rate as the admin login
-// (routes/admin.php, throttle:5,1) so the customer login is no longer the
-// weakest-credentialed entry point in the app.
-Route::get('/register', [RegisterController::class, 'showForm'])->name('register');
-Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
-Route::get('/email/verify', [VerificationController::class, 'show'])->middleware('auth')->name('verification.notice');
-Route::get('/email/verify/{id}/{hash}', [RegisterController::class, 'verify'])->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
-Route::post('/email/resend', [VerificationController::class, 'resend'])->middleware(['auth', 'throttle:6,1'])->name('verification.resend');
-Route::get('/login', [LoginController::class, 'showForm'])->name('login');
-Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1')->name('login.store');
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-Route::get('/password/forgot', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-Route::post('/password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->middleware('throttle:6,1')->name('password.email');
-Route::get('/password/reset/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
-Route::post('/password/reset', [ForgotPasswordController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
-
-// Customer Dashboard Routes (Auth Required)
-Route::middleware(['auth'])->prefix('customer')->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('customer.dashboard');
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('customer.profile');
-    Route::put('/profile', [ProfileController::class, 'update'])->name('customer.profile.update');
-    Route::get('/addresses', [AddressController::class, 'index'])->name('customer.addresses');
-    Route::get('/addresses/create', [AddressController::class, 'create'])->name('customer.addresses.create');
-    Route::post('/addresses', [AddressController::class, 'store'])->name('customer.addresses.store');
-    Route::get('/addresses/{address}/edit', [AddressController::class, 'edit'])->name('customer.addresses.edit');
-    Route::put('/addresses/{address}', [AddressController::class, 'update'])->name('customer.addresses.update');
-    Route::delete('/addresses/{address}', [AddressController::class, 'destroy'])->name('customer.addresses.destroy');
-    Route::post('/addresses/{address}/default', [AddressController::class, 'setDefault'])->name('customer.addresses.default');
-
-    Route::middleware('customer.has_address')->group(function () {
-        Route::get('/orders', [OrderController::class, 'index'])->name('customer.orders');
-        Route::get('/orders/{order}', [OrderController::class, 'show'])->name('customer.orders.show');
-        Route::get('/returns', [ReturnController::class, 'index'])->name('customer.returns');
-        Route::get('/returns/create/{order}', [ReturnController::class, 'create'])->name('customer.returns.create');
-        Route::post('/returns', [ReturnController::class, 'store'])->name('customer.returns.store');
-        Route::get('/returns/{return}', [ReturnController::class, 'show'])->name('customer.returns.show');
-    });
-
-    Route::get('/wishlist', [WishlistController::class, 'index'])->name('customer.wishlist');
-    Route::post('/wishlist/{product}/toggle', [WishlistController::class, 'toggle'])->name('customer.wishlist.toggle');
-    Route::get('/reviews', [ReviewController::class, 'index'])->name('customer.reviews');
-    Route::get('/reviews/create/{product}', [ReviewController::class, 'create'])->name('customer.reviews.create');
-    Route::post('/reviews', [ReviewController::class, 'store'])->name('customer.reviews.store');
-    Route::get('/reviews/{review}/edit', [ReviewController::class, 'edit'])->name('customer.reviews.edit');
-    Route::put('/reviews/{review}', [ReviewController::class, 'update'])->name('customer.reviews.update');
-    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('customer.reviews.destroy');
-    Route::get('/affiliate', [CustomerAffiliateController::class, 'index'])->name('customer.affiliate')->middleware('affiliate.enabled');
-    Route::post('/affiliate/apply', [CustomerAffiliateController::class, 'apply'])->name('customer.affiliate.apply')->middleware('affiliate.enabled');
-});
-
 // Checkout Routes (Auth or Guest)
 Route::middleware(['guest_or_customer'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
@@ -257,11 +188,8 @@ Route::middleware(['guest_or_customer'])->group(function () {
 // Stripe Webhook (no CSRF, public endpoint)
 Route::post('/stripe/webhook', [StripeController::class, 'webhook'])->middleware('throttle:60,1')->name('stripe.webhook');
 
-// Order Tracking (Guest Allowed)
-Route::middleware(['throttle:10,1'])->group(function () {
-    Route::get('/order/track', [OrderController::class, 'trackForm'])->name('order.track');
-    Route::post('/order/track', [OrderController::class, 'track'])->name('order.track.result');
-});
+// Order tracking routes are registered by CustomerModuleServiceProvider
+// via routes/customer.php.
 
 // Checkout PDF export
 // guest_or_customer rather than no middleware: the middleware lets guests

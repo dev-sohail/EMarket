@@ -14,7 +14,7 @@ use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\PaymentMethod;
 use App\Models\User;
-use App\Services\Affiliate\AffiliateService;
+use App\Modules\Customer\Contracts\AffiliateServiceInterface;
 use App\Services\Analytics\AnalyticsService;
 use App\Services\Coupon\CouponService;
 use App\Services\Inventory\InventoryService;
@@ -147,7 +147,7 @@ class CheckoutService
                     }
                 }
 
-                app(AffiliateService::class)->attributeOrder($order);
+                app(AffiliateServiceInterface::class)->attributeOrder($order);
 
                 app(AnalyticsService::class)->recordOrderConversion($order);
 
