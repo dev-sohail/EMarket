@@ -129,7 +129,7 @@ class ApiHandlerAllowListTest extends TestCase
 
         foreach ($configured as $action) {
             $this->assertStringStartsWith(
-                'App\Services\Api\\',
+                'App\Modules\System\Services\Api\\',
                 $action,
                 'Only the purpose-built App\Modules\System\Services\Api readers may be dispatchable. '
                 ."Found: {$action}"
