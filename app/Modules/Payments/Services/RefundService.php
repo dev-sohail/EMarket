@@ -1,6 +1,7 @@
 <?php
 
-namespace App\Services\Payment;
+namespace App\Modules\Payments\Services;
+use App\Modules\Payments\Contracts\RefundServiceInterface;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Stripe\Exception\ApiErrorException;
 use Stripe\Refund;
 
-class RefundService
+class RefundService implements RefundServiceInterface
 {
     public function refund(Order $order, ?float $amount = null): array
     {

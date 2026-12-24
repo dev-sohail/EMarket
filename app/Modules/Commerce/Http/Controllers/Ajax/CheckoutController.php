@@ -9,7 +9,7 @@ use App\Modules\Commerce\Services\CartService;
 use App\Modules\Commerce\Services\CouponService;
 use App\Services\Pricing\PricingService;
 use App\Modules\Commerce\Services\ShippingService;
-use App\Services\Tax\TaxService;
+use App\Modules\Payments\Services\TaxService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;

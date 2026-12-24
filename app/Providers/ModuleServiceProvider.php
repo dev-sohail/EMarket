@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Modules\Catalog\Providers\CatalogModuleServiceProvider;
 use App\Modules\Commerce\Providers\CommerceModuleServiceProvider;
+use App\Modules\Payments\Providers\PaymentsModuleServiceProvider;
 use App\Modules\Content\Providers\ContentModuleServiceProvider;
 use App\Modules\Customer\Providers\CustomerModuleServiceProvider;
 use App\Modules\Erp\Providers\ErpModuleServiceProvider;
@@ -25,6 +26,7 @@ class ModuleServiceProvider extends ServiceProvider
         CatalogModuleServiceProvider::class,
         ErpModuleServiceProvider::class,
         CommerceModuleServiceProvider::class,
+        PaymentsModuleServiceProvider::class,
     ];
 
     public function register(): void

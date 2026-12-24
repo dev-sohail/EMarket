@@ -3,7 +3,6 @@
 use App\Http\Controllers\Store\CampaignController;
 use App\Http\Controllers\Store\HomeController;
 use App\Http\Controllers\Store\SearchController;
-use App\Http\Controllers\StripeController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -26,8 +25,8 @@ Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('
 // Commerce module routes (/cart, /shop, /product/*, /checkout, /order/success,
 // ajax cart/checkout/returns, admin orders/invoices/coupons/shipping/returns)
 // are registered by CommerceModuleServiceProvider via routes/commerce.php.
-// Stripe payment routes stay in this file until the Payments module extracts
-// StripeController.
+// Stripe payment routes are registered by PaymentsModuleServiceProvider via
+// routes/payments.php.
 
 // System Status Page
 //
@@ -171,12 +170,6 @@ Route::middleware(['auth:admin', 'admin:audit_logs.view'])
         return view('store.pages.up-status', compact('statuses', 'allOperational', 'systemInfo'));
     })->name('up-status');
 
-Route::get('/stripe/payment/{orderNumber}', [StripeController::class, 'success'])->name('stripe.payment');
-Route::get('/stripe/status/{orderNumber}', [StripeController::class, 'status'])->name('stripe.status');
-Route::post('/stripe/cancel/{orderNumber}', [StripeController::class, 'cancel'])->name('stripe.cancel');
-
-// Stripe Webhook (no CSRF, public endpoint)
-Route::post('/stripe/webhook', [StripeController::class, 'webhook'])->middleware('throttle:60,1')->name('stripe.webhook');
 
 // Order tracking routes are registered by CustomerModuleServiceProvider
 // via routes/customer.php.

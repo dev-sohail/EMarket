@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Services\Payment;
+namespace App\Modules\Payments\Services;
+use App\Modules\Payments\Contracts\CircuitBreakerInterface;
 
 use Illuminate\Support\Facades\Cache;
 use Throwable;
 
-class CircuitBreaker
+class CircuitBreaker implements CircuitBreakerInterface
 {
     public function __construct(
         protected string $key = 'stripe',

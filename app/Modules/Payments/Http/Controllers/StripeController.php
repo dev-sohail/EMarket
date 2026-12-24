@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Modules\Payments\Http\Controllers;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
@@ -9,6 +9,7 @@ use App\Models\OrderStatusHistory;
 use App\Models\PaymentMethod;
 use App\Models\StripeWebhookEvent;
 use App\Services\Notification\NotificationService;
+use App\Http\Controllers\Controller;
 use App\Modules\Commerce\Services\OrderService;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;

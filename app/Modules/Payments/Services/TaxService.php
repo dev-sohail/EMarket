@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Services\Tax;
+namespace App\Modules\Payments\Services;
+use App\Modules\Payments\Contracts\TaxServiceInterface;
 
 use App\Models\TaxRule;
 use Illuminate\Database\Eloquent\Collection;
 
-class TaxService
+class TaxService implements TaxServiceInterface
 {
     public function __construct(
         protected TaxRule $taxRule

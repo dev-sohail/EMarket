@@ -18,7 +18,7 @@ use App\Modules\Commerce\Services\CheckoutService;
 use App\Modules\Commerce\Services\CouponService;
 use App\Services\Pricing\PricingService;
 use App\Modules\Commerce\Services\ShippingService;
-use App\Services\Tax\TaxService;
+use App\Modules\Payments\Services\TaxService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
