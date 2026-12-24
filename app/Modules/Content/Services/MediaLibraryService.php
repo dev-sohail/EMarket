@@ -5,7 +5,7 @@ namespace App\Modules\Content\Services;
 use App\Models\Media;
 use App\Models\Setting;
 use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
-use App\Services\Shared\ImageCompression;
+use App\Modules\System\Services\Shared\ImageCompression;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;

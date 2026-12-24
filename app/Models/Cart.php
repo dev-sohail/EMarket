@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Services\Pricing\PricingService;
+use App\Modules\System\Services\PricingService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;

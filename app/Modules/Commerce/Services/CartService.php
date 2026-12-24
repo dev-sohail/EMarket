@@ -8,7 +8,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Modules\Erp\Contracts\InventoryServiceInterface;
 use App\Modules\Commerce\Contracts\CartServiceInterface;
-use App\Services\Pricing\PricingService;
+use App\Modules\System\Services\PricingService;
 use Illuminate\Support\Facades\DB;
 
 class CartService implements CartServiceInterface

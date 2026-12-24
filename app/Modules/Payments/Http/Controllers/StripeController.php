@@ -8,7 +8,7 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\PaymentMethod;
 use App\Models\StripeWebhookEvent;
-use App\Services\Notification\NotificationService;
+use App\Modules\System\Services\NotificationService;
 use App\Http\Controllers\Controller;
 use App\Modules\Commerce\Services\OrderService;
 use Illuminate\Contracts\Cache\LockTimeoutException;

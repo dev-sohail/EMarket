@@ -11,7 +11,7 @@ use App\Models\Permission;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
-use App\Services\Api\ApiRouteRegistrar;
+use App\Modules\System\Services\Api\ApiRouteRegistrar;
 use Database\Seeders\ApiManagementSeeder;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands;
 
-use App\Services\Api\Reflection\DefinitionReflector;
-use App\Services\Api\Reflection\ModelReflector;
-use App\Services\Api\Reflection\ModelResolver;
-use App\Services\Api\Reflection\PathConflictException;
+use App\Modules\System\Services\Api\Reflection\DefinitionReflector;
+use App\Modules\System\Services\Api\Reflection\ModelReflector;
+use App\Modules\System\Services\Api\Reflection\ModelResolver;
+use App\Modules\System\Services\Api\Reflection\PathConflictException;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\Filesystem;

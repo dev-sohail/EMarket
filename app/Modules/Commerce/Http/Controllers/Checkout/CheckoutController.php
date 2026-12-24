@@ -16,7 +16,7 @@ use App\Models\ShippingMethod;
 use App\Modules\Commerce\Services\CartService;
 use App\Modules\Commerce\Services\CheckoutService;
 use App\Modules\Commerce\Services\CouponService;
-use App\Services\Pricing\PricingService;
+use App\Modules\System\Services\PricingService;
 use App\Modules\Commerce\Services\ShippingService;
 use App\Modules\Payments\Services\TaxService;
 use Illuminate\Database\QueryException;

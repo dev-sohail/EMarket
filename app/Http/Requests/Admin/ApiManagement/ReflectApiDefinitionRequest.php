@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Admin\ApiManagement;
 
-use App\Services\Api\Reflection\DefinitionReflector;
-use App\Services\Api\Reflection\ModelResolver;
+use App\Modules\System\Services\Api\Reflection\DefinitionReflector;
+use App\Modules\System\Services\Api\Reflection\ModelResolver;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 use Throwable;

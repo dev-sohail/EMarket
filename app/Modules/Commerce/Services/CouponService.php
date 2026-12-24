@@ -8,7 +8,7 @@ use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
 use App\Models\Product;
-use App\Services\Pricing\PricingService;
+use App\Modules\System\Services\PricingService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;

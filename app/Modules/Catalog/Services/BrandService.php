@@ -4,8 +4,8 @@ namespace App\Modules\Catalog\Services;
 
 use App\Models\Brand;
 use App\Modules\Catalog\Contracts\BrandServiceInterface;
-use App\Services\Audit\AuditService;
-use App\Services\Notification\NotificationService;
+use App\Modules\System\Services\Audit\AuditService;
+use App\Modules\System\Services\NotificationService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 

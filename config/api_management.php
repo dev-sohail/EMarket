@@ -62,19 +62,19 @@ return [
         // The handlers the api_endpoints table currently holds. Each is a
         // read-only catalog/orders reader reached through
         // ApiDynamicController, which passes the Request as the only argument.
-        'App\Services\Api\StoreCatalogService::products',
-        'App\Services\Api\StoreCatalogService::product',
-        'App\Services\Api\StoreCatalogService::filters',
-        'App\Services\Api\AdminOrdersService::orders',
-        'App\Services\Api\AdminOrdersService::order',
+        'App\Modules\System\Services\Api\StoreCatalogService::products',
+        'App\Modules\System\Services\Api\StoreCatalogService::product',
+        'App\Modules\System\Services\Api\StoreCatalogService::filters',
+        'App\Modules\System\Services\Api\AdminOrdersService::orders',
+        'App\Modules\System\Services\Api\AdminOrdersService::order',
 
         // What DefinitionReflector writes when it generates a definition from a
         // model, so a reflected endpoint is servable without an admin having to
         // edit config. ReflectedCatalogService takes the model from the request's
         // api_endpoint attribute rather than from user input, and both methods
         // only ever read.
-        'App\Services\Api\ReflectedCatalogService::index',
-        'App\Services\Api\ReflectedCatalogService::show',
+        'App\Modules\System\Services\Api\ReflectedCatalogService::index',
+        'App\Modules\System\Services\Api\ReflectedCatalogService::show',
     ],
 
     /*

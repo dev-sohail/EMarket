@@ -9,7 +9,7 @@ use App\Models\Affiliate;
 use App\Models\AffiliateCommission;
 use App\Models\Customer;
 use App\Modules\Customer\Contracts\AffiliateServiceInterface;
-use App\Services\Shared\CsvSanitizer;
+use App\Modules\System\Services\Shared\CsvSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;

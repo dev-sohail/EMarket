@@ -8,7 +8,7 @@ use App\Models\Permission;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
-use App\Services\Api\ApiRouteRegistrar;
+use App\Modules\System\Services\Api\ApiRouteRegistrar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -208,7 +208,7 @@ class AdminReflectionUiTest extends TestCase
         ]);
         $endpoint = ApiEndpoint::create([
             'api_definition_id' => $definition->getKey(), 'method' => 'GET', 'path' => 'custom',
-            'action' => 'App\Services\Api\StoreCatalogService::products', 'handler_type' => 'service',
+            'action' => 'App\Modules\System\Services\Api\StoreCatalogService::products', 'handler_type' => 'service',
             'requires_auth' => true, 'is_active' => true, 'sort_order' => 1,
         ]);
 

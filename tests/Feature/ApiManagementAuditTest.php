@@ -9,7 +9,7 @@ use App\Models\Permission;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
-use App\Services\Api\StoreCatalogService;
+use App\Modules\System\Services\Api\StoreCatalogService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

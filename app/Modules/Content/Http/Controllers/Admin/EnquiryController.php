@@ -4,8 +4,8 @@ namespace App\Modules\Content\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Enquiry;
-use App\Services\Audit\AuditService;
-use App\Services\Notification\NotificationService;
+use App\Modules\System\Services\Audit\AuditService;
+use App\Modules\System\Services\NotificationService;
 use Illuminate\Http\Request;
 
 class EnquiryController extends Controller

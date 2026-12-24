@@ -8,7 +8,7 @@ use App\Models\Inventory;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Modules\Erp\Contracts\InventoryServiceInterface;
-use App\Services\Report\ReportService;
+use App\Modules\System\Services\ReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;

@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\Customer;
 use App\Models\User;
-use App\Services\Audit\AuditService;
-use App\Services\Notification\NotificationService;
+use App\Modules\System\Services\Audit\AuditService;
+use App\Modules\System\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
