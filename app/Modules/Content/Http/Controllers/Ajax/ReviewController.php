@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Ajax;
+namespace App\Modules\Content\Http\Controllers\Ajax;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Ajax\AjaxReviewRequest;
-use App\Services\Media\MediaLibraryService;
-use App\Services\Review\ReviewService;
+use App\Modules\Content\Services\MediaLibraryService;
+use App\Modules\Content\Services\ReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 

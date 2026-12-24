@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Banner;
 use App\Models\Media;
 use App\Models\Setting;
-use App\Services\Media\MediaLibraryService;
+use App\Modules\Content\Services\MediaLibraryService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;

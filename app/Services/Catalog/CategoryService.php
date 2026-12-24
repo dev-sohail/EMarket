@@ -3,8 +3,8 @@
 namespace App\Services\Catalog;
 
 use App\Models\Category;
+use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
 use App\Services\Audit\AuditService;
-use App\Services\Media\MediaLibraryService;
 use App\Services\Notification\NotificationService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
@@ -17,7 +17,7 @@ class CategoryService
         protected Category $category,
         protected NotificationService $notificationService,
         protected AuditService $auditService,
-        protected MediaLibraryService $mediaLibrary
+        protected MediaLibraryServiceInterface $mediaLibrary
     ) {}
 
     /**

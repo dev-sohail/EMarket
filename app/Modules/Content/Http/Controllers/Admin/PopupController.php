@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Modules\Content\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StorePopupRequest;
 use App\Http\Requests\Admin\UpdatePopupRequest;
 use App\Models\Popup;
-use App\Services\Media\MediaLibraryService;
+use App\Modules\Content\Services\MediaLibraryService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 

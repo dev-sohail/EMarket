@@ -6,15 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBrandRequest;
 use App\Http\Requests\Admin\UpdateBrandRequest;
 use App\Models\Brand;
+use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
 use App\Services\Catalog\BrandService;
-use App\Services\Media\MediaLibraryService;
 use Illuminate\Http\Request;
 
 class BrandController extends Controller
 {
     protected BrandService $brandService;
 
-    public function __construct(BrandService $brandService, protected MediaLibraryService $library)
+    public function __construct(BrandService $brandService, protected MediaLibraryServiceInterface $library)
     {
         $this->brandService = $brandService;
     }

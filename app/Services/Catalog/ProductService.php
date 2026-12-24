@@ -10,9 +10,9 @@ use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
 use App\Services\Audit\AuditService;
 use App\Services\Inventory\InventoryService;
-use App\Services\Media\MediaLibraryService;
 use App\Services\Notification\NotificationService;
 use App\Services\Shared\ImageCompression;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -29,7 +29,7 @@ class ProductService
         protected NotificationService $notificationService,
         protected AuditService $auditService,
         protected InventoryService $inventoryService,
-        protected MediaLibraryService $mediaLibrary
+        protected MediaLibraryServiceInterface $mediaLibrary
     ) {}
 
     private const ALLOWED_SEARCH_SORT_COLUMNS = [

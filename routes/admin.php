@@ -9,7 +9,6 @@ use App\Http\Controllers\Admin\AttributeController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\BannerController;
-use App\Http\Controllers\Admin\BlogPostController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CampaignController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -18,7 +17,6 @@ use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DataExportController;
-use App\Http\Controllers\Admin\EnquiryController;
 use App\Http\Controllers\Admin\Erp\AccountController;
 use App\Http\Controllers\Admin\Erp\AttachmentController;
 use App\Http\Controllers\Admin\Erp\BankAccountController;
@@ -40,22 +38,17 @@ use App\Http\Controllers\Admin\Erp\SalesOrderController;
 use App\Http\Controllers\Admin\Erp\StockMovementController;
 use App\Http\Controllers\Admin\Erp\SupplierController;
 use App\Http\Controllers\Admin\Erp\TrialBalanceController;
-use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FlashSaleController;
 use App\Http\Controllers\Admin\ImportExportController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\InvoiceController;
-use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderProcessorController;
-use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PaymentMethodController;
-use App\Http\Controllers\Admin\PopupController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReturnController;
-use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\ShippingController;
@@ -289,12 +282,8 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     Route::post('/returns/{return}/complete', [ReturnController::class, 'complete'])->name('admin.returns.complete');
     Route::post('/returns/{return}/note', [ReturnController::class, 'addNote'])->name('admin.returns.addNote');
 
-    // Reviews
-    Route::get('/reviews', [ReviewController::class, 'index'])->name('admin.reviews.index');
-    Route::post('/reviews/{review}/approve', [ReviewController::class, 'approve'])->name('admin.reviews.approve');
-    Route::post('/reviews/{review}/reject', [ReviewController::class, 'reject'])->name('admin.reviews.reject');
-    Route::post('/reviews/toggle-front', [ReviewController::class, 'toggleFront'])->name('admin.reviews.toggleFront');
-    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('admin.reviews.destroy');
+    // Content module admin routes (reviews, pages, faqs, enquiries, media, popups, blogs)
+    // are registered by ContentModuleServiceProvider via routes/content.php.
 
     // Invoices
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('admin.invoices.index');
@@ -316,34 +305,6 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     Route::get('/trust-benefits/settings', [TrustBenefitController::class, 'settings'])->name('admin.trust-benefits.settings');
     Route::put('/trust-benefits/settings', [TrustBenefitController::class, 'updateSettings'])->name('admin.trust-benefits.settings.update');
 
-    // Pages
-    Route::resource('pages', PageController::class)->names([
-        'index' => 'admin.pages.index',
-        'create' => 'admin.pages.create',
-        'store' => 'admin.pages.store',
-        'edit' => 'admin.pages.edit',
-        'update' => 'admin.pages.update',
-        'destroy' => 'admin.pages.destroy',
-    ])->except('show');
-    Route::patch('/pages/{page}/toggle-status', [PageController::class, 'toggleStatus'])->name('admin.pages.toggleStatus');
-
-    // FAQs
-    Route::resource('faqs', FaqController::class)->names([
-        'index' => 'admin.faqs.index',
-        'create' => 'admin.faqs.create',
-        'store' => 'admin.faqs.store',
-        'edit' => 'admin.faqs.edit',
-        'update' => 'admin.faqs.update',
-        'destroy' => 'admin.faqs.destroy',
-    ])->except('show');
-    Route::patch('/faqs/{faq}/toggle-status', [FaqController::class, 'toggleStatus'])->name('admin.faqs.toggleStatus');
-
-    // Enquiries
-    Route::get('/enquiries', [EnquiryController::class, 'index'])->name('admin.enquiries.index');
-    Route::get('/enquiries/{enquiry}', [EnquiryController::class, 'show'])->name('admin.enquiries.show');
-    Route::put('/enquiries/{enquiry}', [EnquiryController::class, 'update'])->name('admin.enquiries.update');
-    Route::delete('/enquiries/{enquiry}', [EnquiryController::class, 'destroy'])->name('admin.enquiries.destroy');
-
     // Banners
     Route::patch('/banners/reorder', [BannerController::class, 'reorder'])->name('admin.banners.reorder');
     Route::resource('banners', BannerController::class)->names([
@@ -355,29 +316,6 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
         'destroy' => 'admin.banners.destroy',
     ])->except('show');
     Route::patch('/banners/{banner}/toggle-status', [BannerController::class, 'toggleStatus'])->name('admin.banners.toggleStatus');
-
-    // Media Center
-    Route::get('/media/picker', [MediaController::class, 'picker'])->name('admin.media.picker');
-    Route::resource('media', MediaController::class)->names([
-        'index' => 'admin.media.index', 'create' => 'admin.media.create',
-        'store' => 'admin.media.store', 'edit' => 'admin.media.edit',
-        'update' => 'admin.media.update', 'destroy' => 'admin.media.destroy',
-    ])->parameters(['media' => 'media'])->except('show');
-    Route::get('/media/{media}/download', [MediaController::class, 'download'])->name('admin.media.download');
-    Route::patch('/media/{media}/toggle-status', [MediaController::class, 'toggleStatus'])->name('admin.media.toggleStatus');
-    Route::delete('/media/bulk-destroy', [MediaController::class, 'bulkDestroy'])->name('admin.media.bulkDestroy');
-
-    // Popups
-    Route::patch('/popups/reorder', [PopupController::class, 'reorder'])->name('admin.popups.reorder');
-    Route::resource('popups', PopupController::class)->names([
-        'index' => 'admin.popups.index',
-        'create' => 'admin.popups.create',
-        'store' => 'admin.popups.store',
-        'edit' => 'admin.popups.edit',
-        'update' => 'admin.popups.update',
-        'destroy' => 'admin.popups.destroy',
-    ])->except('show');
-    Route::patch('/popups/{popup}/toggle-status', [PopupController::class, 'toggleStatus'])->name('admin.popups.toggleStatus');
 
     // Affiliate
     Route::get('/affiliate', [AffiliateController::class, 'index'])->name('admin.affiliate.index');
@@ -442,21 +380,6 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     Route::get('/import-export/export/{model}', [ImportExportController::class, 'export'])->name('admin.import-export.export');
     Route::get('/import-export/sample/{model}', [ImportExportController::class, 'downloadSample'])->name('admin.import-export.sample');
     Route::post('/import-export/import/{model}', [ImportExportController::class, 'import'])->name('admin.import-export.import');
-
-    // Blogs
-    Route::resource('blogs', BlogPostController::class)->names([
-        'index' => 'admin.blogs.index',
-        'create' => 'admin.blogs.create',
-        'store' => 'admin.blogs.store',
-        'show' => 'admin.blogs.show',
-        'edit' => 'admin.blogs.edit',
-        'update' => 'admin.blogs.update',
-        'destroy' => 'admin.blogs.destroy',
-    ])->parameters(['blogs' => 'blogPost']);
-    Route::patch('/blogs/{blogPost}/toggle-show-on-site', [BlogPostController::class, 'toggleShowOnSite'])->name('admin.blogs.toggle-show-on-site');
-    Route::patch('/blogs/{blogPost}/toggle-featured', [BlogPostController::class, 'toggleFeatured'])->name('admin.blogs.toggle-featured');
-    Route::get('/blogs/settings', [BlogPostController::class, 'settings'])->name('admin.blogs.settings');
-    Route::put('/blogs/settings', [BlogPostController::class, 'updateSettings'])->name('admin.blogs.settings.update');
 
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index'])->name('admin.notifications.index');

@@ -7,13 +7,13 @@ use App\Http\Requests\Admin\StoreBannerRequest;
 use App\Http\Requests\Admin\UpdateBannerRequest;
 use App\Models\Banner;
 use App\Models\Media;
-use App\Services\Media\MediaLibraryService;
+use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class BannerController extends Controller
 {
-    public function __construct(protected MediaLibraryService $mediaLibrary) {}
+    public function __construct(protected MediaLibraryServiceInterface $mediaLibrary) {}
 
     private function normalizeDates(array $validated): array
     {

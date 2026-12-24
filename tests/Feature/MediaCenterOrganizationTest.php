@@ -10,7 +10,7 @@ use App\Models\Popup;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
-use App\Services\Media\MediaLibraryService;
+use App\Modules\Content\Services\MediaLibraryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;

@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Services\Media;
+namespace App\Modules\Content\Services;
 
 use App\Models\Media;
 use App\Models\Setting;
+use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
 use App\Services\Shared\ImageCompression;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,7 @@ use InvalidArgumentException;
  * in their existing columns, so no frontend contract changes; the Media Center
  * now owns the physical file and its metadata.
  */
-class MediaLibraryService
+class MediaLibraryService implements MediaLibraryServiceInterface
 {
     public const CATEGORIES = ['image', 'video', 'document', 'other'];
 

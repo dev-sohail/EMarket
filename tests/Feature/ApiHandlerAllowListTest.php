@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\Store\FaqController;
 use App\Models\ApiEndpoint;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\Content\Http\Controllers\Store\FaqController;
 use App\Services\Api\StoreCatalogService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

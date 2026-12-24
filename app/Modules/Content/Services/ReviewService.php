@@ -1,16 +1,17 @@
 <?php
 
-namespace App\Services\Review;
+namespace App\Modules\Content\Services;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\ReviewStatus;
 use App\Models\OrderItem;
 use App\Models\Review;
+use App\Modules\Content\Contracts\ReviewServiceInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
-class ReviewService
+class ReviewService implements ReviewServiceInterface
 {
     public function __construct(
         protected Review $review

@@ -7,14 +7,14 @@ use App\Http\Requests\Store\StoreReviewRequest;
 use App\Http\Requests\Store\UpdateReviewRequest;
 use App\Models\Product;
 use App\Models\Review;
-use App\Services\Review\ReviewService;
+use App\Modules\Content\Contracts\ReviewServiceInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
 
 class ReviewController extends Controller
 {
     public function __construct(
-        protected ReviewService $reviewService
+        protected ReviewServiceInterface $reviewService
     ) {}
 
     public function index()

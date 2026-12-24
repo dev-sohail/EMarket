@@ -10,8 +10,8 @@ use App\Models\Category;
 use App\Models\DiscountCampaign;
 use App\Models\FlashSale;
 use App\Models\Product;
+use App\Modules\Content\Contracts\ReviewServiceInterface;
 use App\Services\Catalog\ProductService;
-use App\Services\Review\ReviewService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 
@@ -19,7 +19,7 @@ class ShopController extends Controller
 {
     public function __construct(
         protected ProductService $productService,
-        protected ReviewService $reviewService
+        protected ReviewServiceInterface $reviewService
     ) {}
 
     public function index(Request $request)

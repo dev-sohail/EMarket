@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
-use App\Services\Media\MediaLibraryService;
+use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
 {
-    public function __construct(protected MediaLibraryService $library) {}
+    public function __construct(protected MediaLibraryServiceInterface $library) {}
 
     /**
      * Theme colour tokens and their fallbacks. Kept here so every settings page

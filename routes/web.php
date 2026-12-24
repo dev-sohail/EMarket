@@ -14,22 +14,17 @@ use App\Http\Controllers\Customer\ReturnController;
 use App\Http\Controllers\Customer\ReviewController;
 use App\Http\Controllers\Customer\WishlistController;
 use App\Http\Controllers\Store\AffiliateController as StoreAffiliateController;
-use App\Http\Controllers\Store\BlogController;
 use App\Http\Controllers\Store\BrandController;
 use App\Http\Controllers\Store\CampaignController;
 use App\Http\Controllers\Store\CartController;
 use App\Http\Controllers\Store\CategoryController;
-use App\Http\Controllers\Store\FaqController;
 use App\Http\Controllers\Store\FlashSaleController;
 use App\Http\Controllers\Store\HomeController;
-use App\Http\Controllers\Store\PageController;
 use App\Http\Controllers\Store\ReferralController;
 use App\Http\Controllers\Store\SearchController;
 use App\Http\Controllers\Store\ShopController;
 use App\Http\Controllers\StripeController;
-use App\Models\Enquiry;
 use Illuminate\Foundation\Application;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -46,32 +41,15 @@ Route::get('/flash-sales', [FlashSaleController::class, 'index'])->name('flash-s
 Route::get('/flash-sales/{flashSale}', [FlashSaleController::class, 'show'])->name('flash-sales.show');
 Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
 Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
-Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
-Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+
+// Content module routes (/blog, /faq, /contact, /{page}) are registered by
+// ContentModuleServiceProvider via routes/content.php.
 
 // Affiliate referral capture
 Route::get('/ref/{code}', [ReferralController::class, 'go'])->name('referral.go');
 
 // Affiliate program landing page
 Route::get('/affiliate', [StoreAffiliateController::class, 'landing'])->name('affiliate')->middleware('affiliate.enabled');
-
-// Contact
-Route::get('/contact', fn () => view('store.pages.contact'))->name('store.contact');
-Route::post('/contact', function (Request $request) {
-    $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'email' => 'required|email',
-        'subject' => 'required|string|max:255',
-        'message' => 'required|string|max:5000',
-    ]);
-
-    Enquiry::create($validated);
-
-    return back()->with('success', 'Thank you! Your message has been sent.');
-})->middleware('throttle:5,1')->name('store.contact.submit');
-
-// FAQ
-Route::get('/faq', [FaqController::class, 'index'])->name('faq');
 
 // System Status Page
 //
@@ -293,8 +271,3 @@ Route::middleware(['throttle:10,1'])->group(function () {
 Route::middleware('guest_or_customer')
     ->get('ajax/checkout/pdf', [CheckoutController::class, 'generatePdf'])
     ->name('checkout.pdf');
-
-// Public page routes (resolved by slug, placed after all specific routes)
-Route::get('/{page}', [PageController::class, 'show'])->name('page.show')->whereIn('page', [
-    'about-us', 'terms', 'privacy-policy', 'delivery-info', 'return-policy',
-]);

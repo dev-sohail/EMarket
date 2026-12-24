@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\UpdateProfileRequest;
-use App\Services\Media\MediaLibraryService;
+use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
 
 class ProfileController extends Controller
 {
-    public function __construct(protected MediaLibraryService $library) {}
+    public function __construct(protected MediaLibraryServiceInterface $library) {}
 
     public function edit()
     {

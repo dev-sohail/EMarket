@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Admin\Erp;
 use App\Http\Controllers\Admin\BaseController;
 use App\Models\Attachment;
 use App\Models\Company;
-use App\Services\Media\MediaLibraryService;
+use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class AttachmentController extends BaseController
 {
-    public function __construct(protected MediaLibraryService $library) {}
+    public function __construct(protected MediaLibraryServiceInterface $library) {}
 
     public function index(Request $request)
     {
