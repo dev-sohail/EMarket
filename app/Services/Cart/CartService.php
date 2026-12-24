@@ -6,7 +6,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
-use App\Services\Inventory\InventoryService;
+use App\Modules\Erp\Contracts\InventoryServiceInterface;
 use App\Services\Pricing\PricingService;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +15,7 @@ class CartService
     public function __construct(
         protected Cart $cart,
         protected CartItem $cartItem,
-        protected InventoryService $inventoryService,
+        protected InventoryServiceInterface $inventoryService,
         protected PricingService $pricingService
     ) {}
 

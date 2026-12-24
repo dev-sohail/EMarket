@@ -15,9 +15,9 @@ use App\Models\OrderStatusHistory;
 use App\Models\PaymentMethod;
 use App\Models\User;
 use App\Modules\Customer\Contracts\AffiliateServiceInterface;
+use App\Modules\Erp\Contracts\InventoryServiceInterface;
 use App\Services\Analytics\AnalyticsService;
 use App\Services\Coupon\CouponService;
-use App\Services\Inventory\InventoryService;
 use App\Services\Notification\NotificationService;
 use App\Services\Order\OrderService;
 use App\Services\Payment\CircuitBreaker;
@@ -36,7 +36,7 @@ class CheckoutService
 {
     public function __construct(
         protected PricingService $pricingService,
-        protected InventoryService $inventoryService,
+        protected InventoryServiceInterface $inventoryService,
         protected CouponService $couponService,
         protected NotificationService $notificationService,
         protected OrderService $orderService,

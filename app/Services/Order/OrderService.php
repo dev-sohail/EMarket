@@ -15,8 +15,8 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\PaymentMethod;
 use App\Models\ReturnItem;
+use App\Modules\Erp\Contracts\InventoryServiceInterface;
 use App\Services\Audit\AuditService;
-use App\Services\Inventory\InventoryService;
 use App\Services\Notification\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -76,7 +76,7 @@ class OrderService
         protected Order $order,
         protected NotificationService $notificationService,
         protected AuditService $auditService,
-        protected InventoryService $inventoryService
+        protected InventoryServiceInterface $inventoryService
     ) {}
 
     public function verifyOrder(string $orderId): array

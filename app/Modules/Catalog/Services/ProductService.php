@@ -12,8 +12,8 @@ use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Modules\Catalog\Contracts\ProductServiceInterface;
 use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
+use App\Modules\Erp\Contracts\InventoryServiceInterface;
 use App\Services\Audit\AuditService;
-use App\Services\Inventory\InventoryService;
 use App\Services\Notification\NotificationService;
 use App\Services\Shared\ImageCompression;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -29,7 +29,7 @@ class ProductService implements ProductServiceInterface
         protected Product $product,
         protected NotificationService $notificationService,
         protected AuditService $auditService,
-        protected InventoryService $inventoryService,
+        protected InventoryServiceInterface $inventoryService,
         protected MediaLibraryServiceInterface $mediaLibrary
     ) {}
 

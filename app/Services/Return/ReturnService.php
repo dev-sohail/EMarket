@@ -12,7 +12,7 @@ use App\Models\OrderStatusHistory;
 use App\Models\ProductReturn as ReturnModel;
 use App\Models\ReturnItem;
 use App\Models\ReturnStatusHistory;
-use App\Services\Inventory\InventoryService;
+use App\Modules\Erp\Contracts\InventoryServiceInterface;
 use App\Services\Order\OrderService;
 use App\Services\Payment\RefundService;
 use Carbon\Carbon;
@@ -28,7 +28,7 @@ class ReturnService
 
     public function __construct(
         protected ReturnModel $return,
-        protected InventoryService $inventoryService,
+        protected InventoryServiceInterface $inventoryService,
         protected OrderService $orderService,
         protected ?RefundService $refundService = null
     ) {}
