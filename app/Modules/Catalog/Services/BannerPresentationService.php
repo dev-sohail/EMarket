@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Services\Banner;
+namespace App\Modules\Catalog\Services;
 
 use App\Models\Banner;
+use App\Modules\Catalog\Contracts\BannerPresentationServiceInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -12,7 +13,7 @@ use Illuminate\Support\Collection;
  * image carousel or a video. Both are flattened into slides so the storefront
  * has one renderer regardless of how the content was entered in the admin.
  */
-class BannerPresentationService
+class BannerPresentationService implements BannerPresentationServiceInterface
 {
     private const DEFAULT_LAYOUTS = [
         'homepage' => 'split',

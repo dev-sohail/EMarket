@@ -1,11 +1,8 @@
 <?php
 
 use App\Http\Controllers\Checkout\CheckoutController;
-use App\Http\Controllers\Store\BrandController;
 use App\Http\Controllers\Store\CampaignController;
 use App\Http\Controllers\Store\CartController;
-use App\Http\Controllers\Store\CategoryController;
-use App\Http\Controllers\Store\FlashSaleController;
 use App\Http\Controllers\Store\HomeController;
 use App\Http\Controllers\Store\SearchController;
 use App\Http\Controllers\Store\ShopController;
@@ -22,13 +19,12 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/cart', [CartController::class, 'index'])->name('cart');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
 Route::get('/product/{product}', [ShopController::class, 'show'])->name('product.show');
-Route::get('/category/{category}', [CategoryController::class, 'show'])->name('category.show');
-Route::get('/brand/{brand}', [BrandController::class, 'show'])->name('brand.show');
 Route::get('/search', [SearchController::class, 'index'])->name('search');
-Route::get('/flash-sales', [FlashSaleController::class, 'index'])->name('flash-sales.index');
-Route::get('/flash-sales/{flashSale}', [FlashSaleController::class, 'show'])->name('flash-sales.show');
 Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
 Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+
+// Catalog module routes (/category/*, /brand/*, /flash-sales*) are registered by
+// CatalogModuleServiceProvider via routes/catalog.php.
 
 // Content module routes (/blog, /faq, /contact, /{page}) are registered by
 // ContentModuleServiceProvider via routes/content.php.

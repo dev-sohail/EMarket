@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Store;
+namespace App\Modules\Catalog\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
 use App\Models\Brand;

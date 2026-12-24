@@ -4,18 +4,18 @@ namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
 use App\Models\FlashSale;
-use App\Services\Banner\BannerPresentationService;
-use App\Services\Catalog\BrandService;
-use App\Services\Catalog\CategoryService;
-use App\Services\Catalog\ProductService;
+use App\Modules\Catalog\Contracts\BannerPresentationServiceInterface;
+use App\Modules\Catalog\Contracts\BrandServiceInterface;
+use App\Modules\Catalog\Contracts\CategoryServiceInterface;
+use App\Modules\Catalog\Contracts\ProductServiceInterface;
 
 class HomeController extends Controller
 {
     public function __construct(
-        protected ProductService $productService,
-        protected CategoryService $categoryService,
-        protected BrandService $brandService,
-        protected BannerPresentationService $banners
+        protected ProductServiceInterface $productService,
+        protected CategoryServiceInterface $categoryService,
+        protected BrandServiceInterface $brandService,
+        protected BannerPresentationServiceInterface $banners
     ) {}
 
     public function index()

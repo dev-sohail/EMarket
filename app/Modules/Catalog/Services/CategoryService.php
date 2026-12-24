@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Services\Catalog;
+namespace App\Modules\Catalog\Services;
 
 use App\Models\Category;
+use App\Modules\Catalog\Contracts\CategoryServiceInterface;
 use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
 use App\Services\Audit\AuditService;
 use App\Services\Notification\NotificationService;
@@ -11,7 +12,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class CategoryService
+class CategoryService implements CategoryServiceInterface
 {
     public function __construct(
         protected Category $category,

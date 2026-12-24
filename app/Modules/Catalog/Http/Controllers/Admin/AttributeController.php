@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Modules\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreAttributeRequest;
 use App\Http\Requests\Admin\UpdateAttributeRequest;
 use App\Models\Attribute;
 use App\Models\AttributeValue;
-use App\Services\Catalog\AttributeService;
+use App\Modules\Catalog\Services\AttributeService;
 
 class AttributeController extends Controller
 {

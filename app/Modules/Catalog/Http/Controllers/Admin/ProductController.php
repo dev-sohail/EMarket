@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Modules\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreProductRequest;
@@ -9,7 +9,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\Tag;
-use App\Services\Catalog\ProductService;
+use App\Modules\Catalog\Services\ProductService;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller

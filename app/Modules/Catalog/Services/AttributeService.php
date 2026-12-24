@@ -1,13 +1,14 @@
 <?php
 
-namespace App\Services\Catalog;
+namespace App\Modules\Catalog\Services;
 
 use App\Models\Attribute;
 use App\Models\AttributeValue;
+use App\Modules\Catalog\Contracts\AttributeServiceInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
-class AttributeService
+class AttributeService implements AttributeServiceInterface
 {
     public function __construct(
         protected Attribute $attribute

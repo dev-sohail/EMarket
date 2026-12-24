@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Modules\Catalog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBrandRequest;
 use App\Http\Requests\Admin\UpdateBrandRequest;
 use App\Models\Brand;
+use App\Modules\Catalog\Services\BrandService;
 use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
-use App\Services\Catalog\BrandService;
 use Illuminate\Http\Request;
 
 class BrandController extends Controller

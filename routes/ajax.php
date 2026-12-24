@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Ajax\CartController;
 use App\Http\Controllers\Ajax\CheckoutController;
-use App\Http\Controllers\Ajax\ProductController;
 use App\Http\Controllers\Ajax\ReturnController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,10 +15,7 @@ Route::middleware('throttle:60,1')->prefix('ajax')->group(function () {
 
     // Wishlist routes are registered by CustomerModuleServiceProvider via routes/customer.php.
 
-    // Product Routes
-    Route::get('/products/search', [ProductController::class, 'search'])->name('ajax.products.search');
-    Route::get('/products/filter', [ProductController::class, 'filter'])->name('ajax.products.filter');
-    Route::get('/products/variants', [ProductController::class, 'variants'])->name('ajax.products.variants');
+    // Product routes are registered by CatalogModuleServiceProvider via routes/catalog.php.
 
     // Checkout Routes
     Route::post('/checkout/calculate', [CheckoutController::class, 'calculate'])->name('ajax.checkout.calculate');

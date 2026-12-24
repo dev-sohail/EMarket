@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Modules\Catalog\Providers\CatalogModuleServiceProvider;
 use App\Modules\Content\Providers\ContentModuleServiceProvider;
 use App\Modules\Customer\Providers\CustomerModuleServiceProvider;
 use Illuminate\Support\ServiceProvider;
@@ -19,6 +20,7 @@ class ModuleServiceProvider extends ServiceProvider
     protected array $modules = [
         ContentModuleServiceProvider::class,
         CustomerModuleServiceProvider::class,
+        CatalogModuleServiceProvider::class,
     ];
 
     public function register(): void

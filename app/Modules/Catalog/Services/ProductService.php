@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Catalog;
+namespace App\Modules\Catalog\Services;
 
 use App\Models\Attribute;
 use App\Models\AttributeValue;
@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use App\Modules\Catalog\Contracts\ProductServiceInterface;
 use App\Modules\Content\Contracts\MediaLibraryServiceInterface;
 use App\Services\Audit\AuditService;
 use App\Services\Inventory\InventoryService;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
-class ProductService
+class ProductService implements ProductServiceInterface
 {
     public function __construct(
         protected Product $product,

@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Services\Catalog;
+namespace App\Modules\Catalog\Services;
 
 use App\Models\Brand;
+use App\Modules\Catalog\Contracts\BrandServiceInterface;
 use App\Services\Audit\AuditService;
 use App\Services\Notification\NotificationService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
-class BrandService
+class BrandService implements BrandServiceInterface
 {
     public function __construct(
         protected Brand $brand,

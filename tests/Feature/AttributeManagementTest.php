@@ -8,7 +8,7 @@ use App\Models\Permission;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
-use App\Services\Catalog\AttributeService;
+use App\Modules\Catalog\Contracts\AttributeServiceInterface;
 use Database\Factories\AttributeFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -397,7 +397,7 @@ class AttributeManagementTest extends TestCase
             AttributeValue::where('attribute_id', $viaService->getKey())->firstOrFail()
         );
 
-        app(AttributeService::class)->delete($viaService->getKey());
+        app(AttributeServiceInterface::class)->delete($viaService->getKey());
 
         $this->assertDatabaseMissing('attributes', ['_id' => $viaService->getKey()]);
         $this->assertSame(0, DB::table('attribute_values')->count());
@@ -459,7 +459,7 @@ class AttributeManagementTest extends TestCase
         $value = AttributeValue::factory()->forAttribute($attribute)->withText('Cotton')->create();
         [$product] = $this->attachValueToProduct($value);
 
-        app(AttributeService::class)->update($attribute->getKey(), [
+        app(AttributeServiceInterface::class)->update($attribute->getKey(), [
             'name' => $attribute->name,
             'values' => ['', '  '],
         ]);

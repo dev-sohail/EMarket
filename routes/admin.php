@@ -4,12 +4,8 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\ApiManagement\ApiDefinitionController;
 use App\Http\Controllers\Admin\ApiManagement\ApiDefinitionReflectorController;
 use App\Http\Controllers\Admin\ApiManagement\ApiEndpointController;
-use App\Http\Controllers\Admin\AttributeController;
 use App\Http\Controllers\Admin\AuditLogController;
-use App\Http\Controllers\Admin\BannerController;
-use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CampaignController;
-use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChatShopController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -35,7 +31,6 @@ use App\Http\Controllers\Admin\Erp\SalesOrderController;
 use App\Http\Controllers\Admin\Erp\StockMovementController;
 use App\Http\Controllers\Admin\Erp\SupplierController;
 use App\Http\Controllers\Admin\Erp\TrialBalanceController;
-use App\Http\Controllers\Admin\FlashSaleController;
 use App\Http\Controllers\Admin\ImportExportController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\InvoiceController;
@@ -43,16 +38,13 @@ use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderProcessorController;
 use App\Http\Controllers\Admin\PaymentMethodController;
-use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReturnController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\ShippingController;
 use App\Http\Controllers\Admin\StockEntryController;
 use App\Http\Controllers\Admin\StockImportController;
-use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\TaxController;
-use App\Http\Controllers\Admin\TrustBenefitController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/admin', [DashboardController::class, 'index'])
@@ -62,73 +54,14 @@ Route::get('/admin', [DashboardController::class, 'index'])
 // Customer module admin routes (login/logout, customers, users, roles, affiliate)
 // are registered by CustomerModuleServiceProvider via routes/customer.php.
 
+// Catalog module admin routes (products, categories, brands, tags, attributes,
+// flash sales, trust benefits, banners) are registered by
+// CatalogModuleServiceProvider via routes/catalog.php.
+
 Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     Route::get('dashboard', function () {
         return redirect('/admin');
     })->name('admin.dashboard.redirect');
-
-    // Products
-    Route::resource('products', ProductController::class)->names([
-        'index' => 'admin.products.index',
-        'create' => 'admin.products.create',
-        'store' => 'admin.products.store',
-        'edit' => 'admin.products.edit',
-        'update' => 'admin.products.update',
-        'destroy' => 'admin.products.destroy',
-    ])->except('show');
-    Route::patch('/products/{product}/toggle-status', [ProductController::class, 'toggleStatus'])->name('admin.products.toggleStatus');
-    Route::patch('/products/{product}/toggle-featured', [ProductController::class, 'toggleFeatured'])->name('admin.products.toggleFeatured');
-    Route::get('/products/{product}/images', [ProductController::class, 'manageImages'])->name('admin.products.images');
-    Route::post('/products/{product}/images', [ProductController::class, 'storeImages'])->name('admin.products.images.store');
-    Route::delete('/products/{product}/images/bulk-delete', [ProductController::class, 'bulkDeleteImages'])->name('admin.products.images.bulk-delete');
-    Route::delete('/products/{product}/images/{image}', [ProductController::class, 'deleteImage'])->name('admin.products.images.destroy');
-    Route::post('/products/{product}/images/reorder', [ProductController::class, 'reorderImages'])->name('admin.products.images.reorder');
-    Route::post('/products/{product}/images/{image}/primary', [ProductController::class, 'setPrimaryImage'])->name('admin.products.images.primary');
-    Route::patch('/products/{product}/images/{image}/toggle-public', [ProductController::class, 'toggleImagePublic'])->name('admin.products.images.toggle-public');
-    Route::post('/products/{product}/images/{image}/crop', [ProductController::class, 'updateImageCrop'])->name('admin.products.images.crop');
-    Route::post('/products/{product}/images/{image}/rotate', [ProductController::class, 'rotateImage'])->name('admin.products.images.rotate');
-    Route::get('/products/variants', [ProductController::class, 'variants'])->name('admin.products.variants');
-
-    // Categories
-    Route::resource('categories', CategoryController::class)->names([
-        'index' => 'admin.categories.index',
-        'create' => 'admin.categories.create',
-        'store' => 'admin.categories.store',
-        'edit' => 'admin.categories.edit',
-        'update' => 'admin.categories.update',
-        'destroy' => 'admin.categories.destroy',
-    ])->except('show');
-    Route::patch('/categories/{category}/toggle-status', [CategoryController::class, 'toggleStatus'])->name('admin.categories.toggleStatus');
-
-    // Brands
-    Route::resource('brands', BrandController::class)->names([
-        'index' => 'admin.brands.index',
-        'create' => 'admin.brands.create',
-        'store' => 'admin.brands.store',
-        'edit' => 'admin.brands.edit',
-        'update' => 'admin.brands.update',
-        'destroy' => 'admin.brands.destroy',
-    ])->except('show');
-    Route::patch('/brands/{brand}/toggle-status', [BrandController::class, 'toggleStatus'])->name('admin.brands.toggleStatus');
-    Route::patch('/brands/{brand}/toggle-home', [BrandController::class, 'toggleHome'])->name('admin.brands.toggleHome');
-
-    // Tags
-    Route::get('/tags', [TagController::class, 'index'])->name('admin.tags.index');
-    Route::get('/tags/create', [TagController::class, 'create'])->name('admin.tags.create');
-    Route::post('/tags', [TagController::class, 'store'])->name('admin.tags.store');
-    Route::get('/tags/{tag}/edit', [TagController::class, 'edit'])->name('admin.tags.edit');
-    Route::put('/tags/{tag}', [TagController::class, 'update'])->name('admin.tags.update');
-    Route::delete('/tags/{tag}', [TagController::class, 'destroy'])->name('admin.tags.destroy');
-
-    // Attributes
-    Route::resource('attributes', AttributeController::class)->names([
-        'index' => 'admin.attributes.index',
-        'create' => 'admin.attributes.create',
-        'store' => 'admin.attributes.store',
-        'edit' => 'admin.attributes.edit',
-        'update' => 'admin.attributes.update',
-        'destroy' => 'admin.attributes.destroy',
-    ])->except('show');
 
     // Inventory
     Route::get('/inventory', [InventoryController::class, 'index'])->name('admin.inventory.index');
@@ -198,17 +131,6 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     ])->except('show');
     Route::patch('/campaigns/{campaign}/toggle-status', [CampaignController::class, 'toggleStatus'])->name('admin.campaigns.toggleStatus');
 
-    // Flash Sales
-    Route::resource('flash-sales', FlashSaleController::class)->names([
-        'index' => 'admin.flash-sales.index',
-        'create' => 'admin.flash-sales.create',
-        'store' => 'admin.flash-sales.store',
-        'edit' => 'admin.flash-sales.edit',
-        'update' => 'admin.flash-sales.update',
-        'destroy' => 'admin.flash-sales.destroy',
-    ])->except('show')->parameters(['flash-sales' => 'flashSale']);
-    Route::patch('/flash-sales/{flashSale}/toggle-status', [FlashSaleController::class, 'toggleStatus'])->name('admin.flash-sales.toggleStatus');
-
     // Payment Methods (fixed catalog: COD and Online; names, instructions and availability are configurable)
     Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('admin.payment-methods.index');
     Route::get('/payment-methods/{paymentMethod}/edit', [PaymentMethodController::class, 'edit'])->name('admin.payment-methods.edit');
@@ -270,30 +192,6 @@ Route::middleware(['auth:admin', 'admin'])->prefix('admin')->group(function () {
     Route::post('/invoices', [InvoiceController::class, 'store'])->name('admin.invoices.store');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('admin.invoices.show');
     Route::get('/invoices/{invoice}/download', [InvoiceController::class, 'download'])->name('admin.invoices.download');
-
-    // Trust Benefits
-    Route::get('/trust-benefits', [TrustBenefitController::class, 'index'])->name('admin.trust-benefits.index');
-    Route::get('/trust-benefits/create', [TrustBenefitController::class, 'create'])->name('admin.trust-benefits.create');
-    Route::post('/trust-benefits', [TrustBenefitController::class, 'store'])->name('admin.trust-benefits.store');
-    Route::get('/trust-benefits/{trustBenefit}/edit', [TrustBenefitController::class, 'edit'])->name('admin.trust-benefits.edit');
-    Route::put('/trust-benefits/{trustBenefit}', [TrustBenefitController::class, 'update'])->name('admin.trust-benefits.update');
-    Route::delete('/trust-benefits/{trustBenefit}', [TrustBenefitController::class, 'destroy'])->name('admin.trust-benefits.destroy');
-    Route::patch('/trust-benefits/{trustBenefit}/toggle-status', [TrustBenefitController::class, 'toggleStatus'])->name('admin.trust-benefits.toggle');
-    Route::post('/trust-benefits/reorder', [TrustBenefitController::class, 'reorder'])->name('admin.trust-benefits.reorder');
-    Route::get('/trust-benefits/settings', [TrustBenefitController::class, 'settings'])->name('admin.trust-benefits.settings');
-    Route::put('/trust-benefits/settings', [TrustBenefitController::class, 'updateSettings'])->name('admin.trust-benefits.settings.update');
-
-    // Banners
-    Route::patch('/banners/reorder', [BannerController::class, 'reorder'])->name('admin.banners.reorder');
-    Route::resource('banners', BannerController::class)->names([
-        'index' => 'admin.banners.index',
-        'create' => 'admin.banners.create',
-        'store' => 'admin.banners.store',
-        'edit' => 'admin.banners.edit',
-        'update' => 'admin.banners.update',
-        'destroy' => 'admin.banners.destroy',
-    ])->except('show');
-    Route::patch('/banners/{banner}/toggle-status', [BannerController::class, 'toggleStatus'])->name('admin.banners.toggleStatus');
 
     // Settings
     Route::get('/settings', [SettingController::class, 'index'])->name('admin.settings.index');

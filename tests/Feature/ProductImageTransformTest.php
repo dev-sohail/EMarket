@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ProductImage;
-use App\Services\Catalog\ProductService;
+use App\Modules\Catalog\Contracts\ProductServiceInterface;
 use Illuminate\Support\Facades\Storage;
 use Mockery;
 use Tests\TestCase;
@@ -14,7 +14,7 @@ class ProductImageTransformTest extends TestCase
     {
         $image = $this->createImage(2, 3);
 
-        app(ProductService::class)->rotateImage($image);
+        app(ProductServiceInterface::class)->rotateImage($image);
 
         $dimensions = getimagesize(Storage::disk('public')->path($image->path));
 
@@ -26,7 +26,7 @@ class ProductImageTransformTest extends TestCase
     {
         $image = $this->createImage(4, 3);
 
-        app(ProductService::class)->cropImage($image, [
+        app(ProductServiceInterface::class)->cropImage($image, [
             'x' => 1,
             'y' => 1,
             'width' => 2,
@@ -47,7 +47,7 @@ class ProductImageTransformTest extends TestCase
 
         $image = $this->createImage(2, 3, 'image/webp');
 
-        app(ProductService::class)->rotateImage($image);
+        app(ProductServiceInterface::class)->rotateImage($image);
 
         $dimensions = getimagesize(Storage::disk('public')->path($image->path));
 
@@ -61,7 +61,7 @@ class ProductImageTransformTest extends TestCase
         $image = $this->createImage(4, 3);
 
         try {
-            app(ProductService::class)->cropImage($image, [
+            app(ProductServiceInterface::class)->cropImage($image, [
                 'x' => 3,
                 'y' => 0,
                 'width' => 2,

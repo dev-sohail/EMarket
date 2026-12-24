@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Ajax;
+namespace App\Modules\Catalog\Http\Controllers\Ajax;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
