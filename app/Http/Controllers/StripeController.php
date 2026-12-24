@@ -9,7 +9,7 @@ use App\Models\OrderStatusHistory;
 use App\Models\PaymentMethod;
 use App\Models\StripeWebhookEvent;
 use App\Services\Notification\NotificationService;
-use App\Services\Order\OrderService;
+use App\Modules\Commerce\Services\OrderService;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;

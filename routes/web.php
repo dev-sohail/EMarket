@@ -1,11 +1,8 @@
 <?php
 
-use App\Http\Controllers\Checkout\CheckoutController;
 use App\Http\Controllers\Store\CampaignController;
-use App\Http\Controllers\Store\CartController;
 use App\Http\Controllers\Store\HomeController;
 use App\Http\Controllers\Store\SearchController;
-use App\Http\Controllers\Store\ShopController;
 use App\Http\Controllers\StripeController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
@@ -16,9 +13,6 @@ use Illuminate\Support\Facades\Route;
 // Customer module routes (/login, /register, /affiliate, /customer/*) are
 // registered by CustomerModuleServiceProvider via routes/customer.php.
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/cart', [CartController::class, 'index'])->name('cart');
-Route::get('/shop', [ShopController::class, 'index'])->name('shop');
-Route::get('/product/{product}', [ShopController::class, 'show'])->name('product.show');
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
 Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
@@ -28,6 +22,12 @@ Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('
 
 // Content module routes (/blog, /faq, /contact, /{page}) are registered by
 // ContentModuleServiceProvider via routes/content.php.
+
+// Commerce module routes (/cart, /shop, /product/*, /checkout, /order/success,
+// ajax cart/checkout/returns, admin orders/invoices/coupons/shipping/returns)
+// are registered by CommerceModuleServiceProvider via routes/commerce.php.
+// Stripe payment routes stay in this file until the Payments module extracts
+// StripeController.
 
 // System Status Page
 //
@@ -171,15 +171,9 @@ Route::middleware(['auth:admin', 'admin:audit_logs.view'])
         return view('store.pages.up-status', compact('statuses', 'allOperational', 'systemInfo'));
     })->name('up-status');
 
-// Checkout Routes (Auth or Guest)
-Route::middleware(['guest_or_customer'])->group(function () {
-    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
-    Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
-    Route::get('/order/success/{orderNumber}', [CheckoutController::class, 'success'])->name('checkout.success');
-    Route::get('/stripe/payment/{orderNumber}', [StripeController::class, 'success'])->name('stripe.payment');
-    Route::get('/stripe/status/{orderNumber}', [StripeController::class, 'status'])->name('stripe.status');
-    Route::post('/stripe/cancel/{orderNumber}', [StripeController::class, 'cancel'])->name('stripe.cancel');
-});
+Route::get('/stripe/payment/{orderNumber}', [StripeController::class, 'success'])->name('stripe.payment');
+Route::get('/stripe/status/{orderNumber}', [StripeController::class, 'status'])->name('stripe.status');
+Route::post('/stripe/cancel/{orderNumber}', [StripeController::class, 'cancel'])->name('stripe.cancel');
 
 // Stripe Webhook (no CSRF, public endpoint)
 Route::post('/stripe/webhook', [StripeController::class, 'webhook'])->middleware('throttle:60,1')->name('stripe.webhook');
@@ -187,11 +181,3 @@ Route::post('/stripe/webhook', [StripeController::class, 'webhook'])->middleware
 // Order tracking routes are registered by CustomerModuleServiceProvider
 // via routes/customer.php.
 
-// Checkout PDF export
-// guest_or_customer rather than no middleware: the middleware lets guests
-// through (checkout is reachable before sign-in) while steering back-office
-// staff away, and the controller already scopes the cart to
-// auth()->user()?->customer or the request session.
-Route::middleware('guest_or_customer')
-    ->get('ajax/checkout/pdf', [CheckoutController::class, 'generatePdf'])
-    ->name('checkout.pdf');

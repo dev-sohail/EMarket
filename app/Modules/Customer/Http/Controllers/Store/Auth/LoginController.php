@@ -4,7 +4,7 @@ namespace App\Modules\Customer\Http\Controllers\Store\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\LoginRequest;
-use App\Services\Cart\CartService;
+use App\Modules\Commerce\Services\CartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;

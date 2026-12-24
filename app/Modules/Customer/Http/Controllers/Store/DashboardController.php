@@ -4,7 +4,7 @@ namespace App\Modules\Customer\Http\Controllers\Store;
 
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
-use App\Services\Order\OrderService;
+use App\Modules\Commerce\Services\OrderService;
 
 class DashboardController extends Controller
 {

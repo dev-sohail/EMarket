@@ -7,7 +7,7 @@ use App\Models\Order;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
-use App\Services\Order\OrderService;
+use App\Modules\Commerce\Services\OrderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
