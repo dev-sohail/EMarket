@@ -13,7 +13,7 @@
         @foreach($adminMenuSections ?? [] as $section)
             @php
                 $sectionLabel = $section['label'] ?? '';
-                $isCollapsible = ! empty($section['collapsible']) && $sectionLabel !== '';
+                $isCollapsible = $sectionLabel !== '';
             @endphp
             @if($sectionLabel !== '')
                 @if($isCollapsible)

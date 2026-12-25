@@ -6,6 +6,7 @@ use App\Models\Inventory;
 use App\Models\InventoryLot;
 use App\Models\Permission;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\Role;
 use App\Models\StockEntry;
 use App\Models\StockImport;
@@ -175,5 +176,180 @@ class StockEntryManagementTest extends TestCase
         $this->assertSame(12, $lot->quantity);
         $this->assertSame(12, Inventory::where('product_id', $product->getKey())->firstOrFail()->quantity);
         $this->assertSame(1, StockEntry::where('lot_id', $lot->getKey())->count());
+    }
+
+    public function test_an_outbound_entry_cannot_consume_reserved_stock(): void
+    {
+        $admin = $this->admin();
+        $product = $this->product();
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.inventory.stock-entries.store'), [
+                'type' => 'receipt',
+                'product_id' => $product->getKey(),
+                'lot_number' => 'LOT-RESERVED',
+                'quantity' => 5,
+            ])
+            ->assertRedirect();
+
+        Inventory::where('product_id', $product->getKey())->update(['reserved_quantity' => 2]);
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.inventory.stock-entries.store'), [
+                'type' => 'issue',
+                'product_id' => $product->getKey(),
+                'lot_number' => 'LOT-RESERVED',
+                'quantity' => 4,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertSame(5, InventoryLot::where('lot_number', 'LOT-RESERVED')->firstOrFail()->quantity);
+        $this->assertSame(5, Inventory::where('product_id', $product->getKey())->firstOrFail()->quantity);
+        $this->assertSame(1, StockEntry::count());
+    }
+
+    public function test_a_failed_import_row_rolls_back_its_partial_lot_mutation(): void
+    {
+        $admin = $this->admin();
+        $product = $this->product('CSV-RESERVE');
+
+        $csv = "product,lot_number,type,quantity\n"
+            .$product->sku.",LOT-BATCH,receipt,5\n"
+            .$product->sku.",LOT-BATCH,issue,6\n";
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.inventory.imports.store'), [
+                'stock_file' => UploadedFile::fake()->createWithContent('stock.csv', $csv),
+            ])
+            ->assertRedirect();
+
+        $import = StockImport::firstOrFail();
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.inventory.imports.post', $import->getKey()))
+            ->assertRedirect();
+
+        $import->refresh();
+        $this->assertSame('failed', $import->status);
+        $this->assertSame(1, $import->processed_rows);
+        $this->assertSame(1, $import->failed_rows);
+        $this->assertSame(5, InventoryLot::where('lot_number', 'LOT-BATCH')->firstOrFail()->quantity);
+        $this->assertSame(5, Inventory::where('product_id', $product->getKey())->firstOrFail()->quantity);
+        $this->assertSame(1, StockEntry::count());
+    }
+
+    public function test_lots_page_links_to_a_prefilled_stock_entry_and_filtered_ledger(): void
+    {
+        $admin = $this->admin();
+        $product = $this->product();
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.inventory.stock-entries.store'), [
+                'type' => 'opening',
+                'product_id' => $product->getKey(),
+                'lot_number' => 'LOT-VIEW-2',
+                'quantity' => 3,
+            ])
+            ->assertRedirect();
+
+        $lotsHtml = $this->actingAs($admin, 'admin')
+            ->get(route('admin.inventory.lots'))
+            ->assertOk()
+            ->getContent();
+
+        $postUrl = route('admin.inventory.stock-entries.create', [
+            'product_id' => $product->getKey(),
+            'lot_number' => 'LOT-VIEW-2',
+        ]);
+        $this->assertStringContainsString(e($postUrl), $lotsHtml);
+        $this->assertStringContainsString(e(route('admin.inventory.stock-entries.index', ['lot' => 'LOT-VIEW-2'])), $lotsHtml);
+
+        $formHtml = $this->actingAs($admin, 'admin')
+            ->get($postUrl)
+            ->assertOk()
+            ->getContent();
+        $this->assertStringContainsString('value="LOT-VIEW-2"', $formHtml);
+        $this->assertStringContainsString('value="'.$product->getKey().'"', $formHtml);
+
+        $ledgerHtml = $this->actingAs($admin, 'admin')
+            ->get(route('admin.inventory.stock-entries.index', ['lot' => 'LOT-VIEW-2']))
+            ->assertOk()
+            ->getContent();
+        $this->assertStringContainsString('LOT-VIEW-2', $ledgerHtml);
+    }
+
+    public function test_stock_entry_validation_rejects_negative_receipts_and_mismatched_variants(): void
+    {
+        $admin = $this->admin();
+        $product = $this->product();
+        $otherProduct = $this->product('STOCK-2');
+        $foreignVariant = ProductVariant::create([
+            'product_id' => $otherProduct->getKey(),
+            'sku' => 'VAR-FOREIGN-1',
+            'name' => 'Foreign Variant',
+            'price' => 10,
+        ]);
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.inventory.stock-entries.store'), [
+                'type' => 'receipt',
+                'product_id' => $product->getKey(),
+                'quantity' => -5,
+            ])
+            ->assertSessionHasErrors('quantity');
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.inventory.stock-entries.store'), [
+                'type' => 'receipt',
+                'product_id' => $product->getKey(),
+                'variant_id' => $foreignVariant->getKey(),
+                'quantity' => 5,
+            ])
+            ->assertSessionHasErrors('variant_id');
+
+        $this->assertSame(0, StockEntry::count());
+        $this->assertSame(0, InventoryLot::count());
+    }
+
+    public function test_a_depleted_lot_is_marked_depleted_and_reactivated_on_restock(): void
+    {
+        $admin = $this->admin();
+        $product = $this->product();
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.inventory.stock-entries.store'), [
+                'type' => 'receipt',
+                'product_id' => $product->getKey(),
+                'lot_number' => 'LOT-CYCLE',
+                'quantity' => 2,
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.inventory.stock-entries.store'), [
+                'type' => 'issue',
+                'product_id' => $product->getKey(),
+                'lot_number' => 'LOT-CYCLE',
+                'quantity' => 2,
+            ])
+            ->assertRedirect();
+
+        $lot = InventoryLot::where('lot_number', 'LOT-CYCLE')->firstOrFail();
+        $this->assertSame(0, $lot->quantity);
+        $this->assertSame('depleted', $lot->status);
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.inventory.stock-entries.store'), [
+                'type' => 'receipt',
+                'product_id' => $product->getKey(),
+                'lot_number' => 'LOT-CYCLE',
+                'quantity' => 3,
+            ])
+            ->assertRedirect();
+
+        $lot->refresh();
+        $this->assertSame(3, $lot->quantity);
+        $this->assertSame('active', $lot->status);
     }
 }

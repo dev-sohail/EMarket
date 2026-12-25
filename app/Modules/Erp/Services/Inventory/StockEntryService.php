@@ -2,6 +2,7 @@
 
 namespace App\Modules\Erp\Services\Inventory;
 
+use App\Models\Inventory;
 use App\Models\InventoryLot;
 use App\Models\StockEntry;
 use App\Models\StockImport;
@@ -65,6 +66,21 @@ class StockEntryService implements StockEntryServiceInterface
         $variantId = filled($data['variant_id'] ?? null) ? (string) $data['variant_id'] : null;
 
         return DB::transaction(function () use ($data, $type, $signedQuantity, $productId, $variantId, $userId) {
+            if ($signedQuantity < 0) {
+                $inventory = Inventory::where('product_id', $productId)
+                    ->when($variantId, fn ($q) => $q->where('variant_id', $variantId), fn ($q) => $q->whereNull('variant_id'))
+                    ->lockForUpdate()
+                    ->first();
+
+                $available = $inventory ? ($inventory->quantity - $inventory->reserved_quantity) : 0;
+
+                if ($available + $signedQuantity < 0) {
+                    throw new InvalidArgumentException(
+                        'Insufficient available stock. Available: '.$available.', requested: '.abs($signedQuantity)
+                    );
+                }
+            }
+
             $lot = $this->resolveLot($productId, $variantId, $data, $signedQuantity);
 
             $entry = StockEntry::create([
@@ -99,24 +115,31 @@ class StockEntryService implements StockEntryServiceInterface
         return DB::transaction(function () use ($import) {
             foreach ($import->rows()->where('status', 'pending')->orderBy('row_number')->get() as $row) {
                 try {
-                    $entry = $this->post([
-                        'type' => $row->type ?: 'receipt',
-                        'product_id' => $row->product_id,
-                        'variant_id' => $row->variant_id,
-                        'lot_number' => $row->lot_number,
-                        'quantity' => $row->quantity,
-                        'unit_cost' => $row->unit_cost,
-                        'entry_date' => $row->entry_date?->toDateString(),
-                        'expiry_date' => $row->expiry_date?->toDateString(),
-                        'reference' => $row->reference ?: 'Import '.$import->batch_number,
-                        'notes' => $row->notes,
-                    ], $import->created_by);
+                    // A nested transaction creates a savepoint: if posting fails
+                    // after resolveLot() has already touched a lot, only this row
+                    // is rolled back instead of leaking a partial lot balance.
+                    DB::transaction(function () use ($row, $import) {
+                        $entry = $this->post([
+                            'type' => $row->type ?: 'receipt',
+                            'product_id' => $row->product_id,
+                            'variant_id' => $row->variant_id,
+                            'lot_number' => $row->lot_number,
+                            'quantity' => $row->quantity,
+                            'unit_cost' => $row->unit_cost,
+                            'entry_date' => $row->entry_date?->toDateString(),
+                            'expiry_date' => $row->expiry_date?->toDateString(),
+                            'reference' => $row->reference ?: 'Import '.$import->batch_number,
+                            'notes' => $row->notes,
+                        ], $import->created_by);
 
-                    $row->update([
-                        'status' => 'posted',
-                        'error_message' => null,
-                        'reference' => $entry->entry_number,
-                    ]);
+                        $row->update([
+                            'status' => 'posted',
+                            'error_message' => null,
+                            'reference' => $entry->entry_number,
+                        ]);
+
+                        return $entry;
+                    });
                 } catch (InvalidArgumentException $e) {
                     $row->update([
                         'status' => 'error',
@@ -188,6 +211,7 @@ class StockEntryService implements StockEntryServiceInterface
 
         if ($signedQuantity !== 0) {
             $lotChanges['quantity'] = $lot->quantity + $signedQuantity;
+            $lotChanges['status'] = $lotChanges['quantity'] > 0 ? 'active' : 'depleted';
         }
 
         if ($signedQuantity > 0 && filled($data['unit_cost'] ?? null)) {

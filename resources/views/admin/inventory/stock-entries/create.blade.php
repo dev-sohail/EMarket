@@ -22,7 +22,7 @@
                 <label class="block text-sm font-medium mb-1">Type</label>
                 <select name="type" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm" required>
                     @foreach($types as $type)
-                        <option value="{{ $type }}" @selected(old('type', 'receipt') === $type)>{{ ucfirst($type) }}</option>
+                        <option value="{{ $type }}" @selected(old('type', $defaults['type']) === $type)>{{ ucfirst($type) }}</option>
                     @endforeach
                 </select>
                 <p class="mt-1 text-xs text-[var(--color-steel)]">Receipts, openings and returns add stock. Issues and damage remove it. Adjustments use the sign you enter.</p>
@@ -30,7 +30,7 @@
             </div>
             <div>
                 <label class="block text-sm font-medium mb-1">Lot / Batch Number</label>
-                <input type="text" name="lot_number" value="{{ old('lot_number') }}" placeholder="DEFAULT" maxlength="100"
+                <input type="text" name="lot_number" value="{{ old('lot_number', $defaults['lot_number']) }}" placeholder="DEFAULT" maxlength="100"
                        class="w-full border hairline rounded-lg px-4 py-2.5 text-sm">
                 <p class="mt-1 text-xs text-[var(--color-steel)]">Leave blank to use the DEFAULT lot for this product.</p>
                 @error('lot_number') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
@@ -43,7 +43,7 @@
                 <select name="product_id" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm" required>
                     <option value="">Select a product</option>
                     @foreach($products as $product)
-                        <option value="{{ $product->getKey() }}" @selected(old('product_id') === $product->getKey())>{{ $product->name }} ({{ $product->sku }})</option>
+                        <option value="{{ $product->getKey() }}" @selected(old('product_id', $defaults['product_id']) === $product->getKey())>{{ $product->name }} ({{ $product->sku }})</option>
                     @endforeach
                 </select>
                 @error('product_id') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
@@ -54,7 +54,7 @@
                     <option value="">Product-level stock</option>
                     @foreach($products as $product)
                         @foreach($product->variants as $variant)
-                            <option value="{{ $variant->getKey() }}" @selected(old('variant_id') === $variant->getKey())>
+                            <option value="{{ $variant->getKey() }}" @selected(old('variant_id', $defaults['variant_id']) === $variant->getKey())>
                                 {{ $product->name }} — {{ $variant->name }} ({{ $variant->sku }})
                             </option>
                         @endforeach
@@ -68,7 +68,7 @@
             <div>
                 <label class="block text-sm font-medium mb-1">Quantity</label>
                 <input type="number" name="quantity" value="{{ old('quantity') }}" class="w-full border hairline rounded-lg px-4 py-2.5 text-sm" required>
-                <p class="mt-1 text-xs text-[var(--color-steel)]">Positive for inbound, negative for adjustments that reduce stock.</p>
+                <p class="mt-1 text-xs text-[var(--color-steel)]">Positive whole number for receipts, openings, returns, issues and damage. Signed for adjustments.</p>
                 @error('quantity') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
             </div>
             <div>

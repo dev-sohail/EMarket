@@ -21,7 +21,7 @@
 
             <div class="space-y-3">
                 <label class="block text-sm font-medium text-[var(--color-ink-soft)]">Product</label>
-                <select name="product_id" id="product_id" class="w-full border rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent" required onchange="loadVariants(this.value)">
+                <select name="product_id" id="product_id" class="w-full border rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)] focus:border-transparent" required data-action="loadVariants" data-arg-value="0">
                     <option value="">Select a product</option>
                     @foreach($products as $product)
                         <option value="{{ $product->getKey() }}">{{ $product->name }}</option>
@@ -86,7 +86,7 @@
 </div>
 
 @push('scripts')
-<script>
+<script nonce="{{ $cspNonce ?? "" }}">
 function loadVariants(productId) {
     const variantSelect = document.getElementById('variant_id');
     variantSelect.innerHTML = '<option value="">Loading variants...</option>';

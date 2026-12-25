@@ -41,7 +41,13 @@
     </div>
 
     <div class="lg:col-span-3 bg-[var(--color-paper)] rounded-lg border hairline p-6">
-        <h2 class="font-display font-semibold text-lg mb-4">History for this lot</h2>
+        <div class="flex items-center justify-between gap-4 mb-4">
+            <h2 class="font-display font-semibold text-lg">History for this lot</h2>
+            @if($entry->lot)
+                <a href="{{ route('admin.inventory.stock-entries.index', ['lot' => $entry->lot->lot_number]) }}"
+                   class="text-sm text-[var(--color-red)] hover:underline">Filter ledger by this lot</a>
+            @endif
+        </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="text-left text-xs uppercase tracking-wider text-[var(--color-steel)]">

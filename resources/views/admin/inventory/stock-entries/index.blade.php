@@ -24,6 +24,10 @@
             @endforeach
         </select>
         <button type="submit" class="btn btn-dark">Filter</button>
+        @if($filters['lot'] !== '')
+            <a href="{{ route('admin.inventory.stock-entries.index', ['search' => $filters['search'], 'type' => $filters['type']]) }}"
+               class="self-center text-sm text-[var(--color-steel)] hover:text-[var(--color-red)]">Clear lot: {{ $filters['lot'] }} &times;</a>
+        @endif
     </form>
 
     <div class="overflow-x-auto">

@@ -2,6 +2,7 @@
 
 namespace App\Modules\System\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\BaseController;
 use App\Models\User;
 use App\Modules\System\Services\Audit\AuditService;
 use Illuminate\Http\Request;

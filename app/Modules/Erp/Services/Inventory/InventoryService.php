@@ -217,8 +217,9 @@ class InventoryService implements InventoryServiceInterface
                 $inventory->increment('quantity', $quantity);
             } else {
                 $newQuantity = $inventory->quantity - abs($quantity);
-                if ($newQuantity < 0) {
-                    throw new \InvalidArgumentException("Adjustment would result in negative stock. Current: {$inventory->quantity}, Requested decrement: ".abs($quantity));
+                if ($newQuantity < $inventory->reserved_quantity) {
+                    $available = $inventory->quantity - $inventory->reserved_quantity;
+                    throw new \InvalidArgumentException("Adjustment would exceed available stock. Available: {$available}, Requested decrement: ".abs($quantity));
                 }
                 $inventory->decrement('quantity', abs($quantity));
             }
