@@ -33,20 +33,21 @@
      * as unstyled text.
      */
     $statusTone = fn (OrderStatus $status): string => match ($status) {
-        OrderStatus::Pending => 'bg-[#F59E0B]/10 text-[#B45309]',
-        OrderStatus::Confirmed => 'bg-[#2563EB]/10 text-[#2563EB]',
+        OrderStatus::Pending => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]',
+        OrderStatus::UnderVerification => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]',
+        OrderStatus::Confirmed => 'bg-[var(--color-blue-light)]/10 text-[#2563EB]',
         OrderStatus::Processing => 'bg-[var(--color-red)]/10 text-[var(--color-red-dark)]',
-        OrderStatus::ReadyToShip, OrderStatus::Shipped, OrderStatus::OutForDelivery => 'bg-[#0E7490]/10 text-[#0E7490]',
-        OrderStatus::Delivered, OrderStatus::Completed => 'bg-[#1B7A43]/10 text-[#1B7A43]',
-        OrderStatus::Returned => 'bg-[#7C3AED]/10 text-[#7C3AED]',
+        OrderStatus::ReadyToShip, OrderStatus::Shipped, OrderStatus::OutForDelivery => 'bg-[var(--color-blue)]/10 text-[#0E7490]',
+        OrderStatus::Delivered, OrderStatus::Completed => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]',
+        OrderStatus::Returned => 'bg-[var(--color-purple)]/10 text-[var(--color-purple)]',
         OrderStatus::Cancelled => 'bg-[var(--color-steel)]/15 text-[var(--color-steel)]',
     };
 
     $paymentTone = fn (PaymentStatus $status): string => match ($status) {
-        PaymentStatus::Paid => 'bg-[#1B7A43]/10 text-[#1B7A43]',
-        PaymentStatus::Pending => 'bg-[#F59E0B]/10 text-[#B45309]',
+        PaymentStatus::Paid => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]',
+        PaymentStatus::Pending => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]',
         PaymentStatus::Failed => 'bg-[var(--color-red)]/10 text-[var(--color-red)]',
-        PaymentStatus::Refunded => 'bg-[#7C3AED]/10 text-[#7C3AED]',
+        PaymentStatus::Refunded => 'bg-[var(--color-purple)]/10 text-[var(--color-purple)]',
     };
 
     $activeFilterCount = collect($filters ?? [])
@@ -58,8 +59,8 @@
     @php
         $summaryCards = [
             ['label' => 'Total Orders', 'value' => number_format($stats['total'] ?? 0), 'icon' => 'fa-receipt', 'tone' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]', 'query' => []],
-            ['label' => 'Awaiting Fulfilment', 'value' => number_format(($stats['pending'] ?? 0) + ($stats['confirmed'] ?? 0) + ($stats['processing'] ?? 0)), 'icon' => 'fa-box-open', 'tone' => 'bg-[#F59E0B]/10 text-[#B45309]', 'query' => ['status' => 'processing']],
-            ['label' => 'Revenue', 'value' => format_currency($stats['revenue'] ?? 0), 'icon' => 'fa-sack-dollar', 'tone' => 'bg-[#1B7A43]/10 text-[#1B7A43]', 'query' => []],
+            ['label' => 'Awaiting Fulfilment', 'value' => number_format(($stats['pending'] ?? 0) + ($stats['confirmed'] ?? 0) + ($stats['processing'] ?? 0)), 'icon' => 'fa-box-open', 'tone' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]', 'query' => ['status' => 'processing']],
+            ['label' => 'Revenue', 'value' => format_currency($stats['revenue'] ?? 0), 'icon' => 'fa-sack-dollar', 'tone' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]', 'query' => []],
             ['label' => 'Average Order', 'value' => format_currency($stats['average_order'] ?? 0), 'icon' => 'fa-chart-simple', 'tone' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]', 'query' => []],
         ];
     @endphp

@@ -37,17 +37,17 @@
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-4">
             <p class="text-sm text-[var(--color-steel)] mb-1">Order Status</p>
-            <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full bg-blue-100 text-blue-800">{{ $order->status?->label() ?? 'Unknown' }}</span>
+            <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full bg-[var(--color-blue)]/10 text-[var(--color-blue)]">{{ $order->status?->label() ?? 'Unknown' }}</span>
         </div>
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-4">
             <p class="text-sm text-[var(--color-steel)] mb-1">Payment Status</p>
-            <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full {{ $order->payment_status?->value === 'paid' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
+            <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full {{ $order->payment_status?->value === 'paid' ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]' }}">
                 {{ $order->payment_status?->label() ?? 'Pending' }}
             </span>
         </div>
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-4">
             <p class="text-sm text-[var(--color-steel)] mb-1">Fulfillment Status</p>
-            <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full bg-purple-100 text-purple-800">{{ $order->fulfillment_status?->label() ?? 'Pending' }}</span>
+            <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full bg-[var(--color-purple)]/10 text-[var(--color-purple)]">{{ $order->fulfillment_status?->label() ?? 'Pending' }}</span>
         </div>
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-4">
             <p class="text-sm text-[var(--color-steel)] mb-1">Total Amount</p>
@@ -66,7 +66,7 @@
             <form method="POST" action="{{ route('admin.orders.status', $order->getKey()) }}" class="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-3">
                 @csrf @method('PUT')
                 <select name="status" class="border hairline bg-white px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-ink)] @error('status') border-[var(--color-red)] @enderror min-w-[180px]">
-                    @foreach(['pending','confirmed','processing','ready_to_ship','shipped','out_for_delivery','delivered','cancelled'] as $s)
+                    @foreach(['pending','under_verification','confirmed','processing','ready_to_ship','shipped','out_for_delivery','delivered','cancelled'] as $s)
                         <option value="{{ $s }}" {{ $order->status?->value === $s ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $s)) }}</option>
                     @endforeach
                 </select>
@@ -104,7 +104,7 @@
                         <p class="flex items-center gap-2"><i class="fa-solid fa-phone w-4"></i> {{ $phone }}</p>
                     @endif
                     @if($isActive !== null)
-                        <p class="flex items-center gap-2"><i class="fa-solid fa-circle w-2 {{ $isActive ? 'text-green-500' : 'text-red-500' }}"></i> {{ $isActive ? 'Active' : 'Inactive' }}</p>
+                        <p class="flex items-center gap-2"><i class="fa-solid fa-circle w-2 {{ $isActive ? 'text-[var(--color-sale)]' : 'text-[var(--color-red)]' }}"></i> {{ $isActive ? 'Active' : 'Inactive' }}</p>
                     @endif
                     @if($id && $idLabel)
                         <hr class="my-2 border-[var(--color-paper-dim)]">
@@ -164,7 +164,7 @@
                     </div>
                     <div class="flex justify-between items-center">
                         <span>Payment Status:</span>
-                        <span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full {{ $order->payment_status?->value === 'paid' ? 'bg-green-100 text-green-800' : ($order->payment_status?->value === 'refunded' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800') }}">
+                        <span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full {{ $order->payment_status?->value === 'paid' ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : ($order->payment_status?->value === 'refunded' ? 'bg-[var(--color-red)]/10 text-[var(--color-red-dark)]' : 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]') }}">
                             {{ $order->payment_status?->label() ?? 'Pending' }}
                         </span>
                     </div>
@@ -187,6 +187,41 @@
                         <span class="font-medium text-[var(--color-ink)]">{{ $order->payment_date->format('F j, Y g:i A') }}</span>
                     </div>
                     @endif
+                    @if($order->verification_selfie || $order->verification_cnic || $order->verification_screenshot)
+                    <hr class="border-[var(--color-paper-dim)]">
+                    <div>
+                        <span class="font-medium text-[var(--color-ink)]">Payment Verification Documents:</span>
+                    </div>
+                    <div class="flex flex-wrap gap-4">
+                        @foreach([['selfie', 'Selfie', 'verification_selfie'], ['cnic', 'CNIC', 'verification_cnic'], ['screenshot', 'Screenshot', 'verification_screenshot']] as [$docType, $docLabel, $docColumn])
+                            @if($order->{$docColumn})
+                                <a href="{{ route('admin.orders.verificationFile', [$order->getKey(), $docType]) }}" target="_blank" class="block text-center">
+                                    <img src="{{ route('admin.orders.verificationFile', [$order->getKey(), $docType]) }}" alt="{{ $docLabel }}" class="h-24 w-24 object-cover rounded border hairline mb-1">
+                                    <span class="text-xs text-[var(--color-steel)]">{{ $docLabel }}</span>
+                                </a>
+                            @endif
+                        @endforeach
+                    </div>
+                    @if($order->payment_verified_at)
+                    <div class="flex justify-between">
+                        <span>Payment Verified:</span>
+                        <span class="font-medium text-[var(--color-ink)]">{{ $order->payment_verified_at->format('F j, Y g:i A') }}</span>
+                    </div>
+                    @elseif($order->status?->value === 'under_verification')
+                    <div class="flex flex-col xl:flex-row gap-3 pt-1">
+                        <form method="POST" action="{{ route('admin.orders.verifyPayment', $order->getKey()) }}" class="flex gap-2">
+                            @csrf
+                            <input type="text" name="note" placeholder="Note (optional)" class="border hairline bg-white px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-ink)] min-w-[160px]">
+                            <button type="submit" class="bg-[#1B7A43] text-white px-4 py-2 rounded text-sm font-medium hover:opacity-90 whitespace-nowrap">Verify Payment</button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.orders.rejectPayment', $order->getKey()) }}" class="flex gap-2">
+                            @csrf
+                            <input type="text" name="reason" placeholder="Reject reason (optional)" class="border hairline bg-white px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-ink)] min-w-[160px]">
+                            <button type="submit" class="border border-[var(--color-red)] text-[var(--color-red)] px-4 py-2 rounded text-sm font-medium hover:bg-[var(--color-red)] hover:text-white whitespace-nowrap transition">Reject Payment</button>
+                        </form>
+                    </div>
+                    @endif
+                    @endif
                     <hr class="border-[var(--color-paper-dim)]">
                     <div class="flex justify-between">
                         <span>Subtotal:</span>
@@ -202,8 +237,8 @@
                     </div>
                     @if(($order->discount ?? 0) > 0)
                     <div class="flex justify-between">
-                        <span class="text-green-600">Discount{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}:</span>
-                        <span class="font-medium text-green-600">-{{ format_currency($order->discount) }}</span>
+                        <span class="text-[var(--color-sale)]">Discount{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}:</span>
+                        <span class="font-medium text-[var(--color-sale)]">-{{ format_currency($order->discount) }}</span>
                     </div>
                     @endif
                     @if(($order->additional_charges ?? 0) > 0)
@@ -249,7 +284,7 @@
                     <div class="flex items-center gap-4">
                         <div class="flex items-center gap-2">
                             <span class="text-sm text-[var(--color-steel)]">Fulfillment Status:</span>
-                            <span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-800">{{ $order->fulfillment_status?->label() ?? 'Pending' }}</span>
+                            <span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-[var(--color-purple)]/10 text-[var(--color-purple)]">{{ $order->fulfillment_status?->label() ?? 'Pending' }}</span>
                         </div>
                         @if($order->tracking_number)
                             <div class="flex items-center gap-2">
@@ -307,8 +342,8 @@
                             </tr>
                             @if(($order->discount ?? 0) > 0)
                                 <tr>
-                                    <td colspan="4" class="py-1 text-right text-green-600">Discount{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}</td>
-                                    <td class="py-1 text-right text-green-600">-{{ format_currency($order->discount) }}</td>
+                                    <td colspan="4" class="py-1 text-right text-[var(--color-sale)]">Discount{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}</td>
+                                    <td class="py-1 text-right text-[var(--color-sale)]">-{{ format_currency($order->discount) }}</td>
                                 </tr>
                             @endif
                             @if(($order->additional_charges ?? 0) > 0)

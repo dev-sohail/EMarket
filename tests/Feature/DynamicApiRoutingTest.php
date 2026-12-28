@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\Store\FaqController;
 use App\Http\Middleware\ApiAuthAndAuthorization;
 use App\Models\ApiDefinition;
 use App\Models\ApiEndpoint;
 use App\Models\ApiEndpointParameter;
-use App\Services\Api\ApiRouteRegistrar;
+use App\Modules\Content\Http\Controllers\Store\FaqController;
+use App\Modules\System\Services\Api\ApiRouteRegistrar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;

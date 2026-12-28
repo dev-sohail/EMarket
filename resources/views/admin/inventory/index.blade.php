@@ -9,7 +9,13 @@
         <p class="text-sm text-[var(--color-steel)] mt-1">Manage stock levels and track inventory movements</p>
     </div>
     <div class="flex flex-wrap gap-2">
+        <a href="{{ route('admin.inventory.create') }}" class="bg-[var(--color-red)] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-red-dark)] transition flex items-center gap-1">
+            <i class="fa-solid fa-plus"></i> Add Inventory
+        </a>
         <a href="{{ route('admin.inventory.movements') }}" class="bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-line)] transition">Movements</a>
+        <a href="{{ route('admin.inventory.stock-entries.index') }}" class="bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-line)] transition">Stock Entries</a>
+        <a href="{{ route('admin.inventory.lots') }}" class="bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-line)] transition">Lots</a>
+        <a href="{{ route('admin.inventory.imports.index') }}" class="bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-line)] transition">Imports</a>
         <a href="{{ route('admin.inventory.low-stock') }}" class="bg-[var(--color-red)]/10 text-[var(--color-red-dark)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-red)]/20 transition flex items-center gap-1">
             <i class="fa-solid fa-triangle-exclamation"></i>
             Low Stock ({{ $stats['lowStockCount'] }})
@@ -72,11 +78,11 @@
                 <div class="text-xs text-[var(--color-steel)]">Out of Stock</div>
             </div>
             <div class="p-3 bg-[var(--color-amber)]/10 rounded-lg">
-                <div class="text-2xl font-bold text-[var(--color-amber-dark)]">{{ $stats['lowStockCount'] }}</div>
+                <div class="text-2xl font-bold text-[var(--color-amber)]">{{ $stats['lowStockCount'] }}</div>
                 <div class="text-xs text-[var(--color-steel)]">Low Stock</div>
             </div>
-            <div class="p-3 bg-[#1B7A43]/10 rounded-lg">
-                <div class="text-2xl font-bold text-[#1B7A43]">{{ $stats['inStockCount'] }}</div>
+            <div class="p-3 bg-[var(--color-sale)]/10 rounded-lg">
+                <div class="text-2xl font-bold text-[var(--color-sale)]">{{ $stats['inStockCount'] }}</div>
                 <div class="text-xs text-[var(--color-steel)]">In Stock</div>
             </div>
         </div>
@@ -104,7 +110,7 @@
                         $available = $item->quantity - $item->reserved_quantity;
                         $isOut = $item->quantity <= 0;
                         $isLow = !$isOut && $item->quantity <= ($lowStockThreshold ?? $item->reorder_level ?? 5);
-                        $statusClass = $isOut ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : ($isLow ? 'bg-[var(--color-amber)]/10 text-[var(--color-amber-dark)]' : 'bg-[#1B7A43]/10 text-[#1B7A43]');
+                        $statusClass = $isOut ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : ($isLow ? 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]' : 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]');
                         $statusText = $isOut ? 'Out of Stock' : ($isLow ? 'Low Stock' : 'In Stock');
                         $statusIcon = $isOut ? 'fa-circle-xmark' : ($isLow ? 'fa-triangle-exclamation' : 'fa-circle-check');
                         $displayImage = $item->variant->image ?? $item->product->primary_image ?? null;
@@ -112,7 +118,7 @@
                     <tr class="hover:bg-[var(--color-paper-dim)] {{ $isOut ? 'bg-[var(--color-red)]/5' : ($isLow ? 'bg-[var(--color-amber)]/5' : '') }}">
                         <td class="px-6 py-4">
                             @if($displayImage)
-                                <img src="{{ asset('storage/' . $displayImage) }}" alt="{{ $item->product->name }}" class="w-12 h-12 object-cover rounded-lg border">
+                                <img src="{{ media_url($displayImage) }}" alt="{{ $item->product->name }}" class="w-12 h-12 object-cover rounded-lg border">
                             @else
                                 <div class="w-12 h-12 rounded-lg border bg-[var(--color-paper-dim)] flex items-center justify-center">
                                     <i class="fa-solid fa-box text-[var(--color-steel)] text-xl"></i>
@@ -130,7 +136,7 @@
                         </td>
                         <td class="px-6 py-4 text-sm font-medium text-[var(--color-ink)]">{{ $item->quantity }}</td>
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $item->reserved_quantity }}</td>
-                        <td class="px-6 py-4 text-sm font-medium {{ $available <= 0 ? 'text-[var(--color-red)]' : 'text-[#1B7A43]' }}">{{ $available }}</td>
+                        <td class="px-6 py-4 text-sm font-medium {{ $available <= 0 ? 'text-[var(--color-red)]' : 'text-[var(--color-sale)]' }}">{{ $available }}</td>
                         <td class="px-6 py-4">
                             <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full {{ $statusClass }}">
                                 <i class="fa-solid {{ $statusIcon }}"></i>

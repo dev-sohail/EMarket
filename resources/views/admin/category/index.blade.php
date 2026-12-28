@@ -59,9 +59,9 @@
     @foreach($categoryStats as $stat)
         @php
             $toneClasses = match ($stat['tone']) {
-                'success' => ['value' => 'text-[#1B7A43]', 'icon' => 'bg-[#1B7A43]/10 text-[#1B7A43]'],
+                'success' => ['value' => 'text-[var(--color-sale)]', 'icon' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]'],
                 'danger' => ['value' => 'text-[var(--color-red)]', 'icon' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]'],
-                'warning' => ['value' => 'text-[#B45309]', 'icon' => 'bg-[#F59E0B]/10 text-[#B45309]'],
+                'warning' => ['value' => 'text-[var(--color-amber)]', 'icon' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]'],
                 default => ['value' => 'text-[var(--color-ink)]', 'icon' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'],
             };
         @endphp
@@ -173,7 +173,7 @@
                                 @endif
                                 <div class="w-10 h-10 bg-[var(--color-paper-dim)] rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
                                     @if($category->image)
-                                        <img src="{{ asset('storage/' . $category->image) }}" alt="" class="w-full h-full object-cover">
+                                        <img src="{{ media_url($category->image) }}" alt="" class="w-full h-full object-cover">
                                     @else
                                         <i class="fa-solid fa-folder text-[var(--color-steel)]"></i>
                                     @endif
@@ -210,8 +210,8 @@
                             <form method="POST" action="{{ route('admin.categories.toggleStatus', $category->getKey()) }}" class="inline">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $category->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}" title="{{ $category->is_active ? 'Click to deactivate' : 'Click to activate' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $category->is_active ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}"></span>
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $category->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}" title="{{ $category->is_active ? 'Click to deactivate' : 'Click to activate' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $category->is_active ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-steel)]' }}"></span>
                                     {{ $category->is_active ? 'Active' : 'Inactive' }}
                                 </button>
                             </form>

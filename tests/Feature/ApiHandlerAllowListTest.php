@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\Store\FaqController;
 use App\Models\ApiEndpoint;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
-use App\Services\Api\StoreCatalogService;
+use App\Modules\Content\Http\Controllers\Store\FaqController;
+use App\Modules\System\Services\Api\StoreCatalogService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -76,14 +76,14 @@ class ApiHandlerAllowListTest extends TestCase
     {
         config([
             'api_management.allowed_handlers' => [
-                'App\Services\Api\StoreCatalogService::products',
+                'App\Modules\System\Services\Api\StoreCatalogService::products',
             ],
         ]);
 
         // The class is on the list, but `filters` is not, so the exact-string
         // check refuses it. A blanket class-level entry would not.
         $this->assertNull(
-            $this->endpoint('App\Services\Api\StoreCatalogService::filters')->resolveHandler()
+            $this->endpoint('App\Modules\System\Services\Api\StoreCatalogService::filters')->resolveHandler()
         );
     }
 
@@ -91,13 +91,13 @@ class ApiHandlerAllowListTest extends TestCase
     {
         config([
             'api_management.allowed_handlers' => [
-                'App\Services\Api\StoreCatalogService::products',
+                'App\Modules\System\Services\Api\StoreCatalogService::products',
             ],
         ]);
 
         $this->assertInstanceOf(
             StoreCatalogService::class,
-            $this->endpoint('App\Services\Api\StoreCatalogService::products')->resolveHandler()
+            $this->endpoint('App\Modules\System\Services\Api\StoreCatalogService::products')->resolveHandler()
         );
     }
 
@@ -129,9 +129,9 @@ class ApiHandlerAllowListTest extends TestCase
 
         foreach ($configured as $action) {
             $this->assertStringStartsWith(
-                'App\Services\Api\\',
+                'App\Modules\System\Services\Api\\',
                 $action,
-                'Only the purpose-built App\Services\Api readers may be dispatchable. '
+                'Only the purpose-built App\Modules\System\Services\Api readers may be dispatchable. '
                 ."Found: {$action}"
             );
         }

@@ -9,7 +9,7 @@ use App\Models\Permission;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
-use App\Services\Catalog\ProductService;
+use App\Modules\Catalog\Contracts\ProductServiceInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -90,7 +90,7 @@ class AttributeFilteringTest extends TestCase
         $this->attach($match, $wool);
         $this->attach($other, AttributeValue::factory()->forAttribute($material)->withText('Cotton')->create());
 
-        $results = app(ProductService::class)->search([
+        $results = app(ProductServiceInterface::class)->search([
             'attribute_value_ids' => ['material' => [$wool->getKey()]],
         ]);
 
@@ -115,7 +115,7 @@ class AttributeFilteringTest extends TestCase
         $this->attach($blueProduct, $blue);
         $this->attach($greenProduct, AttributeValue::factory()->forAttribute($colour)->withText('Green')->create());
 
-        $results = app(ProductService::class)->search([
+        $results = app(ProductServiceInterface::class)->search([
             'attribute_value_ids' => ['colour' => [$red->getKey(), $blue->getKey()]],
         ]);
 
@@ -146,7 +146,7 @@ class AttributeFilteringTest extends TestCase
         $this->attach($onlyWool, $wool);
         $this->attach($onlyRed, $red);
 
-        $results = app(ProductService::class)->search([
+        $results = app(ProductServiceInterface::class)->search([
             'attribute_value_ids' => [
                 'material' => [$wool->getKey()],
                 'colour' => [$red->getKey()],
@@ -163,7 +163,7 @@ class AttributeFilteringTest extends TestCase
         $product = $this->makeProduct('Wool Coat');
         $this->attach($product, $wool);
 
-        $results = app(ProductService::class)->search([
+        $results = app(ProductServiceInterface::class)->search([
             'attribute_value_ids' => ['material' => []],
         ]);
 

@@ -14,15 +14,15 @@
     @csrf @method('PUT')
     <div>
         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Name *</label>
-        <input type="text" name="name" value="{{ old('name', $zone->name) }}" required class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+        <input type="text" name="name" value="{{ old('name', $zone->name) }}" required class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
     </div>
     <div>
         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Cities</label>
         <div id="city-list" class="space-y-2">
             @forelse($zone->cities as $c)
-                <div class="flex gap-2" data-removable><input type="text" name="cities[]" value="{{ $c->city }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500"><button type="button" class="text-[var(--color-red)] text-sm" data-action="remove-self">Remove</button></div>
+                <div class="flex gap-2" data-removable><input type="text" name="cities[]" value="{{ $c->city }}" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]"><button type="button" class="text-[var(--color-red)] text-sm" data-action="remove-self">Remove</button></div>
             @empty
-                <div class="flex gap-2" data-removable><input type="text" name="cities[]" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500" placeholder="City name"><button type="button" class="text-[var(--color-red)] text-sm" data-action="remove-self">Remove</button></div>
+                <div class="flex gap-2" data-removable><input type="text" name="cities[]" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]" placeholder="City name"><button type="button" class="text-[var(--color-red)] text-sm" data-action="remove-self">Remove</button></div>
             @endforelse
         </div>
         <button type="button" class="mt-2 text-[var(--color-red)] text-sm" data-action="addCity">+ Add City</button>
@@ -38,7 +38,7 @@ function addCity() {
     const div = document.createElement('div');
     div.className = 'flex gap-2';
     div.setAttribute('data-removable', '');
-    div.innerHTML = '<input type="text" name="cities[]" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500" placeholder="City name"><button type="button" class="text-[var(--color-red)] text-sm" data-action="remove-self">Remove</button>';
+    div.innerHTML = '<input type="text" name="cities[]" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]" placeholder="City name"><button type="button" class="text-[var(--color-red)] text-sm" data-action="remove-self">Remove</button>';
     list.appendChild(div);
 }
 </script>

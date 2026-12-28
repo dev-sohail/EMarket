@@ -33,21 +33,22 @@ class Invoice extends PrefixedModel
         'payment_status',
         'issued_at',
         'due_at',
+        'status',
+        'balance_amount',
     ];
 
     protected function casts(): array
     {
         return [
-            'order_id' => 'string',
-            'customer_id' => 'string',
-            'subtotal' => 'decimal:2',
-            'discount' => 'decimal:2',
-            'shipping_cost' => 'decimal:2',
-            'tax' => 'decimal:2',
-            'additional_charges' => 'decimal:2',
-            'grand_total' => 'decimal:2',
-            'issued_at' => 'datetime',
-            'due_at' => 'datetime',
+            'issued_at' => 'date',
+            'due_at' => 'date',
+            'subtotal' => 'decimal:4',
+            'discount' => 'decimal:4',
+            'tax' => 'decimal:4',
+            'grand_total' => 'decimal:4',
+            'balance_amount' => 'decimal:4',
+            'shipping_cost' => 'decimal:4',
+            'additional_charges' => 'decimal:4',
         ];
     }
 
@@ -64,6 +65,11 @@ class Invoice extends PrefixedModel
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function lines(): HasMany
+    {
+        return $this->hasMany(InvoiceLine::class, 'invoice_id', '_id');
     }
 
     public function items(): HasMany

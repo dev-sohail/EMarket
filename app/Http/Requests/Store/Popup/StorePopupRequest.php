@@ -35,7 +35,8 @@ class StorePopupRequest extends FormRequest
             'title' => 'nullable|string|max:255',
             'subtitle' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:2000',
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'mimetypes:image/jpeg,image/png,image/gif,image/webp', 'max:4096', 'dimensions:min_width=1,min_height=1,max_width=4000,max_height=4000'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp,heic,heif', 'mimetypes:image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif', 'max:4096', 'dimensions:min_width=1,min_height=1,max_width=4000,max_height=4000'],
+            'image_path' => 'nullable|string|max:255',
             'color' => ['nullable', 'string', 'max:7', function ($attribute, $value, $fail) {
                 if ($value !== '' && $value !== null && ! preg_match('/^#[0-9A-Fa-f]{6}$/', $value)) {
                     $fail('Color must be a valid hex code (e.g. #FF0000).');
@@ -90,8 +91,8 @@ class StorePopupRequest extends FormRequest
             'color.regex' => 'Color must be a valid hex code (e.g. #FF0000).',
             'overlay_color.regex' => 'Overlay color must be a valid hex code (e.g. #000000).',
             'image.image' => 'Image must be a valid image file.',
-            'image.mimes' => 'Image must be in JPEG, PNG, JPG, GIF, or WebP format.',
-            'image.mimetypes' => 'Image must be a JPEG, PNG, GIF or WebP file.',
+            'image.mimes' => 'Image must be in JPEG, PNG, JPG, GIF, WebP, or HEIC/HEIF format.',
+            'image.mimetypes' => 'Image must be a JPEG, PNG, GIF, WebP, or HEIC/HEIF file.',
             'image.max' => 'Image must not exceed 4MB.',
             'image.dimensions' => 'Image must be between 1x1 and 4000x4000 pixels.',
             'custom_html.max' => 'Custom HTML must not exceed 16000 characters.',

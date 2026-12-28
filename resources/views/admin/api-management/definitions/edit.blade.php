@@ -8,7 +8,7 @@
         <h1 class="font-display text-2xl font-bold text-[var(--color-ink)]">Edit API Definition</h1>
         <div class="flex items-center gap-2 mt-1">
             <span class="font-mono text-sm text-[var(--color-steel)]">{{ $definition->slug }}</span>
-            <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full {{ $definition->source === 'reflection' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200' }}">
+            <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full {{ $definition->source === 'reflection' ? 'bg-[var(--color-blue)]/10 text-[var(--color-blue)] dark:bg-[var(--color-blue)] dark:text-[var(--color-blue-light)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)] dark:bg-[var(--color-ink)] dark:text-[var(--color-line)]' }}">
                 {{ ucfirst($definition->source) }}
             </span>
         </div>
@@ -87,12 +87,12 @@
                                     <td class="px-4 py-4 text-sm text-[var(--color-steel)] font-mono">{{ $endpoint->sort_order }}</td>
 @php
     $methodColor = match($endpoint->method) {
-        'GET'    => 'bg-green-100 text-green-800',
-        'POST'   => 'bg-blue-100 text-blue-800',
-        'PUT'    => 'bg-yellow-100 text-yellow-800',
-        'PATCH'  => 'bg-orange-100 text-orange-800',
-        'DELETE' => 'bg-red-100 text-red-800',
-        default  => 'bg-gray-100 text-gray-800',
+        'GET'    => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]',
+        'POST'   => 'bg-[var(--color-blue)]/10 text-[var(--color-blue)]',
+        'PUT'    => 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]',
+        'PATCH'  => 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]',
+        'DELETE' => 'bg-[var(--color-red)]/10 text-[var(--color-red-dark)]',
+        default  => 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]',
     };
 @endphp
                                     <td class="px-4 py-4 text-sm font-mono text-[var(--color-ink)]">
@@ -103,13 +103,13 @@
                                     <td class="px-4 py-4 text-sm text-[var(--color-steel)]">{{ ucfirst(str_replace('_', ' ', $endpoint->handler_type)) }}</td>
                                     <td class="px-4 py-4">
                                         <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full
-                                            {{ $endpoint->requires_auth ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' }}">
+                                            {{ $endpoint->requires_auth ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">
                                             {{ $endpoint->requires_auth ? 'Yes' : 'No' }}
                                         </span>
                                     </td>
                                     <td class="px-4 py-4">
                                         <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full
-                                            {{ $endpoint->is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' }}">
+                                            {{ $endpoint->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">
                                             {{ $endpoint->is_active ? 'Active' : 'Inactive' }}
                                         </span>
                                     </td>

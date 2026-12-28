@@ -61,8 +61,8 @@
         @php
             $toneClasses = match ($stat['tone']) {
                 'danger' => ['value' => 'text-[var(--color-red)]', 'icon' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]'],
-                'warning' => ['value' => 'text-[#B45309]', 'icon' => 'bg-[#F59E0B]/10 text-[#B45309]'],
-                'success' => ['value' => 'text-[#1B7A43]', 'icon' => 'bg-[#1B7A43]/10 text-[#1B7A43]'],
+                'warning' => ['value' => 'text-[var(--color-amber)]', 'icon' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]'],
+                'success' => ['value' => 'text-[var(--color-sale)]', 'icon' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]'],
                 default => ['value' => 'text-[var(--color-ink)]', 'icon' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'],
             };
         @endphp
@@ -106,8 +106,8 @@
                             <td class="px-4 py-3 font-medium text-[var(--color-ink)]">{{ $item['product_name'] }}</td>
                             <td class="px-4 py-3 text-[var(--color-steel)] font-mono text-xs">{{ $item['sku'] }}</td>
                             <td class="px-4 py-3 text-right">
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $isOut ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : 'bg-[#F59E0B]/10 text-[#B45309]' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $isOut ? 'bg-[var(--color-red)]' : 'bg-[#F59E0B]' }}"></span>
+                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $isOut ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $isOut ? 'bg-[var(--color-red)]' : 'bg-[var(--color-amber-light)]' }}"></span>
                                     {{ number_format($item['quantity']) }}
                                 </span>
                             </td>
@@ -116,8 +116,8 @@
                     @empty
                         <tr>
                             <td colspan="4" class="px-4 py-12 text-center">
-                                <div class="w-12 h-12 mx-auto rounded-full bg-[#1B7A43]/10 flex items-center justify-center mb-3">
-                                    <i class="fa-solid fa-circle-check text-[#1B7A43]"></i>
+                                <div class="w-12 h-12 mx-auto rounded-full bg-[var(--color-sale)]/10 flex items-center justify-center mb-3">
+                                    <i class="fa-solid fa-circle-check text-[var(--color-sale)]"></i>
                                 </div>
                                 <p class="text-sm font-medium text-[var(--color-ink)]">Stock levels are healthy</p>
                                 <p class="text-sm text-[var(--color-steel)] mt-1">Nothing is at or below its reorder point.</p>

@@ -105,6 +105,16 @@ return [
         'admin.inventory.low-stock' => 'inventory.view',
         'admin.inventory.update' => 'inventory.update',
         'admin.inventory.adjust' => 'inventory.update',
+        'admin.inventory.lots' => 'inventory.view',
+        'admin.inventory.stock-entries.index' => 'inventory.view',
+        'admin.inventory.stock-entries.create' => 'inventory.view',
+        'admin.inventory.stock-entries.show' => 'inventory.view',
+        'admin.inventory.stock-entries.store' => 'inventory.update',
+        'admin.inventory.imports.index' => 'inventory.view',
+        'admin.inventory.imports.create' => 'inventory.view',
+        'admin.inventory.imports.show' => 'inventory.view',
+        'admin.inventory.imports.store' => 'inventory.update',
+        'admin.inventory.imports.post' => 'inventory.update',
 
         // Customers
         'admin.customers.index' => 'customers.view',
@@ -166,6 +176,17 @@ return [
         'admin.banners.toggleStatus' => 'banners.update',
         'admin.banners.reorder' => 'banners.update',
 
+        // Media Center
+        'admin.media.index' => 'media.view',
+        'admin.media.picker' => 'media.view',
+        'admin.media.create' => 'media.view',
+        'admin.media.edit' => 'media.view',
+        'admin.media.store' => 'media.create',
+        'admin.media.update' => 'media.update',
+        'admin.media.destroy' => 'media.delete',
+        'admin.media.download' => 'media.view',
+        'admin.media.toggleStatus' => 'media.update',
+
         // Content
         'admin.pages.index' => 'pages.view',
         'admin.pages.create' => 'pages.view',
@@ -204,6 +225,14 @@ return [
         'admin.tax.toggleStatus' => 'tax.update',
         'admin.settings.index' => 'settings.view',
         'admin.settings.update' => 'settings.update',
+        'admin.settings.account' => 'settings.view',
+        'admin.settings.account.update' => 'settings.update',
+        'admin.settings.theme' => 'settings.view',
+        'admin.settings.theme.update' => 'settings.update',
+        'admin.settings.display' => 'settings.view',
+        'admin.settings.display.update' => 'settings.update',
+        'admin.settings.regional' => 'settings.view',
+        'admin.settings.regional.update' => 'settings.update',
 
         // Accounts
         'admin.users.index' => 'users.view',

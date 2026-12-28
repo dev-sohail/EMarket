@@ -26,7 +26,7 @@
         </div>
         @if(isset($stats['orders_today']) && $stats['orders_today'] > 0)
             <div class="flex items-center gap-1 mt-2">
-                <span class="text-[#1B7A43] text-sm font-medium">
+                <span class="text-[var(--color-sale)] text-sm font-medium">
                     {{ $stats['orders_today'] }} today
                 </span>
                 <span class="text-[var(--color-steel)] text-sm">total orders</span>
@@ -46,7 +46,7 @@
         </div>
         @if(isset($stats['revenue_today']) && $stats['revenue_today'] > 0)
             <div class="flex items-center gap-1 mt-2">
-                <span class="text-[#1B7A43] text-sm font-medium">
+                <span class="text-[var(--color-sale)] text-sm font-medium">
                     {{ format_currency($stats['revenue_today']) }} today
                 </span>
                 <span class="text-[var(--color-steel)] text-sm">total revenue</span>
@@ -150,7 +150,7 @@
                         </td>
                             <td class="px-6 py-4">
                                 <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full
-                                    {{ $order->status?->value === 'delivered' ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : '' }}
+                                    {{ $order->status?->value === 'delivered' ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : '' }}
                                     {{ $order->status?->value === 'processing' ? 'bg-[var(--color-paper-dim)] text-[var(--color-red-dark)]' : '' }}
                                     {{ $order->status?->value === 'shipped' ? 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]' : '' }}
                                     {{ $order->status?->value === 'pending' ? 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]' : '' }}
@@ -241,8 +241,6 @@
         </div>
     </div>
 </div>
-@endsection
-
 @push('scripts')
 <script nonce="{{ $cspNonce }}">
 document.addEventListener('DOMContentLoaded', function() {
@@ -256,8 +254,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 datasets: [{
                     label: 'Sales',
                     data: @json($monthlyValues ?? []),
-                    borderColor: '#d6001c',
-                    backgroundColor: 'rgba(214, 0, 28, 0.08)',
+                    borderColor: '#DE9500',
+                    backgroundColor: 'rgba(222, 149, 0, 0.08)',
                     tension: 0.3,
                     fill: true,
                     borderWidth: 2,
@@ -325,3 +323,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 @endpush
+@endsection

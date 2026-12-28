@@ -32,8 +32,8 @@
     @foreach($pageStats as $stat)
         @php
             $toneClasses = match ($stat['tone']) {
-                'success' => ['value' => 'text-[#1B7A43]', 'icon' => 'bg-[#1B7A43]/10 text-[#1B7A43]'],
-                'warning' => ['value' => 'text-[#B45309]', 'icon' => 'bg-[#F59E0B]/10 text-[#B45309]'],
+                'success' => ['value' => 'text-[var(--color-sale)]', 'icon' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]'],
+                'warning' => ['value' => 'text-[var(--color-amber)]', 'icon' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]'],
                 default => ['value' => 'text-[var(--color-ink)]', 'icon' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'],
             };
             $isActive = ($filters['status'] ?? '') === ($stat['query']['status'] ?? null)
@@ -135,8 +135,8 @@
                             <form method="POST" action="{{ route('admin.pages.toggleStatus', $page) }}" class="inline">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full transition {{ $page->status === 'published' ? 'bg-[#1B7A43]/10 text-[#1B7A43] hover:bg-[#1B7A43]/20' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)] hover:bg-[var(--color-line)]' }}" title="{{ $page->status === 'published' ? 'Unpublish this page' : 'Publish this page' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $page->status === 'published' ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}"></span>
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full transition {{ $page->status === 'published' ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)] hover:bg-[var(--color-sale)]/20' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)] hover:bg-[var(--color-line)]' }}" title="{{ $page->status === 'published' ? 'Unpublish this page' : 'Publish this page' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $page->status === 'published' ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-steel)]' }}"></span>
                                     {{ $page->status === 'published' ? 'Published' : 'Draft' }}
                                 </button>
                             </form>

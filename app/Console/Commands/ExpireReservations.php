@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Order;
-use App\Services\Inventory\InventoryService;
+use App\Modules\Erp\Contracts\InventoryServiceInterface;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 class ExpireReservations extends Command implements Isolatable
 {
     public function __construct(
-        protected InventoryService $inventoryService
+        protected InventoryServiceInterface $inventoryService
     ) {
         parent::__construct();
     }

@@ -14,10 +14,10 @@
     $statusConfig = [
         'requested' => ['bg' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]', 'label' => 'Requested'],
         'under_review' => ['bg' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]', 'label' => 'Under Review'],
-        'approved' => ['bg' => 'bg-[#1B7A43]/10 text-[#1B7A43]', 'label' => 'Approved'],
+        'approved' => ['bg' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]', 'label' => 'Approved'],
         'rejected' => ['bg' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]', 'label' => 'Rejected'],
         'returned' => ['bg' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]', 'label' => 'Returned'],
-        'completed' => ['bg' => 'bg-[#1B7A43]/10 text-[#1B7A43]', 'label' => 'Completed'],
+        'completed' => ['bg' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]', 'label' => 'Completed'],
     ];
     $cfg = $statusConfig[$return->status?->value] ?? ['bg' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]', 'label' => $return->status?->label() ?? 'Unknown'];
 @endphp
@@ -108,7 +108,7 @@
                 <div class="flex gap-2">
                     <form method="POST" action="{{ route('admin.returns.approve', $return) }}">
                         @csrf
-                        <button type="submit" class="bg-[#1B7A43] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#166436]">Approve</button>
+                        <button type="submit" class="bg-[var(--color-sale)] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-sale)]">Approve</button>
                     </form>
                     <form method="POST" action="{{ route('admin.returns.reject', $return) }}">
                         @csrf

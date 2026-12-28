@@ -4,7 +4,7 @@
 <div class="flex items-center justify-between">
     <h1 class="text-2xl font-bold text-[var(--color-ink)]">Reports</h1>
     <div class="flex items-center gap-2">
-        <select id="exportReportType" class="border rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-indigo-500">
+        <select id="exportReportType" class="border rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-[var(--color-red)]">
             <option value="sales">Sales Report</option>
             <option value="orders">Orders Report</option>
             <option value="products">Products Report</option>

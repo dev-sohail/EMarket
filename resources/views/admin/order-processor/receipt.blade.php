@@ -80,7 +80,7 @@
             @if($receipt['discount'] > 0)
                 <div class="flex justify-between text-sm">
                     <span class="text-[var(--color-steel)]">Discount</span>
-                    <span class="text-[#1B7A43]">-{{ format_currency($receipt['discount']) }}</span>
+                    <span class="text-[var(--color-sale)]">-{{ format_currency($receipt['discount']) }}</span>
                 </div>
             @endif
             <div class="flex justify-between text-sm">

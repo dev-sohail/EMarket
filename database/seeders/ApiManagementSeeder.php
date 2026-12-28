@@ -9,8 +9,8 @@ use App\Models\ApiDefinition;
 use App\Models\ApiEndpoint;
 use App\Models\ApiEndpointPermission;
 use App\Models\Permission;
-use App\Services\Api\AdminOrdersService;
-use App\Services\Api\StoreCatalogService;
+use App\Modules\System\Services\Api\AdminOrdersService;
+use App\Modules\System\Services\Api\StoreCatalogService;
 use Illuminate\Database\Seeder;
 
 /**

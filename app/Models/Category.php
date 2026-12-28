@@ -29,6 +29,7 @@ class Category extends PrefixedModel
         'image',
         'is_active',
         'show_on_home',
+        'show_in_header',
         'sort_order',
         'meta_title',
         'meta_description',
@@ -40,6 +41,7 @@ class Category extends PrefixedModel
             'parent_id' => 'string',
             'is_active' => 'boolean',
             'show_on_home' => 'boolean',
+            'show_in_header' => 'boolean',
             'sort_order' => 'integer',
         ];
     }
@@ -85,6 +87,11 @@ class Category extends PrefixedModel
     public function scopeOnHome(Builder $query): Builder
     {
         return $query->where('show_on_home', 1);
+    }
+
+    public function scopeInHeader(Builder $query): Builder
+    {
+        return $query->where('show_in_header', 1);
     }
 
     protected function getIdPrefix(): string

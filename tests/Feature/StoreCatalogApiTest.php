@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\ApiEndpoint;
 use App\Models\Category;
 use App\Models\Product;
-use App\Services\Api\ApiRouteRegistrar;
+use App\Modules\System\Services\Api\ApiRouteRegistrar;
 use Database\Seeders\ApiManagementSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

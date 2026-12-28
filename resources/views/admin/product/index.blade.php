@@ -29,9 +29,9 @@
     @foreach($productStats as $stat)
         @php
             $toneClasses = match ($stat['tone']) {
-                'success' => ['value' => 'text-[#1B7A43]', 'icon' => 'bg-[#1B7A43]/10 text-[#1B7A43]'],
+                'success' => ['value' => 'text-[var(--color-sale)]', 'icon' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]'],
                 'danger' => ['value' => 'text-[var(--color-red)]', 'icon' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]'],
-                'warning' => ['value' => 'text-[#B45309]', 'icon' => 'bg-[#F59E0B]/10 text-[#B45309]'],
+                'warning' => ['value' => 'text-[var(--color-amber)]', 'icon' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]'],
                 default => ['value' => 'text-[var(--color-ink)]', 'icon' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'],
             };
         @endphp
@@ -138,8 +138,8 @@
                 @forelse($products ?? [] as $product)
                     @php
                         $stockStyle = match ($product->stock_status?->value) {
-                            'in_stock' => ['bg' => 'bg-[#1B7A43]/10 text-[#1B7A43]', 'dot' => 'bg-[#1B7A43]'],
-                            'on_backorder' => ['bg' => 'bg-[#F59E0B]/10 text-[#B45309]', 'dot' => 'bg-[#F59E0B]'],
+                            'in_stock' => ['bg' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]', 'dot' => 'bg-[var(--color-sale)]'],
+                            'on_backorder' => ['bg' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]', 'dot' => 'bg-[var(--color-amber-light)]'],
                             default => ['bg' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]', 'dot' => 'bg-[var(--color-red)]'],
                         };
                         $hasSale = $product->sale_price && $product->sale_price < $product->base_price;
@@ -149,7 +149,7 @@
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 bg-[var(--color-paper-dim)] rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden">
                                     @if($product->primary_image)
-                                        <img src="{{ asset('storage/' . $product->primary_image) }}" alt="" class="w-full h-full object-cover">
+                                        <img src="{{ media_url($product->primary_image) }}" alt="" class="w-full h-full object-cover">
                                     @else
                                         <i class="fa-solid fa-image text-[var(--color-steel)]"></i>
                                     @endif
@@ -158,7 +158,7 @@
                                     <p class="font-medium text-[var(--color-ink)] text-sm truncate flex items-center gap-2">
                                         {{ $product->name }}
                                         @if($product->is_featured)
-                                            <i class="fa-solid fa-star text-[#F59E0B] text-xs" title="Featured"></i>
+                                            <i class="fa-solid fa-star text-[var(--color-amber-light)] text-xs" title="Featured"></i>
                                         @endif
                                     </p>
                                     <p class="text-xs text-[var(--color-steel)] font-mono">{{ $product->sku ?? 'N/A' }}</p>
@@ -187,8 +187,8 @@
                             <form method="POST" action="{{ route('admin.products.toggleStatus', $product->getKey()) }}" class="inline">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $product->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}" title="{{ $product->is_active ? 'Click to deactivate' : 'Click to activate' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $product->is_active ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}"></span>
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $product->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}" title="{{ $product->is_active ? 'Click to deactivate' : 'Click to activate' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $product->is_active ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-steel)]' }}"></span>
                                     {{ $product->is_active ? 'Active' : 'Inactive' }}
                                 </button>
                             </form>

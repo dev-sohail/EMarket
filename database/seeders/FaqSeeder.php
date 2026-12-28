@@ -10,83 +10,72 @@ class FaqSeeder extends Seeder
     public function run(): void
     {
         $faqs = [
-            [
-                'question' => 'What are peptides?',
-                'answer' => 'Peptides are short chains of amino acids that occur naturally within the body and are also studied extensively in scientific research. Different peptides are investigated for different biological functions and mechanisms.',
+            0 => [
+                'question' => 'How do I pay for my order?',
+                'answer' => 'After you place an order, our team verifies it with you by phone or WhatsApp and shares payment details. We accept EasyPaisa, JazzCash and Pakistan bank transfer. Your order is dispatched as soon as your payment is confirmed.',
                 'sort_order' => 1,
                 'is_active' => true,
             ],
-            [
-                'question' => 'What are these products intended for?',
-                'answer' => 'All products supplied by our store are for laboratory research use only. They are not medicinal products and are not designed for human consumption, diagnostic or therapeutic procedures.',
+            1 => [
+                'question' => 'Do you offer Cash on Delivery (COD)?',
+                'answer' => 'No, we do not offer Cash on Delivery. Payment is made in advance via EasyPaisa, JazzCash or bank transfer after order verification. This keeps prices lower for genuine products and ensures confirmed orders are dispatched the same day.',
                 'sort_order' => 2,
                 'is_active' => true,
             ],
-            [
-                'question' => 'How should peptides be stored?',
-                'answer' => 'Lyophilised peptides should be stored in cool, dry conditions, protected from light, and away from repeated temperature cycling. Once reconstituted, peptides should be stored under cool, protected conditions and used within short-term stability windows. Refer to our Peptide Storage &amp; Stability Guide for full details.',
+            2 => [
+                'question' => 'Do you accept online card payments?',
+                'answer' => 'No, we do not process online card payments. Please pay only via EasyPaisa, JazzCash or bank transfer using the details shared by our team after verification. Never share your card PIN, bank password or EasyPaisa/JazzCash PIN with anyone.',
                 'sort_order' => 3,
                 'is_active' => true,
             ],
-            [
-                'question' => 'Do you provide product information?',
-                'answer' => 'Yes. Each batch is supplied with a Certificate of Analysis detailing purity, identity and analytical data. Batch-specific information always takes precedence over general guidance.',
+            3 => [
+                'question' => 'How long does delivery take?',
+                'answer' => 'Standard Delivery takes approximately 3–5 working days after dispatch. Express and Premium Delivery take approximately 1–2 working days. Orders are dispatched once payment is confirmed, and remote areas may take slightly longer — we will update you on WhatsApp throughout.',
                 'sort_order' => 4,
                 'is_active' => true,
             ],
-            [
-                'question' => 'Are peptides suitable for everyone?',
-                'answer' => 'No. Our products are for laboratory research use only and are not for human consumption. They are not suitable for use outside of research-appropriate environments.',
+            4 => [
+                'question' => 'Which cities do you deliver to?',
+                'answer' => 'We deliver across Pakistan, including Karachi, Lahore, Islamabad, Rawalpindi, Faisalabad, Multan, Peshawar, Quetta, Sialkot and Gujranwala. If your city is not listed at checkout, message us on WhatsApp at +92 304 5080004 and we will confirm delivery.',
                 'sort_order' => 5,
                 'is_active' => true,
             ],
-            [
-                'question' => 'Do you provide advice on using peptides?',
-                'answer' => 'No. We do not provide preparation, measurement or administration guidance under any circumstances. All handling, solvent selection and experimental procedures are determined by the receiving laboratory under its own validated protocols.',
+            5 => [
+                'question' => 'How much does delivery cost?',
+                'answer' => 'Delivery charges depend on your city and the delivery method you choose (Standard, Express or Premium), and are shown during checkout. The exact amount is always confirmed with you before payment — no hidden charges.',
                 'sort_order' => 6,
                 'is_active' => true,
             ],
-            [
-                'question' => 'Are your products tested?',
-                'answer' => 'Yes. Every batch is produced using rigorous quality control processes and is supplied with a Certificate of Analysis detailing purity, identity and analytical data.',
+            6 => [
+                'question' => 'How do I get an instant price quote?',
+                'answer' => 'Browse any laptop on our website to see its price instantly online. For bulk orders, specific configurations or the latest availability, message us on WhatsApp at +92 304 5080004 and we will quote you right away.',
                 'sort_order' => 7,
                 'is_active' => true,
             ],
-            [
-                'question' => 'How do I place an order?',
-                'answer' => 'Browse our shop, add products to your cart, and proceed to checkout. Orders are processed once payment has been successfully received.',
+            7 => [
+                'question' => 'What is your return policy?',
+                'answer' => 'You have 30 days from delivery to report a defective, damaged or wrong item. Items must be returned complete in original packaging. Contact us on WhatsApp first — we will confirm eligibility and arrange replacement, warranty repair or refund. See our Return Policy page for full details.',
                 'sort_order' => 8,
                 'is_active' => true,
             ],
-            [
-                'question' => 'How long does delivery take?',
-                'answer' => 'Estimated delivery times are provided by the courier and are not guaranteed. Processing times may vary depending on order volume, product availability and verification checks.',
+            8 => [
+                'question' => 'Are your laptops genuine and covered by warranty?',
+                'answer' => 'Yes. We supply genuine branded laptops (HP, Dell, Lenovo, Apple, ASUS and more) that are checked before dispatch. Manufacturer warranty applicable in Pakistan applies, and our team will help you with any warranty claim.',
                 'sort_order' => 9,
                 'is_active' => true,
             ],
-            [
-                'question' => 'Do you ship across the UK?',
-                'answer' => 'Yes, we offer delivery across the UK. Delivery options may vary depending on your location and courier availability.',
+            9 => [
+                'question' => 'How can I track my order or contact support?',
+                'answer' => 'Tracking details are shared with you on WhatsApp once your order is dispatched. For any help, call or WhatsApp us at +92 304 5080004 or email itsorbittech@gmail.com — please share your order number for faster support.',
                 'sort_order' => 10,
-                'is_active' => true,
-            ],
-            [
-                'question' => 'How can I contact us?',
-                'answer' => 'Please email us at hello@example.com or call +1 555 000 0000. Please note we cannot accept or reply to text messages.',
-                'sort_order' => 11,
                 'is_active' => true,
             ],
         ];
 
+        Faq::query()->delete();
+
         foreach ($faqs as $faq) {
-            Faq::updateOrCreate(
-                ['question' => $faq['question']],
-                [
-                    'answer' => $faq['answer'],
-                    'sort_order' => $faq['sort_order'],
-                    'is_active' => $faq['is_active'],
-                ]
-            );
+            Faq::create($faq);
         }
     }
 }

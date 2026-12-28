@@ -10,7 +10,7 @@
     </div>
     <div class="flex items-center gap-3">
         <span class="inline-flex items-center gap-2 text-sm text-[var(--color-steel)]">
-            <span class="w-2 h-2 rounded-full bg-[#1B7A43] animate-pulse"></span>
+            <span class="w-2 h-2 rounded-full bg-[var(--color-sale)] animate-pulse"></span>
             Live
         </span>
         {{-- The old <meta http-equiv="refresh"> sat inside @section('header'),

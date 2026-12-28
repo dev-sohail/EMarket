@@ -250,11 +250,11 @@
                     </div>
                     <span class="text-xs text-[var(--color-steel)]">At least one required</span>
                 </div>
-                <input type="file" name="images[]" multiple accept="image/jpeg,image/png,image/gif,image/webp"
-                       class="w-full border hairline rounded-lg bg-[var(--color-paper)] px-4 py-2.5 file:mr-3 file:py-1 file:px-3 file:border-0 file:rounded file:bg-[var(--color-paper-dim)] file:text-sm @error('images') border-[var(--color-red)] @enderror">
-                <p class="mt-1 text-xs text-[var(--color-steel)]">JPEG, PNG, JPG, GIF or WebP, up to 2 MB each. The first upload becomes the primary image.</p>
-                @error('images') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
-                @error('images.*') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                <div class="mt-3">
+                    <x-admin.media-picker name="images_path[]" :multiple="true" label="Choose from Media" />
+                </div>
+                <p class="mt-1 text-xs text-[var(--color-steel)]">Pick from Media Library. The first selected image becomes the primary image.</p>
+                @error('images_path') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
             </div>
         @endif
     </div>

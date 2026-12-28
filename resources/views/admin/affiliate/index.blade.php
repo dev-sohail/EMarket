@@ -6,7 +6,7 @@
         <h1 class="text-2xl font-bold text-[var(--color-ink)]">Affiliates</h1>
         <p class="text-sm text-[var(--color-steel)]">Manage affiliate partners, commissions and payouts.</p>
     </div>
-    <span class="inline-flex px-3 py-1.5 text-xs font-medium rounded-full {{ affiliate_enabled() ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">
+    <span class="inline-flex px-3 py-1.5 text-xs font-medium rounded-full {{ affiliate_enabled() ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">
         {{ affiliate_enabled() ? 'Program Enabled' : 'Program Disabled' }}
     </span>
 </div>
@@ -14,7 +14,7 @@
 @section('content')
 <div class="space-y-6">
     @if(session('success'))
-        <div class="p-4 rounded-lg border border-[#1B7A43]/30 bg-[#1B7A43]/10 text-[#1B7A43] text-sm">{{ session('success') }}</div>
+        <div class="p-4 rounded-lg border border-[var(--color-sale)]/30 bg-[var(--color-sale)]/10 text-[var(--color-sale)] text-sm">{{ session('success') }}</div>
     @endif
     @if(session('error'))
         <div class="p-4 rounded-lg border border-[var(--color-red)]/30 bg-[var(--color-red)]/10 text-[var(--color-red)] text-sm">{{ session('error') }}</div>
@@ -113,11 +113,21 @@
                 <label class="block text-xs font-medium text-[var(--color-steel)] uppercase mb-1">Minimum Payout</label>
                 <input type="number" name="affiliate_min_payout" value="{{ $settings['affiliate_min_payout'] }}" step="0.01" min="0" required class="w-full rounded-lg border-[var(--color-line)] bg-[var(--color-paper-dim)] text-sm">
             </div>
+            <div class="flex items-center gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-[var(--color-steel)] uppercase mb-1">Enable Affiliate Program</label>
+                    <p class="text-xs text-[var(--color-ink-soft)]">Allow affiliation across the store. When enabled, affiliate/referral tracking can be used.</p>
+                </div>
+                <div class="ml-auto">
+                    <input type="checkbox" name="affiliate_enabled" {{ ($settings['affiliate_enabled'] ?? '1') ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-2 focus:ring-[var(--color-red)]">
+                </div>
+            </div>
             <button type="submit" class="bg-[var(--color-red)] text-white px-4 py-2 rounded-lg font-medium hover:bg-[var(--color-red-dark)] transition">Save Settings</button>
         </form>
         @error('affiliate_commission_rate')<p class="text-xs text-[var(--color-red)] mt-2">{{ $message }}</p>@enderror
         @error('affiliate_cookie_days')<p class="text-xs text-[var(--color-red)] mt-2">{{ $message }}</p>@enderror
         @error('affiliate_min_payout')<p class="text-xs text-[var(--color-red)] mt-2">{{ $message }}</p>@enderror
+        @error('affiliate_enabled')<p class="text-xs text-[var(--color-red)] mt-2">{{ $message }}</p>@enderror
     </div>
 
     <div class="bg-[var(--color-paper)] rounded-lg border p-6">
@@ -201,11 +211,11 @@
                                 @php $balance = max(0.0, (float) $affiliate->total_earned - (float) $affiliate->total_paid); @endphp
                                 {{ number_format($balance, 2) }}
                                 @if($balance > 0 && $balance >= affiliate_min_payout())
-                                    <span class="ml-1 inline-flex px-1.5 py-0.5 text-[10px] font-medium rounded-full bg-[#1B7A43]/10 text-[#1B7A43]">Payout ready</span>
+                                    <span class="ml-1 inline-flex px-1.5 py-0.5 text-[10px] font-medium rounded-full bg-[var(--color-sale)]/10 text-[var(--color-sale)]">Payout ready</span>
                                 @endif
                             </td>
                             <td class="px-6 py-4">
-                                <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $affiliate->status === 'active' ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : ($affiliate->status === 'suspended' ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]') }}">{{ ucfirst($affiliate->status) }}</span>
+                                <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $affiliate->status === 'active' ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : ($affiliate->status === 'suspended' ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]') }}">{{ ucfirst($affiliate->status) }}</span>
                             </td>
                             <td class="px-6 py-4 text-right">
                                 <div class="flex items-center justify-end gap-2">
@@ -279,7 +289,7 @@
                             <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $commission->rate }}</td>
                             <td class="px-6 py-4 text-sm font-medium">{{ number_format((float) $commission->amount, 2) }}</td>
                             <td class="px-6 py-4">
-                                <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $commission->status === 'paid' ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : ($commission->status === 'rejected' ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]') }}">{{ ucfirst($commission->status) }}</span>
+                                <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $commission->status === 'paid' ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : ($commission->status === 'rejected' ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]') }}">{{ ucfirst($commission->status) }}</span>
                             </td>
                             <td class="px-6 py-4 text-xs text-[var(--color-steel)]">{{ $commission->reference ?? '—' }}</td>
                             <td class="px-6 py-4 text-right">
@@ -287,7 +297,7 @@
                                     <div class="flex items-center justify-end gap-2">
                                         <form method="POST" action="{{ route('admin.affiliate.commissions.approve', $commission) }}">
                                             @csrf
-                                            <button type="submit" class="text-[#1B7A43] hover:underline text-sm">Approve</button>
+                                            <button type="submit" class="text-[var(--color-sale)] hover:underline text-sm">Approve</button>
                                         </form>
                                         <form method="POST" action="{{ route('admin.affiliate.commissions.reject', $commission) }}">
                                             @csrf
@@ -327,9 +337,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const style = getComputedStyle(document.documentElement);
     const token = (name, fallback) => (style.getPropertyValue(name) || fallback).trim();
 
-    const ink = token('--color-ink', '#14171a');
+    const ink = token('--color-ink', '#211F20');
     const steel = token('--color-steel', '#6b6f76');
-    const red = token('--color-red', '#d6001c');
+    const red = token('--color-red', '#DE9500');
     const sale = token('--color-sale', '#1b7a43');
     const line = token('--color-line', '#dedcd4');
 

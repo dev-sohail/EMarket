@@ -7,8 +7,8 @@ use App\Models\CustomerAddress;
 use App\Models\Inventory;
 use App\Models\Product;
 use App\Models\Setting;
-use App\Services\Inventory\InventoryService;
-use App\Services\Report\ReportService;
+use App\Modules\Erp\Contracts\InventoryServiceInterface;
+use App\Modules\System\Services\ReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -37,7 +37,7 @@ class SchemaDriftRegressionTest extends TestCase
             'quantity' => 10,
         ]);
 
-        app(InventoryService::class)->adjustStock(
+        app(InventoryServiceInterface::class)->adjustStock(
             $product->getKey(),
             null,
             -3,
@@ -63,7 +63,7 @@ class SchemaDriftRegressionTest extends TestCase
             'quantity' => 10,
         ]);
 
-        app(InventoryService::class)->adjustStock($product->getKey(), null, -1, null);
+        app(InventoryServiceInterface::class)->adjustStock($product->getKey(), null, -1, null);
 
         $this->assertSame(
             'Manual stock adjustment',

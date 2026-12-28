@@ -347,7 +347,9 @@ class UpdateProductRequest extends FormRequest
             'tags' => 'nullable|array',
             'tags.*' => 'exists:tags,_id',
             'images' => 'nullable|array',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp,heic,heif|mimetypes:image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif|max:2048',
+            'images_path' => 'nullable|array',
+            'images_path.*' => 'nullable|string|max:255',
             'existing_images' => 'nullable|array',
             'is_active' => 'sometimes|boolean',
             'is_featured' => 'sometimes|boolean',
@@ -393,7 +395,7 @@ class UpdateProductRequest extends FormRequest
             'variants.*.is_active' => 'nullable|boolean',
             'variants.*.attribute_values' => 'nullable|array|max:20',
             'variants.*.attribute_values.*' => ['string', Rule::exists('attribute_values', '_id')],
-            'variants.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'variants.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,heic,heif|mimetypes:image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif|max:2048',
         ];
     }
 

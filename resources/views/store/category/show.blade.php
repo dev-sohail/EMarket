@@ -50,25 +50,21 @@
     <div class="flex flex-col lg:flex-row gap-8">
         {{-- Filters Sidebar --}}
         <aside class="w-full lg:w-64 flex-shrink-0">
-            <div class="lg:sticky lg:top-4 space-y-6">
+            <form method="GET" action="{{ route('category.show', $category->slug) }}" class="lg:sticky lg:top-4 space-y-6" id="filter-form">
+                <input type="hidden" name="sort" value="{{ request('sort') }}">
                 {{-- Price Filter --}}
                 <div class="bg-[var(--color-paper)] border hairline p-4">
                     <h3 class="font-display font-semibold text-[var(--color-ink)] mb-3">Price Range</h3>
                     <div class="flex items-center gap-2">
-                        <input type="number" name="min_price" value="{{ request('min_price') }}" placeholder="Min" class="w-full border hairline bg-white px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-ink)]">
+                        <input type="number" name="min_price" value="{{ request('min_price') }}" placeholder="Min" class="w-full border hairline bg-white px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-ink)]" data-auto-submit>
                         <span class="text-[var(--color-steel)]">-</span>
-                        <input type="number" name="max_price" value="{{ request('max_price') }}" placeholder="Max" class="w-full border hairline bg-white px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-ink)]">
+                        <input type="number" name="max_price" value="{{ request('max_price') }}" placeholder="Max" class="w-full border hairline bg-white px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-ink)]" data-auto-submit>
                     </div>
                 </div>
 
                 {{-- Brand Filter --}}
                 @php
                     $brands = \Illuminate\Support\Facades\Cache::remember('category.brands.' . $category->getKey(), 1440, function () use ($category) {
-                        // The filter used to name the column `categories.id`, but no table
-                        // in this schema has an `id` column: every primary key is the
-                        // string `_id`. MySQL rejected it, so the whole category page 500'd
-                        // here, while SQLite quietly treated it as a string literal and
-                        // the suite stayed green.
                         return \App\Models\Brand::whereHas('products', function ($q) use ($category) {
                             $q->whereHas('categories', fn($cq) => $cq->where('categories._id', $category->getKey()));
                         })->get();
@@ -80,14 +76,14 @@
                         <div class="space-y-2">
                             @foreach($brands as $brand)
                                 <label class="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" name="brands[]" value="{{ $brand->slug }}" class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                                    <input type="checkbox" name="brands[]" value="{{ $brand->slug }}" class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]" data-auto-submit>
                                     <span class="text-sm text-[var(--color-ink-soft)]">{{ $brand->name }}</span>
                                 </label>
                             @endforeach
                         </div>
                     </div>
                 @endif
-            </div>
+            </form>
         </aside>
 
         {{-- Products --}}
@@ -101,6 +97,8 @@
                         <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
                         <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
                     </select>
+                    <input type="hidden" name="min_price" value="{{ request('min_price') }}">
+                    <input type="hidden" name="max_price" value="{{ request('max_price') }}">
                 </form>
             </div>
 

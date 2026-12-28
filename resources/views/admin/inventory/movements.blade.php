@@ -66,8 +66,8 @@
                         $movementType = \App\Enums\InventoryMovementType::tryFrom((string) $movement->type);
                         $badgeClasses = match ($movementType?->value) {
                             'sale', 'damage' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]',
-                            'stock_in', 'return', 'released' => 'bg-[#1B7A43]/10 text-[#1B7A43]',
-                            'adjustment', 'correction', 'reserved' => 'bg-[var(--color-amber)]/10 text-[var(--color-amber-dark)]',
+                            'stock_in', 'return', 'released' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]',
+                            'adjustment', 'correction', 'reserved' => 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]',
                             default => 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]',
                         };
                     @endphp
@@ -77,7 +77,7 @@
                         </td>
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $movement->inventory->product->name ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $movement->inventory->variant ? $movement->inventory->variant->name : '-' }}</td>
-                        <td class="px-6 py-4 text-sm font-medium {{ $movement->quantity > 0 ? 'text-[#1B7A43]' : 'text-[var(--color-red)]' }}">{{ $movement->quantity > 0 ? '+' : '' }}{{ $movement->quantity }}</td>
+                        <td class="px-6 py-4 text-sm font-medium {{ $movement->quantity > 0 ? 'text-[var(--color-sale)]' : 'text-[var(--color-red)]' }}">{{ $movement->quantity > 0 ? '+' : '' }}{{ $movement->quantity }}</td>
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $movement->reference_id ?? $movement->notes ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $movement->created_at->format('M d, Y H:i') }}</td>
                     </tr>

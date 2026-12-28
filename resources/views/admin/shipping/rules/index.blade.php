@@ -15,7 +15,7 @@
     <input type="hidden" name="zone_id" value="{{ $zone->getKey() }}">
     <div>
         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Shipping Method *</label>
-        <select name="shipping_method_id" required class="w-full border rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-indigo-500">
+        <select name="shipping_method_id" required class="w-full border rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
             <option value="">Select Method</option>
             @foreach($methods as $m)
                 <option value="{{ $m->getKey() }}">{{ $m->name }}</option>
@@ -26,32 +26,32 @@
     <div class="grid grid-cols-2 gap-4">
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Min Weight</label>
-            <input type="number" step="0.01" name="min_weight" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <input type="number" step="0.01" name="min_weight" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
             @error('min_weight') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Max Weight</label>
-            <input type="number" step="0.01" name="max_weight" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <input type="number" step="0.01" name="max_weight" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
             @error('max_weight') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Min Order Value</label>
-            <input type="number" step="0.01" name="min_order_value" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <input type="number" step="0.01" name="min_order_value" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
             @error('min_order_value') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Max Order Value</label>
-            <input type="number" step="0.01" name="max_order_value" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <input type="number" step="0.01" name="max_order_value" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
             @error('max_order_value') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Price *</label>
-            <input type="number" step="0.01" name="price" required class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <input type="number" step="0.01" name="price" required class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
             @error('price') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Free Shipping Threshold</label>
-            <input type="number" step="0.01" name="free_shipping_threshold" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <input type="number" step="0.01" name="free_shipping_threshold" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
             @error('free_shipping_threshold') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
         </div>
     </div>

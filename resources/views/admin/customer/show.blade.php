@@ -31,7 +31,7 @@
                 <div class="flex justify-between"><span class="text-[var(--color-steel)]">Joined</span><span>{{ $customer->created_at->format('M d, Y') }}</span></div>
                 <div class="flex justify-between"><span class="text-[var(--color-steel)]">Total Orders</span><span class="font-medium">{{ $customer->orders_count ?? 0 }}</span></div>
                 <div class="flex justify-between"><span class="text-[var(--color-steel)]">Total Spent</span><span class="font-medium">{{ format_currency($totalSpent ?? 0) }}</span></div>
-                <div class="flex justify-between"><span class="text-[var(--color-steel)]">Status</span><span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $customer->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">{{ $customer->is_active ? 'Active' : 'Inactive' }}</span></div>
+                <div class="flex justify-between"><span class="text-[var(--color-steel)]">Status</span><span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $customer->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">{{ $customer->is_active ? 'Active' : 'Inactive' }}</span></div>
             </div>
         </div>
 
@@ -53,12 +53,12 @@
                     <form method="POST" action="{{ route('admin.customers.user-account', $customer->getKey()) }}" class="space-y-3">
                         @csrf
                         <div>
-                            <input type="text" name="password" placeholder="Temp password (min 8 chars)" class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500" required minlength="8">
+                            <input type="text" name="password" placeholder="Temp password (min 8 chars)" class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[var(--color-red)]" required minlength="8">
                         </div>
                         <div>
-                            <input type="text" name="password_confirmation" placeholder="Confirm password" class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500" required minlength="8">
+                            <input type="text" name="password_confirmation" placeholder="Confirm password" class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[var(--color-red)]" required minlength="8">
                         </div>
-                        <button type="submit" class="w-full bg-[#1B7A43] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#1B7A43]">Create Login Account</button>
+                        <button type="submit" class="w-full bg-[var(--color-sale)] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-sale)]">Create Login Account</button>
                     </form>
                     <p class="text-xs text-[var(--color-steel)]">This creates a storefront login for the customer's email.</p>
                 </div>
@@ -103,7 +103,7 @@
                         @forelse($customer->orders ?? [] as $order)
                             <tr class="hover:bg-[var(--color-paper-dim)]">
                                 <td class="px-6 py-4 text-sm font-medium">#{{ $order->order_number }}</td>
-                                <td class="px-6 py-4"><span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $order->status?->value === 'delivered' ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : ($order->status?->value === 'processing' ? 'bg-[var(--color-paper-dim)] text-[var(--color-red)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]') }}">{{ $order->status?->label() ?? 'Unknown' }}</span></td>
+                                <td class="px-6 py-4"><span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $order->status?->value === 'delivered' ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : ($order->status?->value === 'processing' ? 'bg-[var(--color-paper-dim)] text-[var(--color-red)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]') }}">{{ $order->status?->label() ?? 'Unknown' }}</span></td>
                                 <td class="px-6 py-4 text-sm font-medium">{{ format_currency($order->grand_total) }}</td>
                                 <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $order->created_at->format('M d, Y') }}</td>
                                 <td class="px-6 py-4 text-right"><a href="{{ route('admin.orders.show', $order->getKey()) }}" class="text-[var(--color-red)] text-sm">View</a></td>
@@ -156,7 +156,7 @@
                 <div class="border rounded-lg p-3 mb-2 text-sm">
                     <div class="flex items-center justify-between">
                         <p class="font-medium">Return #{{ $return->getKey() }}</p>
-                        <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $return->status?->value === 'approved' ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : ($return->status?->value === 'rejected' ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]') }}">{{ $return->status?->label() ?? 'Unknown' }}</span>
+                        <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $return->status?->value === 'approved' ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : ($return->status?->value === 'rejected' ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]') }}">{{ $return->status?->label() ?? 'Unknown' }}</span>
                     </div>
                     <p class="text-[var(--color-steel)] mt-1">Order #{{ $return->order->order_number ?? '-' }}</p>
                 </div>

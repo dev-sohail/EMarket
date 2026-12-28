@@ -20,7 +20,7 @@
 @endsection
 
 @section('content')
-<form method="POST" action="{{ route('admin.categories.store') }}" enctype="multipart/form-data">
+<form method="POST" action="{{ route('admin.categories.store') }}">
     @csrf
 
     @include('admin.category.partials.form', ['category' => null])

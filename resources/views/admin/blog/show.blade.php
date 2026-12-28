@@ -17,9 +17,9 @@
     <div class="lg:col-span-2">
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-6">
             @if($blogPost->featured_image)
-                <img src="{{ asset('storage/' . $blogPost->featured_image) }}" class="w-full h-64 object-cover rounded-lg mb-4">
+                <img src="{{ media_url($blogPost->featured_image) }}" class="w-full h-64 object-cover rounded-lg mb-4">
             @endif
-            <div class="text-sm text-[var(--color-ink-soft)] whitespace-pre-wrap">{{ $blogPost->content }}</div>
+            <div class="prose prose-sm max-w-none text-[var(--color-ink-soft)]">{!! $blogPost->content !!}</div>
         </div>
     </div>
     <div class="space-y-6">
@@ -28,11 +28,11 @@
             <dl class="text-sm space-y-2">
                 <div class="flex justify-between">
                     <dt class="text-[var(--color-steel)]">Status</dt>
-                    <dd><span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $blogPost->status === 'published' ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]' }}">{{ ucfirst($blogPost->status) }}</span></dd>
+                    <dd><span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $blogPost->status === 'published' ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]' }}">{{ ucfirst($blogPost->status) }}</span></dd>
                 </div>
                 <div class="flex justify-between">
                     <dt class="text-[var(--color-steel)]">On Site</dt>
-                    <dd><span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $blogPost->show_on_site ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]' }}">{{ $blogPost->show_on_site ? 'Yes' : 'No' }}</span></dd>
+                    <dd><span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $blogPost->show_on_site ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]' }}">{{ $blogPost->show_on_site ? 'Yes' : 'No' }}</span></dd>
                 </div>
                 <div class="flex justify-between">
                     <dt class="text-[var(--color-steel)]">Featured</dt>

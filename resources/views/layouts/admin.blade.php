@@ -5,10 +5,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="xsrf-token" content="{{ request()->cookie('XSRF-TOKEN') ?? '' }}">
     <title>@yield('title', 'Admin Panel') - {{ config('app.name') }}</title>
     @if(setting('favicon'))
         @php $faviconExt = pathinfo(setting('favicon'), PATHINFO_EXTENSION); @endphp
-        <link rel="icon" type="{{ in_array($faviconExt, ['png','jpg','jpeg']) ? 'image/' . ($faviconExt === 'jpg' ? 'jpeg' : $faviconExt) : 'image/x-icon' }}" href="{{ asset('storage/' . setting('favicon')) }}">
+        <link rel="icon" type="{{ in_array($faviconExt, ['png','jpg','jpeg']) ? 'image/' . ($faviconExt === 'jpg' ? 'jpeg' : $faviconExt) : 'image/x-icon' }}" href="{{ media_url(setting('favicon')) }}">
     @endif
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -19,6 +20,7 @@
     <script src="https://cdn.datatables.net/2.2.2/js/dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/2.2.2/js/dataTables.bootstrap5.min.js"></script>
     @stack('styles')
+    @yield('meta')
     <style>[x-cloak]{display:none!important}</style>
 </head>
 <body class="font-sans antialiased bg-[var(--color-paper)] text-[var(--color-ink)]">
@@ -33,6 +35,28 @@
                 <button id="sidebar-toggle" class="p-2 hover:bg-[var(--color-paper-dim)] rounded-lg lg:hidden">
                     <i class="fa-solid fa-bars text-xl text-[var(--color-ink)]"></i>
                 </button>
+                {{-- Global search / command palette --}}
+                <div class="flex-1 max-w-md mx-4 relative transition-all duration-200 focus-within:max-w-xl" id="admin-search-wrap">
+                    <div class="bg-[var(--color-paper)] border border-[var(--color-line)] rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--color-red)] focus-within:border-transparent shadow-sm">
+                        <div class="flex items-center gap-2 px-3.5 py-2">
+                            <i class="fa-solid fa-magnifying-glass text-[var(--color-steel)] text-sm"></i>
+                            <input id="admin-search-input" type="text" placeholder="Search pages, settings, modules..." class="flex-1 bg-transparent border-0 outline-none text-sm text-[var(--color-ink)] placeholder-[var(--color-steel)]">
+                            <kbd class="text-xs bg-[var(--color-paper-dim)] border border-[var(--color-line)] rounded-md px-1.5 py-0.5 text-[var(--color-steel)] font-sans">Ctrl K</kbd>
+                        </div>
+                        <div id="admin-search-dropdown" class="hidden absolute left-0 right-0 bg-[var(--color-paper)] border border-[var(--color-line)] border-t-0 rounded-b-xl shadow-2xl overflow-hidden z-50" style="top: calc(100% - 1px);">
+                            <div class="px-4 py-2 flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-[var(--color-steel)]">Quick Navigation</span>
+                                <span id="admin-search-count" class="text-xs text-[var(--color-steel)]"></span>
+                            </div>
+                            <ul id="admin-search-results" class="max-h-80 overflow-y-auto py-1"></ul>
+                            <div class="px-4 py-2 border-t border-[var(--color-line)] text-xs text-[var(--color-steel)] flex items-center gap-4">
+                                <span class="flex items-center gap-1"><kbd class="bg-[var(--color-paper-dim)] border border-[var(--color-line)] rounded px-1.5 py-0.5">↑</kbd><kbd class="bg-[var(--color-paper-dim)] border border-[var(--color-line)] rounded px-1.5 py-0.5">↓</kbd> navigate</span>
+                                <span class="flex items-center gap-1"><kbd class="bg-[var(--color-paper-dim)] border border-[var(--color-line)] rounded px-1.5 py-0.5">Enter</kbd> open</span>
+                                <span class="flex items-center gap-1"><kbd class="bg-[var(--color-paper-dim)] border border-[var(--color-line)] rounded px-1.5 py-0.5">Esc</kbd> close</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="flex items-center gap-4 ml-auto">
                     {{-- Notifications --}}
                     <div class="relative" x-data="{ open: false }">
@@ -45,7 +69,7 @@
                                 <span class="absolute top-1 right-1 w-5 h-5 bg-[var(--color-red)] text-white text-xs rounded-full flex items-center justify-center">{{ $unreadCount }}</span>
                             @endif
                         </button>
-                        <div x-show="open" @click.away="open = false" x-transition class="absolute right-0 mt-2 w-80 bg-white rounded-lg border hairline py-1 z-50">
+                        <div x-show="open" x-cloak @click.away="open = false" x-transition class="absolute right-0 mt-2 w-80 bg-white rounded-lg border hairline py-1 z-50">
                             <div class="px-4 py-2 border-b hairline">
                                 <h4 class="font-display font-semibold text-sm text-[var(--color-ink)]">Notifications</h4>
                             </div>
@@ -99,14 +123,14 @@
                             <span class="hidden sm:block text-sm font-medium text-[var(--color-ink)]">{{ auth()->guard('admin')->user()?->name ?? 'Admin' }}</span>
                             <i class="fa-solid fa-chevron-down text-base text-[var(--color-steel)]"></i>
                         </button>
-                        <div x-show="open" @click.away="open = false" x-transition class="absolute right-0 mt-2 w-48 bg-white rounded-lg border hairline py-1 z-50">
+                        <div x-show="open" x-cloak @click.away="open = false" x-transition class="absolute right-0 mt-2 w-48 bg-white rounded-lg border hairline py-1 z-50">
                             <a href="{{ route('home') }}" class="block px-4 py-2 text-sm hover:bg-[var(--color-paper-dim)] text-[var(--color-ink)]" target="_blank">Goto Store</a>
                             <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-sm hover:bg-[var(--color-paper-dim)] text-[var(--color-ink)]">Dashboard</a>
                             <a href="{{ route('admin.settings.index') }}" class="block px-4 py-2 text-sm hover:bg-[var(--color-paper-dim)] text-[var(--color-ink)]">Settings</a>
                             <hr class="my-1 border-[var(--color-line)]">
-                                <form method="POST" action="{{ route('admin.logout') }}">
-                                @csrf
-                                <button type="submit" class="w-full text-left px-4 py-2 text-sm hover:bg-[var(--color-paper-dim)] text-[var(--color-red)]">Logout</button>
+                            <form method="POST" action="{{ route('admin.logout') }}">
+                            @csrf
+                            <button type="submit" class="w-full text-left px-4 py-2 text-sm hover:bg-[var(--color-paper-dim)] text-[var(--color-red)]">Logout</button>
                             </form>
                         </div>
                     </div>
@@ -256,6 +280,19 @@
               sync();
           };
        </script>
-    @stack('scripts')
+    @php
+$__searchItems = [];
+foreach (($adminMenuSections ?? []) as $__sec) {
+    foreach ($__sec['items'] as $__it) {
+        $__searchItems[] = ['label' => $__it['label'], 'url' => $__it['url'], 'group' => $__sec['label'] ?: 'General'];
+    }
+}
+@endphp
+<script nonce="{{ $cspNonce }}">
+window.adminSearchItems = @json($__searchItems);
+</script>
+
+
+@stack('scripts')
 </body>
 </html>

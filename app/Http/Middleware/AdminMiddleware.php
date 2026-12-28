@@ -2,12 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\AdminRoutePermissions;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 class AdminMiddleware
@@ -76,25 +76,7 @@ class AdminMiddleware
      */
     protected function permissionForRoute(Request $request): ?string
     {
-        $routeName = $this->routeName($request);
-
-        if ($routeName === null) {
-            return null;
-        }
-
-        $map = config('admin.route_permissions', []);
-
-        if (isset($map[$routeName])) {
-            return $map[$routeName];
-        }
-
-        foreach ($map as $pattern => $requiredPermission) {
-            if (Str::is($pattern, $routeName)) {
-                return $requiredPermission;
-            }
-        }
-
-        return null;
+        return AdminRoutePermissions::forRouteName($this->routeName($request));
     }
 
     /**

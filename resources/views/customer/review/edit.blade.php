@@ -18,7 +18,7 @@
         <div class="flex items-center gap-4">
             <div class="w-16 h-16 bg-[var(--color-paper-dim)] rounded-lg flex-shrink-0 flex items-center justify-center">
                 @if($review->product->primary_image ?? null)
-                    <img src="{{ asset('storage/' . $review->product->primary_image) }}" alt="{{ $review->product->name }}" class="w-full h-full object-cover rounded-lg" loading="lazy">
+                    <img src="{{ media_url($review->product->primary_image) }}" alt="{{ $review->product->name }}" class="w-full h-full object-cover rounded-lg" loading="lazy">
                 @else
                     <i class="fa-solid fa-image text-2xl text-[var(--color-line)]"></i>
                 @endif

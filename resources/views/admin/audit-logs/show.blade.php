@@ -23,11 +23,11 @@
                 <dd class="text-[var(--color-ink)] font-medium">
                     @php
                         $actionColors = [
-                            'created' => 'bg-[#1B7A43]/10 text-[#1B7A43]',
+                            'created' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]',
                             'updated' => 'bg-[var(--color-paper-dim)] text-[var(--color-red)]',
                             'deleted' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]',
-                            'reflected' => 'bg-blue-100 text-blue-800',
-                            'regenerated' => 'bg-purple-100 text-purple-800',
+                            'reflected' => 'bg-[var(--color-blue)]/10 text-[var(--color-blue)]',
+                            'regenerated' => 'bg-[var(--color-purple)]/10 text-[var(--color-purple)]',
                         ];
                         $color = $actionColors[$auditLog->action] ?? 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]';
                     @endphp
@@ -93,9 +93,9 @@
                                 </td>
                                 <td class="px-6 py-3 text-sm text-[var(--color-steel)]">
                                     @if(is_array($new))
-                                        <pre class="text-xs bg-[#1B7A43]/5 text-[#1B7A43] p-2 rounded">{{ json_encode($new, JSON_PRETTY_PRINT) }}</pre>
+                                        <pre class="text-xs bg-[var(--color-sale)]/5 text-[var(--color-sale)] p-2 rounded">{{ json_encode($new, JSON_PRETTY_PRINT) }}</pre>
                                     @else
-                                        <span class="text-[#1B7A43]">{{ $newJson === 'null' ? '—' : $new }}</span>
+                                        <span class="text-[var(--color-sale)]">{{ $newJson === 'null' ? '—' : $new }}</span>
                                     @endif
                                 </td>
                             </tr>

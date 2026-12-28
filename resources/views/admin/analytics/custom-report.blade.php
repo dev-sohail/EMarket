@@ -22,7 +22,7 @@
     <form method="GET" class="grid grid-cols-1 sm:grid-cols-5 gap-4 items-end">
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-2">Report Type</label>
-            <select name="report_type" class="w-full border border-[var(--color-steel-light)] rounded-lg px-3 py-2 text-sm">
+            <select name="report_type" class="w-full border border-[var(--color-gray-light)] rounded-lg px-3 py-2 text-sm">
                 <option value="sales" {{ $reportType == 'sales' ? 'selected' : '' }}>Sales</option>
                 <option value="products" {{ $reportType == 'products' ? 'selected' : '' }}>Products</option>
                 <option value="customers" {{ $reportType == 'customers' ? 'selected' : '' }}>Customers</option>
@@ -32,17 +32,17 @@
 
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-2">Date From</label>
-            <input type="date" name="date_from" value="{{ $startDate?->format('Y-m-d') }}" class="w-full border border-[var(--color-steel-light)] rounded-lg px-3 py-2 text-sm">
+            <input type="date" name="date_from" value="{{ $startDate?->format('Y-m-d') }}" class="w-full border border-[var(--color-gray-light)] rounded-lg px-3 py-2 text-sm">
         </div>
 
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-2">Date To</label>
-            <input type="date" name="date_to" value="{{ $endDate?->format('Y-m-d') }}" class="w-full border border-[var(--color-steel-light)] rounded-lg px-3 py-2 text-sm">
+            <input type="date" name="date_to" value="{{ $endDate?->format('Y-m-d') }}" class="w-full border border-[var(--color-gray-light)] rounded-lg px-3 py-2 text-sm">
         </div>
 
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-2">Group By</label>
-            <select name="group_by" class="w-full border border-[var(--color-steel-light)] rounded-lg px-3 py-2 text-sm">
+            <select name="group_by" class="w-full border border-[var(--color-gray-light)] rounded-lg px-3 py-2 text-sm">
                 @foreach($availableGroupBy as $option)
                     <option value="{{ $option }}" {{ $groupBy == $option ? 'selected' : '' }}>{{ ucfirst($option) }}</option>
                 @endforeach
@@ -63,7 +63,7 @@
                 <label class="flex items-center gap-2">
                     <input type="checkbox" name="metrics[]" value="{{ $metric }}"
                         {{ in_array($metric, $metrics) ? 'checked' : '' }}
-                        class="w-4 h-4 text-[var(--color-red)] border-[var(--color-steel-light)] rounded focus:ring-[var(--color-red)] toggle-metric">
+                        class="w-4 h-4 text-[var(--color-red)] border-[var(--color-gray-light)] rounded focus:ring-[var(--color-red)] toggle-metric">
                     <span class="text-sm text-[var(--color-ink)]">{{ str_replace('_', ' ', ucfirst($metric)) }}</span>
                 </label>
             @endforeach

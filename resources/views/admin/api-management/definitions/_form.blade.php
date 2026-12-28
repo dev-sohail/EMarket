@@ -46,7 +46,7 @@
     </div>
 
     @if ($isReflection)
-        <div class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        <div class="rounded-lg border border-[var(--color-amber)]/30 bg-[var(--color-amber)]/5 p-4 text-sm text-[var(--color-amber)]">
             <strong>The name and description below belong to reflection.</strong>
             They are regenerated from the model, so editing them here is fine for now but the next
             regeneration will overwrite them. The generated endpoints — their paths, handlers and
@@ -70,13 +70,13 @@
 
         @if ($isReflection)
             <p class="text-sm text-[var(--color-steel)]">
-                <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-800 mr-1">Reflection</span>
+                <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--color-blue)]/10 text-[var(--color-blue)] mr-1">Reflection</span>
                 This definition was generated from an Eloquent model. It is not a setting you can
                 change here — regenerate it, or build a new manual definition alongside it.
             </p>
         @else
             <p class="text-sm text-[var(--color-steel)]">
-                <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-800 mr-1">Manual</span>
+                <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--color-paper-dim)] text-[var(--color-ink)] mr-1">Manual</span>
                 Endpoints are defined one by one below, and you choose each route, handler and
                 parameter.
             </p>

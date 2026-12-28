@@ -62,7 +62,7 @@
 
         <div class="flex items-center justify-between gap-3 pt-2 border-t border-[var(--color-line)]">
             <p class="text-xs text-[var(--color-steel)]">
-                Currently <span class="font-medium {{ $faq->is_active ? 'text-[#1B7A43]' : 'text-[var(--color-steel)]' }}">{{ $faq->is_active ? 'published' : 'hidden' }}</span> on the storefront
+                Currently <span class="font-medium {{ $faq->is_active ? 'text-[var(--color-sale)]' : 'text-[var(--color-steel)]' }}">{{ $faq->is_active ? 'published' : 'hidden' }}</span> on the storefront
             </p>
             <div class="flex items-center gap-3">
                 <a href="{{ route('admin.faqs.index') }}" class="px-4 py-2 border hairline rounded-lg text-sm font-medium text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-dim)] transition">Cancel</a>

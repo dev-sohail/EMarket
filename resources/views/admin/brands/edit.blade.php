@@ -11,7 +11,7 @@
 
 @section('content')
 <div class="max-w-2xl">
-    <form method="POST" action="{{ route('admin.brands.update', $brand) }}" enctype="multipart/form-data" class="bg-[var(--color-paper)] rounded-lg border hairline p-6 space-y-4">
+    <form method="POST" action="{{ route('admin.brands.update', $brand) }}" class="bg-[var(--color-paper)] rounded-lg border hairline p-6 space-y-4">
         @csrf @method('PUT')
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-1">Name *</label>
@@ -26,9 +26,13 @@
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-1">Logo</label>
             @if($brand->logo)
-                <img src="{{ asset('storage/' . $brand->logo) }}" class="w-20 h-20 object-cover rounded mb-2 border hairline">
+                <img id="brand-logo-preview" src="{{ media_url($brand->logo) }}" class="w-20 h-20 object-cover rounded mb-2 border hairline">
+            @else
+                <div id="brand-logo-preview" class="w-20 h-20 rounded border hairline bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
+                    <i class="fa-solid fa-image text-[var(--color-steel)]"></i>
+                </div>
             @endif
-            <input type="file" name="logo" accept="image/*" class="w-full border hairline bg-[var(--color-paper)] px-4 py-2.5 focus:outline-none focus:border-[var(--color-ink)] @error('logo') border-[var(--color-red)] @enderror">
+            <x-admin.media-picker name="logo_path" :value="$brand->logo" label="Choose Media" target="brand-logo-preview" />
             <p class="text-xs text-[var(--color-steel)] mt-1">Leave empty to keep current logo.</p>
             @error('logo') <p class="text-[var(--color-red)] text-xs mt-1">{{ $message }}</p> @enderror
         </div>
@@ -54,6 +58,20 @@
                     <span class="text-sm text-[var(--color-ink)]">Active</span>
                 </label>
             </div>
+        </div>
+        <div class="flex items-center">
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input type="hidden" name="show_on_home" value="0">
+                <input type="checkbox" name="show_on_home" value="1" {{ old('show_on_home', $brand->show_on_home) ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                <span class="text-sm text-[var(--color-ink)]">Show on Home Page</span>
+            </label>
+        </div>
+        <div class="flex items-center">
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input type="hidden" name="show_in_header" value="0">
+                <input type="checkbox" name="show_in_header" value="1" {{ old('show_in_header', $brand->show_in_header) ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                <span class="text-sm text-[var(--color-ink)]">Show in Header Top</span>
+            </label>
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-1">Meta Title</label>

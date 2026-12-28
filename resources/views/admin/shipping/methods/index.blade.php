@@ -17,28 +17,28 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Name *</label>
-            <input type="text" name="name" id="method-name" required class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <input type="text" name="name" id="method-name" required class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Base Cost ({{ currency_symbol() }}) *</label>
-            <input type="number" step="0.01" name="base_cost" id="method-base_cost" required class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <input type="number" step="0.01" name="base_cost" id="method-base_cost" required class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Per KG Cost ({{ currency_symbol() }})</label>
-            <input type="number" step="0.01" name="per_kg_cost" id="method-per_kg_cost" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <input type="number" step="0.01" name="per_kg_cost" id="method-per_kg_cost" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Estimated Days</label>
-            <input type="number" name="estimated_days" id="method-estimated_days" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <input type="number" name="estimated_days" id="method-estimated_days" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Sort Order</label>
-            <input type="number" name="sort_order" id="method-sort_order" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+            <input type="number" name="sort_order" id="method-sort_order" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
         </div>
     </div>
     <div>
         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Description</label>
-        <textarea name="description" id="method-description" rows="3" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500"></textarea>
+        <textarea name="description" id="method-description" rows="3" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]"></textarea>
     </div>
     <label class="flex items-center gap-2"><input type="checkbox" name="is_active" id="method-is_active" value="1" checked class="rounded border-[var(--color-line)] text-[var(--color-red)]"><span class="text-sm">Active</span></label>
     <div class="flex gap-3">
@@ -63,7 +63,7 @@
                         <td class="px-6 py-4 text-sm font-medium text-[var(--color-ink)]">{{ $method->name }}</td>
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $method->rules->count() }}</td>
                         <td class="px-6 py-4">
-                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $method->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">{{ $method->is_active ? 'Active' : 'Inactive' }}</span>
+                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $method->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">{{ $method->is_active ? 'Active' : 'Inactive' }}</span>
                         </td>
                         <td class="px-6 py-4 text-right">
                             <div class="flex items-center justify-end gap-3">

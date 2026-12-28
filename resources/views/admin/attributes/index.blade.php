@@ -89,14 +89,14 @@
                                     'color' => 'Color',
                                 ];
                                 $typeColors = [
-                                    'text' => 'bg-blue-100 text-blue-800',
-                                    'number' => 'bg-indigo-100 text-indigo-800',
-                                    'select' => 'bg-green-100 text-green-800',
-                                    'multiselect' => 'bg-yellow-100 text-yellow-800',
-                                    'color' => 'bg-red-100 text-red-800',
+                                    'text' => 'bg-[var(--color-blue)]/10 text-[var(--color-blue)]',
+                                    'number' => 'bg-[var(--color-blue)]/10 text-[var(--color-blue)]',
+                                    'select' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]',
+                                    'multiselect' => 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]',
+                                    'color' => 'bg-[var(--color-red)]/10 text-[var(--color-red-dark)]',
                                 ];
                             @endphp
-                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $typeColors[$attribute->type] ?? 'bg-gray-100 text-gray-800' }}">
+                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $typeColors[$attribute->type] ?? 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">
                                 {{ $typeLabels[$attribute->type] ?? ucfirst($attribute->type) }}
                             </span>
                         </td>
@@ -118,10 +118,10 @@
                         </td>
                         <td class="px-6 py-4">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $attribute->is_filterable ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
+                                <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $attribute->is_filterable ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
                                     {{ $attribute->is_filterable ? 'Filterable' : 'Not Filterable' }}
                                 </span>
-                                <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $attribute->is_variant ? 'bg-purple-100 text-purple-800' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
+                                <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $attribute->is_variant ? 'bg-[var(--color-purple)]/10 text-[var(--color-purple)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
                                     {{ $attribute->is_variant ? 'Variants' : 'Standard' }}
                                 </span>
                             </div>

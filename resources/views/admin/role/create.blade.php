@@ -16,12 +16,12 @@
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Role Name *</label>
-                        <input type="text" name="name" value="{{ old('name') }}" required class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500 @error('name') border-[var(--color-red)] @enderror">
+                        <input type="text" name="name" value="{{ old('name') }}" required class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)] @error('name') border-[var(--color-red)] @enderror">
                         @error('name') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Description</label>
-                        <textarea name="description" id="description-editor" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500" rows="3">{{ old('description') }}</textarea>
+                        <textarea name="description" id="description-editor" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]" rows="3">{{ old('description') }}</textarea>
                     </div>
                 </div>
             </div>
@@ -36,7 +36,7 @@
                             <div class="space-y-2">
                                 @foreach($perms as $perm)
                                     <label class="flex items-center gap-2 cursor-pointer">
-                                        <input type="checkbox" name="permissions[]" value="{{ $perm->getKey() }}" @checked(in_array($perm->getKey(), old('permissions', []), true)) class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-indigo-500">
+                                        <input type="checkbox" name="permissions[]" value="{{ $perm->getKey() }}" @checked(in_array($perm->getKey(), old('permissions', []), true)) class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
                                         <span class="text-sm text-[var(--color-ink-soft)]">{{ $perm->name }}</span>
                                     </label>
                                 @endforeach

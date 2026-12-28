@@ -62,7 +62,7 @@
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ ucfirst($definition->source) }}</td>
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $definition->endpoints_count }}</td>
                         <td class="px-6 py-4">
-                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $definition->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
+                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $definition->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
                                 {{ $definition->is_active ? 'Active' : 'Inactive' }}
                             </span>
                         </td>

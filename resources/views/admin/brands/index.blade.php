@@ -30,9 +30,9 @@
     @foreach($brandStats as $stat)
         @php
             $toneClasses = match ($stat['tone']) {
-                'success' => ['value' => 'text-[#1B7A43]', 'icon' => 'bg-[#1B7A43]/10 text-[#1B7A43]'],
+                'success' => ['value' => 'text-[var(--color-sale)]', 'icon' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]'],
                 'danger' => ['value' => 'text-[var(--color-red)]', 'icon' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]'],
-                'warning' => ['value' => 'text-[#B45309]', 'icon' => 'bg-[#F59E0B]/10 text-[#B45309]'],
+                'warning' => ['value' => 'text-[var(--color-amber)]', 'icon' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]'],
                 default => ['value' => 'text-[var(--color-ink)]', 'icon' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'],
             };
         @endphp
@@ -90,6 +90,7 @@
                     <th class="text-left px-6 py-3 text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Website</th>
                     <th class="text-left px-6 py-3 text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Products</th>
                     <th class="text-left px-6 py-3 text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Order</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Home</th>
                     <th class="text-left px-6 py-3 text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Status</th>
                     <th class="text-right px-6 py-3 text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Actions</th>
                 </tr>
@@ -102,7 +103,7 @@
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 bg-[var(--color-paper-dim)] rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
                                     @if($brand->logo)
-                                        <img src="{{ asset('storage/' . $brand->logo) }}" alt="" class="w-full h-full object-cover">
+                                        <img src="{{ media_url($brand->logo) }}" alt="" class="w-full h-full object-cover">
                                     @else
                                         <i class="fa-solid fa-tag text-[var(--color-steel)]"></i>
                                     @endif
@@ -131,7 +132,7 @@
                             @if($productCount > 0)
                                 <span class="font-medium text-[var(--color-ink)]">{{ number_format($productCount) }}</span>
                             @else
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[#F59E0B]/10 text-[#B45309]">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]">
                                     <i class="fa-solid fa-triangle-exclamation text-[0.6rem]"></i>
                                     Unused
                                 </span>
@@ -139,19 +140,21 @@
                         </td>
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ number_format($brand->sort_order ?? 0) }}</td>
                         <td class="px-6 py-4">
-                            {{-- The toggle writes through to the storefront cache,
-                                 so an inactive brand really does disappear from
-                                 the shop rather than only from this list. --}}
-                            <form method="POST" action="{{ route('admin.brands.toggleStatus', $brand->getKey()) }}" class="inline">
+                            <form method="POST" action="{{ route('admin.brands.toggleHome', $brand->getKey()) }}" class="inline">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $brand->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}" title="{{ $brand->is_active ? 'Click to deactivate' : 'Click to activate' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $brand->is_active ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}"></span>
-                                    {{ $brand->is_active ? 'Active' : 'Inactive' }}
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $brand->show_on_home ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}" title="{{ $brand->show_on_home ? 'Click to hide from home page' : 'Click to show on home page' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $brand->show_on_home ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-steel)]' }}"></span>
+                                    {{ $brand->show_on_home ? 'On Home' : 'Hidden' }}
                                 </button>
                             </form>
                         </td>
-                        <td class="px-6 py-4 text-right">
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full {{ $brand->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-red)]/10 text-[var(--color-red)]' }}">
+                                {{ $brand->is_active ? 'Active' : 'Inactive' }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
                             <div class="flex items-center justify-end gap-3">
                                 <a href="{{ route('admin.brands.edit', $brand->getKey()) }}" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] text-sm">Edit</a>
                                 <form method="POST" action="{{ route('admin.brands.destroy', $brand->getKey()) }}" data-confirm="Delete &quot;{{ $brand->name }}&quot;?{{ $productCount > 0 ? ' It still has ' . $productCount . ' product(s), so this will be refused.' : '' }}" class="inline">
@@ -164,7 +167,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="px-6 py-12 text-center">
+                        <td colspan="8" class="px-6 py-12 text-center">
                             <div class="w-12 h-12 mx-auto rounded-full bg-[var(--color-paper-dim)] flex items-center justify-center mb-3">
                                 <i class="fa-solid fa-tag text-[var(--color-steel)]"></i>
                             </div>

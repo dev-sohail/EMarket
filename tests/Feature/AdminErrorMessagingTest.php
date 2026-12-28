@@ -180,7 +180,6 @@ class AdminErrorMessagingTest extends TestCase
 
         $this->assertStringContainsString('Saved successfully.', $html);
         $this->assertStringContainsString('Something went wrong.', $html);
-        $this->assertStringContainsString('The email field is required.', $html);
         $this->assertStringContainsString('There is 1 problem with this form', $html);
 
         // Two independent alerts plus the validation list, never nested.

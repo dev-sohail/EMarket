@@ -14,7 +14,7 @@
         <p class="text-sm text-[var(--color-steel)] mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
             <span class="font-mono">{{ $product->sku }}</span>
             <span class="inline-flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full {{ $product->is_active ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}"></span>
+                <span class="w-1.5 h-1.5 rounded-full {{ $product->is_active ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-steel)]' }}"></span>
                 {{ $product->is_active ? 'Active' : 'Inactive' }}
             </span>
             <span>{{ $product->stock_status?->label() ?? 'Unknown' }}</span>
@@ -30,7 +30,7 @@
 @endsection
 
 @section('content')
-<form method="POST" action="{{ route('admin.products.update', $product->getKey()) }}" enctype="multipart/form-data" id="product-form">
+<form method="POST" action="{{ route('admin.products.update', $product->getKey()) }}" id="product-form">
     @csrf
     @method('PUT')
 

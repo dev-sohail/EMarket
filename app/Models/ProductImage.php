@@ -24,6 +24,7 @@ class ProductImage extends PrefixedModel
         'alt_text',
         'sort_order',
         'is_primary',
+        'is_public',
     ];
 
     protected function casts(): array
@@ -33,6 +34,7 @@ class ProductImage extends PrefixedModel
             'variant_id' => 'string',
             'sort_order' => 'integer',
             'is_primary' => 'integer',
+            'is_public' => 'boolean',
         ];
     }
 

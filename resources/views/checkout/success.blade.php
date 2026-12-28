@@ -11,6 +11,7 @@
             $isFailed = $order->payment_status?->value === 'failed' || $order->payment_status?->value === 'cancelled';
             $isPendingOnline = $order->payment_method === 'online' && $order->payment_status?->value === 'pending';
             $isCOD = $order->payment_method === 'cash_on_delivery';
+            $isUnderVerification = $order->status?->value === 'under_verification';
         @endphp
 
         @if($isPaid)
@@ -37,6 +38,15 @@
             </div>
             <h1 class="font-display text-3xl font-bold text-[var(--color-ink)] mb-2">Order Placed Successfully!</h1>
             <p class="text-[var(--color-steel)]">Your order has been placed. We'll confirm it within 24 hours.</p>
+        @elseif($order->payment_method === 'whatsapp')
+            <div class="w-20 h-20 border-2 border-[#1B7A43] rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fa-brands fa-whatsapp text-4xl text-[#1B7A43]"></i>
+            </div>
+            <h1 class="font-display text-3xl font-bold text-[var(--color-ink)] mb-2">Complete Your Order on WhatsApp</h1>
+            <p class="text-[var(--color-steel)]">Your order has been placed. Please message us on WhatsApp to confirm your payment — we will guide you through EasyPaisa, JazzCash or bank transfer and confirm your order right away.</p>
+            <a href="https://wa.me/923045080004?text={{ urlencode('Hello OrbitTech! I just placed order '.$order->order_number.' on your website. I would like to complete the payment.') }}" target="_blank" rel="noopener" class="btn btn-primary inline-flex items-center gap-2 mt-5">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Chat on WhatsApp
+            </a>
         @else
             <div class="w-20 h-20 border-2 border-[#1B7A43] rounded-full flex items-center justify-center mx-auto mb-6">
                 <i class="fa-solid fa-check text-4xl text-[#1B7A43]"></i>
@@ -179,7 +189,13 @@
                         <div class="w-6 h-6 rounded-full bg-[var(--color-ink-soft)] text-white flex items-center justify-center text-xs flex-shrink-0 mt-0.5">2</div>
                         <p>If you encounter issues, you can choose a different payment method.</p>
                     </div>
-                @elseif($isCOD)
+        @elseif($isUnderVerification)
+            <div class="w-20 h-20 border-2 border-[var(--color-red)] rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fa-solid fa-clock text-4xl text-[var(--color-red)]"></i>
+            </div>
+            <h1 class="font-display text-3xl font-bold text-[var(--color-ink)] mb-2">Order Under Verification</h1>
+            <p class="text-[var(--color-steel)]">Thank you! We have received your payment documents. Our team will verify your payment and confirm your order shortly — you can track the status with your order number.</p>
+        @elseif($isCOD)
                     <div class="flex items-start gap-3">
                         <div class="w-6 h-6 rounded-full bg-[var(--color-red)] text-white flex items-center justify-center text-xs flex-shrink-0 mt-0.5">1</div>
                         <p>We'll review your order and confirm it within <span class="font-medium text-[var(--color-ink)]">24 hours</span>.</p>

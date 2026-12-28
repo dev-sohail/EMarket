@@ -8,9 +8,14 @@
         <h1 class="text-2xl font-bold text-[var(--color-ink)]">Tax Rules</h1>
         <p class="text-sm text-[var(--color-steel)] mt-1">Rates applied at checkout. Inactive rules are ignored.</p>
     </div>
-    <button type="button" data-action="openTaxRuleModal" class="bg-[var(--color-red)] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-red-dark)] transition flex items-center">
-        <i class="fa-solid fa-plus mr-2"></i> Add Tax Rule
-    </button>
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ route('admin.tax.settings') }}" class="bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-line)] transition flex items-center gap-2">
+            <i class="fa-solid fa-gear mr-2"></i> Settings
+        </a>
+        <button type="button" data-action="openTaxRuleModal" class="bg-[var(--color-red)] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-red-dark)] transition flex items-center">
+            <i class="fa-solid fa-plus mr-2"></i> Add Tax Rule
+        </button>
+    </div>
 </div>
 @endsection
 
@@ -26,8 +31,8 @@
         </div>
     </div>
     <div class="bg-[var(--color-paper)] rounded-lg border hairline p-4 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-[#1B7A43]/10 flex items-center justify-center flex-shrink-0">
-            <i class="fa-solid fa-circle-check text-[#1B7A43]"></i>
+        <div class="w-10 h-10 rounded-lg bg-[var(--color-sale)]/10 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-circle-check text-[var(--color-sale)]"></i>
         </div>
         <div>
             <p class="text-xs text-[var(--color-steel)] uppercase tracking-wider">Active</p>
@@ -108,8 +113,8 @@
                             {{ ($taxRule->targets_count ?? 0) > 0 ? $taxRule->targets_count.' target(s)' : 'Applies to all' }}
                         </td>
                         <td class="px-6 py-4">
-                            <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $taxRule->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $taxRule->is_active ? 'bg-[#1B7A43]' : 'bg-[var(--color-steel)]' }}"></span>
+                            <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $taxRule->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $taxRule->is_active ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-steel)]' }}"></span>
                                 {{ $taxRule->is_active ? 'Active' : 'Inactive' }}
                             </span>
                         </td>

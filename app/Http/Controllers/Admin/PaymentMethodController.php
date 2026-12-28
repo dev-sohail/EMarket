@@ -12,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class PaymentMethodController extends Controller
 {
+    public function __construct() {}
+
     public function index(Request $request): View
     {
         // The page rendered a search box and a submit button, but this action
@@ -23,7 +25,7 @@ class PaymentMethodController extends Controller
         $request->validate([
             'search' => 'nullable|string|max:255',
             'status' => 'nullable|in:active,inactive',
-            'type' => 'nullable|in:cod,online',
+            'type' => 'nullable|in:cod,card,mobile_wallet,whatsapp_inquiry,online',
             'sort_by' => 'nullable|in:_id,name,code,sort_order,created_at,updated_at',
             'sort_dir' => 'nullable|in:asc,desc',
         ]);
@@ -43,7 +45,17 @@ class PaymentMethodController extends Controller
         }
 
         if ($type = $request->input('type')) {
-            $query->where('is_cod', $type === 'cod' ? 1 : 0);
+            if ($type === 'cod') {
+                $query->where('is_cod', 1);
+            } elseif ($type === 'card') {
+                $query->where('is_cod', 0)->where('stripe_enabled', 1);
+            } elseif ($type === 'mobile_wallet') {
+                $query->whereIn('code', ['easypaisa', 'jazzcash']);
+            } elseif ($type === 'whatsapp_inquiry') {
+                $query->where('code', 'whatsapp');
+            } else {
+                $query->where('is_cod', 0);
+            }
         }
 
         $sortBy = $request->input('sort_by', 'sort_order');
@@ -81,7 +93,11 @@ class PaymentMethodController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
+            'icon' => ['nullable', 'string', 'max:255'],
+            'icon_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:1024'],
+            'icon_path' => ['nullable', 'string', 'max:255'],
             'is_active' => ['sometimes', 'boolean'],
+            'requires_reference' => ['sometimes', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
             'stripe_enabled' => ['sometimes', 'boolean'],
             'stripe_sandbox' => ['sometimes', 'boolean'],
@@ -91,7 +107,11 @@ class PaymentMethodController extends Controller
 
         $data = $validator->validate();
 
+        // icon_path is now set via Media Center picker (hidden input), not file upload.
+        unset($data['icon_file']);
+
         $data['is_active'] = $request->boolean('is_active');
+        $data['requires_reference'] = $request->boolean('requires_reference');
         $data['sort_order'] = $data['sort_order'] ?? $paymentMethod->sort_order;
         $data['stripe_enabled'] = $request->boolean('stripe_enabled');
         $data['stripe_sandbox'] = $request->boolean('stripe_sandbox');

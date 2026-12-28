@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Middleware\ApiAuthAndAuthorization;
-use App\Services\Api\ApiRouteRegistrar;
+use App\Modules\System\Services\Api\ApiRouteRegistrar;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 

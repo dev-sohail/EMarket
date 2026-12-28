@@ -36,7 +36,7 @@
                             $cartImage = $item->variant?->images->first()?->path ?? $item->product?->primary_image;
                         @endphp
                         @if($cartImage)
-                                <img src="{{ asset('storage/' . $cartImage) }}" alt="{{ $item->product->name ?? 'Product' }}" class="w-full h-full object-cover" loading="lazy">
+                                <img src="{{ media_url($cartImage) }}" alt="{{ $item->product->name ?? 'Product' }}" class="w-full h-full object-cover" loading="lazy">
                         @else
                             <i class="fa-solid fa-image text-3xl text-[var(--color-line)]"></i>
                         @endif
@@ -108,19 +108,19 @@ function removeFromCart(itemId) {
         if (data.success) {
             window.location.reload();
         } else {
-            alert(data.message || 'Failed to remove item.');
+            showToast(data.message || 'Failed to remove item.', 'error');
         }
-    }).catch(() => alert('Failed to remove item.'));
+    }).catch(() => showToast('Failed to remove item.', 'error'));
 }
 
 function updateQuantity(itemId, quantity) {
     quantity = parseInt(quantity);
     if (isNaN(quantity) || quantity < 1) {
-        alert('Quantity must be at least 1.');
+        showToast('Quantity must be at least 1.', 'warning');
         return;
     }
     if (quantity > 99) {
-        alert('Maximum quantity is 99.');
+        showToast('Maximum quantity is 99.', 'warning');
         return;
     }
     fetch('{{ url("ajax/cart/update") }}', {
@@ -135,9 +135,9 @@ function updateQuantity(itemId, quantity) {
         if (data.success) {
             window.location.reload();
         } else {
-            alert(data.message || 'Failed to update quantity.');
+            showToast(data.message || 'Failed to update quantity.', 'error');
         }
-    }).catch(() => alert('Failed to update quantity.'));
+    }).catch(() => showToast('Failed to update quantity.', 'error'));
 }
 </script>
 @endsection

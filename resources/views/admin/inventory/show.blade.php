@@ -21,7 +21,7 @@
                         $displayImage = $inventory->variant->image ?? $inventory->product->primary_image ?? null;
                     @endphp
                         @if($displayImage)
-                            <img src="{{ asset('storage/' . $displayImage) }}" alt="{{ $inventory->product->name }}" class="w-48 h-48 object-cover rounded-lg border mx-auto">
+                            <img src="{{ media_url($displayImage) }}" alt="{{ $inventory->product->name }}" class="w-48 h-48 object-cover rounded-lg border mx-auto">
                         @else
                             <div class="w-48 h-48 rounded-lg border bg-[var(--color-paper-dim)] flex items-center justify-center mx-auto">
                                 <i class="fa-solid fa-box text-[var(--color-steel)] text-3xl"></i>
@@ -57,7 +57,7 @@
                             $percentage = min(($inventory->quantity / $maxStock) * 100, 100);
                             $isOut = $inventory->quantity <= 0;
                             $isLow = !$isOut && $inventory->quantity <= ($inventory->reorder_level ?: 5);
-                            $barColor = $isOut ? 'bg-[var(--color-red)]' : ($isLow ? 'bg-[var(--color-amber)]' : 'bg-[#1B7A43]');
+                            $barColor = $isOut ? 'bg-[var(--color-red)]' : ($isLow ? 'bg-[var(--color-amber)]' : 'bg-[var(--color-sale)]');
                         @endphp
                         <div class="flex-1 h-full bg-[var(--color-paper-dim)] rounded-lg overflow-hidden">
                             <div class="h-full {{ $barColor }} transition-all duration-500" style="width: {{ $percentage }}%"></div>
@@ -74,7 +74,7 @@
                     @php
                         $isOut = $inventory->quantity <= 0;
                         $isLow = !$isOut && $inventory->quantity <= ($inventory->reorder_level ?: 5);
-                        $statusClass = $isOut ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : ($isLow ? 'bg-[var(--color-amber)]/10 text-[var(--color-amber-dark)]' : 'bg-[#1B7A43]/10 text-[#1B7A43]');
+                        $statusClass = $isOut ? 'bg-[var(--color-red)]/10 text-[var(--color-red)]' : ($isLow ? 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]' : 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]');
                         $statusText = $isOut ? 'Out of Stock' : ($isLow ? 'Low Stock' : 'In Stock');
                         $statusIcon = $isOut ? 'fa-circle-xmark' : ($isLow ? 'fa-triangle-exclamation' : 'fa-circle-check');
                     @endphp
@@ -182,7 +182,7 @@
                             <p class="font-medium text-[var(--color-ink)]">{{ ucfirst($movement->type) }}</p>
                             <p class="text-xs text-[var(--color-steel)]">{{ $movement->created_at->format('M d, Y H:i') }}</p>
                         </div>
-                        <span class="font-medium {{ $movement->quantity > 0 ? 'text-[#1B7A43]' : 'text-[var(--color-red)]' }}">{{ $movement->quantity > 0 ? '+' : '' }}{{ $movement->quantity }}</span>
+                        <span class="font-medium {{ $movement->quantity > 0 ? 'text-[var(--color-sale)]' : 'text-[var(--color-red)]' }}">{{ $movement->quantity > 0 ? '+' : '' }}{{ $movement->quantity }}</span>
                     </div>
                 @empty
                     <p class="text-center text-[var(--color-steel)] text-sm py-4">No movements yet.</p>

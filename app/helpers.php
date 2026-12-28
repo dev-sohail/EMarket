@@ -3,6 +3,7 @@
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 if (! function_exists('setting')) {
     function setting(string $key, mixed $default = null): mixed
@@ -175,6 +176,89 @@ if (! function_exists('sanitize_color')) {
         }
 
         return $fallback;
+    }
+}
+
+if (! function_exists('media_path')) {
+    /**
+     * Normalize a stored media path for both URLs and database writes.
+     *
+     * A blank, legacy `storage/…` prefix or leading slash used to reach the
+     * view as-is and produce src="" (or a double-storage URL). Returning null
+     * for blank input lets callers render a real empty state instead of a
+     * broken <img>. Remote URLs are preserved so legacy external assets keep
+     * working.
+     */
+    function media_path(mixed $path): ?string
+    {
+        if (! is_string($path)) {
+            return null;
+        }
+
+        $path = trim(str_replace('\\', '/', $path));
+
+        if ($path === '') {
+            return null;
+        }
+
+        if (preg_match('#^(https?:)?//#i', $path) || str_starts_with($path, 'data:')) {
+            return $path;
+        }
+
+        $path = ltrim($path, '/');
+
+        if (str_starts_with($path, 'storage/')) {
+            $path = ltrim(substr($path, strlen('storage/')), '/');
+        }
+
+        return $path !== '' ? $path : null;
+    }
+}
+
+if (! function_exists('media_url')) {
+    /**
+     * Resolve any media path (Media Center or legacy upload folder) to a URL.
+     * Blank paths deliberately return null so views can skip the element.
+     */
+    function media_url(mixed $path, ?string $fallback = null): ?string
+    {
+        $path = media_path($path);
+
+        if ($path === null) {
+            return $fallback;
+        }
+
+        if (preg_match('#^(https?:)?//#i', $path) || str_starts_with($path, 'data:')) {
+            return $path;
+        }
+
+        return asset('storage/'.$path);
+    }
+}
+
+if (! function_exists('media_exists')) {
+    /**
+     * True when a media path can actually be rendered: blank paths return
+     * false, remote/data URLs are assumed valid, and local files are checked
+     * on the public disk so views never emit a 404 image.
+     */
+    function media_exists(mixed $path): bool
+    {
+        $path = media_path($path);
+
+        if ($path === null) {
+            return false;
+        }
+
+        if (preg_match('#^(https?:)?//#i', $path) || str_starts_with($path, 'data:')) {
+            return true;
+        }
+
+        try {
+            return Storage::disk('public')->exists($path);
+        } catch (Throwable) {
+            return false;
+        }
     }
 }
 

@@ -2,7 +2,6 @@
 
 use App\Exceptions\InvalidOrderStatusException;
 use App\Exceptions\InvalidOrderTransitionException;
-use App\Http\Controllers\Store\PageController;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\ApiAuthAndAuthorization;
 use App\Http\Middleware\EnsureCustomerHasAddress;
@@ -14,6 +13,8 @@ use App\Http\Middleware\RedirectToInstaller;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use App\Http\Middleware\TrackAnalytics;
 use App\Http\Middleware\UseInstallerSession;
+use App\Modules\Content\Http\Controllers\Store\PageController;
+use App\Providers\AppServiceProvider;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -239,4 +240,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return back()->withErrors(['order' => $e->getMessage()]);
         });
-    })->create();
+    })->withProviders([
+        AppServiceProvider::class,
+    ])->create();

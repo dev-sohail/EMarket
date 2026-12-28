@@ -31,7 +31,7 @@
                     <tr class="hover:bg-[var(--color-paper-dim)]">
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 bg-[var(--color-red-light)] rounded-full flex items-center justify-center text-[var(--color-red)] font-medium text-sm">{{ substr($customer->first_name ?? 'U', 0, 1) }}</div>
+                                <div class="w-8 h-8 bg-[var(--color-red)] rounded-full flex items-center justify-center text-[var(--color-red)] font-medium text-sm">{{ substr($customer->first_name ?? 'U', 0, 1) }}</div>
                                 <div>
                                     <p class="font-medium text-[var(--color-ink)] text-sm">{{ $customer->first_name }} {{ $customer->last_name }}</p>
                                     <p class="text-xs text-[var(--color-steel)]">ID: {{ $customer->getKey() }}</p>
@@ -46,7 +46,7 @@
                             <div class="flex items-center justify-end gap-2">
                                 <form method="POST" action="{{ route('admin.force-delete', $customer->getKey()) }}" data-confirm="WARNING: This will PERMANENTLY DELETE this customer and all associated data. This action cannot be undone. Are you absolutely sure?">
                                     @csrf
-                                    <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium">Permanently Delete</button>
+                                    <button type="submit" class="text-[var(--color-red)] hover:text-[var(--color-red-dark)] text-sm font-medium">Permanently Delete</button>
                                 </form>
                             </div>
                         </td>

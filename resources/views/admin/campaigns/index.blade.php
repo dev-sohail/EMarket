@@ -19,9 +19,9 @@
 @php
     $summaryCards = [
         ['label' => 'Total Campaigns', 'value' => number_format($stats['total'] ?? 0), 'icon' => 'fa-cube', 'tone' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'],
-        ['label' => 'Active', 'value' => number_format($stats['active'] ?? 0), 'icon' => 'fa-check-circle', 'tone' => 'bg-[#1B7A43]/10 text-[#1B7A43]'],
+        ['label' => 'Active', 'value' => number_format($stats['active'] ?? 0), 'icon' => 'fa-check-circle', 'tone' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]'],
         ['label' => 'Inactive', 'value' => number_format($stats['inactive'] ?? 0), 'icon' => 'fa-pause-circle', 'tone' => 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]'],
-        ['label' => 'Scheduled', 'value' => number_format($stats['scheduled'] ?? 0), 'icon' => 'fa-clock', 'tone' => 'bg-[#F59E0B]/10 text-[#B45309]'],
+        ['label' => 'Scheduled', 'value' => number_format($stats['scheduled'] ?? 0), 'icon' => 'fa-clock', 'tone' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]'],
     ];
 
     $typeLabels = [
@@ -30,8 +30,8 @@
     ];
 
     $typeColors = [
-        'percentage' => 'bg-[#2563EB]/10 text-[#2563EB]',
-        'fixed' => 'bg-[#7C3AED]/10 text-[#7C3AED]',
+        'percentage' => 'bg-[var(--color-blue-light)]/10 text-[#2563EB]',
+        'fixed' => 'bg-[var(--color-purple)]/10 text-[var(--color-purple)]',
     ];
 @endphp
 
@@ -165,13 +165,13 @@
                                     {{ $campaign->starts_at?->format('M d, Y') ?? 'Anytime' }} → {{ $campaign->ends_at?->format('M d, Y') ?? 'Ongoing' }}
                                 </span>
                                 @if($scheduleState === 'live')
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 text-xs font-medium rounded-full bg-[#1B7A43]/10 text-[#1B7A43]">
-                                        <span class="w-1.5 h-1.5 bg-[#1B7A43] rounded-full"></span>
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 text-xs font-medium rounded-full bg-[var(--color-sale)]/10 text-[var(--color-sale)]">
+                                        <span class="w-1.5 h-1.5 bg-[var(--color-sale)] rounded-full"></span>
                                         Live
                                     </span>
                                 @elseif($scheduleState === 'scheduled')
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 text-xs font-medium rounded-full bg-[#F59E0B]/10 text-[#B45309]">
-                                        <span class="w-1.5 h-1.5 bg-[#F59E0B] rounded-full animate-pulse"></span>
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 text-xs font-medium rounded-full bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]">
+                                        <span class="w-1.5 h-1.5 bg-[var(--color-amber-light)] rounded-full animate-pulse"></span>
                                         Scheduled
                                     </span>
                                 @elseif($scheduleState === 'ended')
@@ -189,7 +189,7 @@
                             @endif
                         </td>
                         <td class="px-6 py-4">
-                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $campaign->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
+                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $campaign->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
                                 {{ $campaign->is_active ? 'Active' : 'Inactive' }}
                             </span>
                         </td>

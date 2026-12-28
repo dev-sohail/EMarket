@@ -18,8 +18,9 @@
 
             {{-- Logo --}}
             <a href="{{ route('home') }}" class="flex-shrink-0 group">
-                @if(setting('store_logo'))
-                    <img src="{{ asset('storage/' . setting('store_logo')) }}" alt="{{ setting('store_name', config('app.name', '')) }}" class="h-10 object-contain">
+                @php $headerLogo = setting('header_logo') ?: setting('store_logo'); @endphp
+                @if($headerLogo)
+                    <img src="{{ media_url($headerLogo) }}" alt="{{ setting('store_name', config('app.name', '')) }}" class="h-10 sm:h-[3.625rem] object-contain rounded-full">
                 @else
                     <span class="font-display text-2xl font-bold tracking-tight text-[var(--color-ink)]">{{ setting('store_name', config('app.name', '')) }}</span>
                     <span class="block h-[3px] w-8 bg-[var(--color-red)] mt-0.5 transition-all group-hover:w-full"></span>
@@ -116,9 +117,45 @@
                 <li><a href="{{ route('page.show', 'contact') }}" class="block px-4 py-3 hover:text-[var(--color-red)] whitespace-nowrap">Contact Us</a></li>
                 <span class="text-red-500">|</span>
                 <li><a href="{{ route('shop') }}" class="block px-4 py-3 hover:text-[var(--color-red)] font-medium whitespace-nowrap">All Products</a></li>
-                @foreach($navCats as $category)
+                @php
+                    $headerCats = \Illuminate\Support\Facades\Cache::remember('categories.header', 1440, function () {
+                        $query = \App\Models\Category::whereNull('parent_id')->where('is_active', true);
+                        // Column arrives with its migration; until a deployed
+                        // database has run it, fall back to showing every
+                        // top-level category (the previous behaviour).
+                        if (\Illuminate\Support\Facades\Schema::hasColumn('categories', 'show_in_header')) {
+                            $query->where('show_in_header', true);
+                        }
+
+                        return $query->get(['_id', 'name', 'slug'])->toArray();
+                    });
+                    $headerCats = is_array($headerCats) ? $headerCats : ($headerCats->toArray() ?? []);
+                @endphp
+                @foreach($headerCats as $category)
                     <li>
                         <a href="{{ route('category.show', $category['slug'] ?? ($category->slug ?? '#')) }}" class="block px-4 py-3 hover:text-[var(--color-red)] whitespace-nowrap">{{ $category['name'] ?? ($category->name ?? '') }}</a>
+                    </li>
+                @endforeach
+                @php
+                    $headerBrands = \Illuminate\Support\Facades\Cache::remember('brands.header', 1440, function () {
+                        // Column arrives with its migration; until a deployed
+                        // database has run it, show no brands (previous behaviour).
+                        if (! \Illuminate\Support\Facades\Schema::hasColumn('brands', 'show_in_header')) {
+                            return [];
+                        }
+
+                        return \App\Models\Brand::where('is_active', true)
+                            ->where('show_in_header', true)
+                            ->orderBy('sort_order')
+                            ->orderBy('name')
+                            ->get(['_id', 'name', 'slug'])
+                            ->toArray();
+                    });
+                    $headerBrands = is_array($headerBrands) ? $headerBrands : ($headerBrands->toArray() ?? []);
+                @endphp
+                @foreach($headerBrands as $brand)
+                    <li>
+                        <a href="{{ route('brand.show', $brand['slug'] ?? ($brand->slug ?? '#')) }}" class="block px-4 py-3 hover:text-[var(--color-red)] whitespace-nowrap">{{ $brand['name'] ?? ($brand->name ?? '') }}</a>
                     </li>
                 @endforeach
                 <li><a href="{{ route('shop', ['sort' => 'newest']) }}" class="block px-4 py-3 hover:text-[var(--color-red-dark)] whitespace-nowrap text-[var(--color-red)] font-semibold">New Arrivals</a></li>

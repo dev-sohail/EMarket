@@ -62,7 +62,7 @@
                 @empty
                     <tr>
                         <td colspan="5" class="px-6 py-12 text-center">
-                            <i class="fa-solid fa-check-circle text-4xl text-[#1B7A43]/50 mb-3 block"></i>
+                            <i class="fa-solid fa-check-circle text-4xl text-[var(--color-sale)]/50 mb-3 block"></i>
                             <p class="text-[var(--color-steel)]">All products are adequately stocked.</p>
                         </td>
                     </tr>

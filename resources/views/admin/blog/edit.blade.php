@@ -10,7 +10,7 @@
 </div>
 @endsection
 @section('content')
-<form method="POST" action="{{ route('admin.blogs.update', $blogPost) }}" enctype="multipart/form-data">
+<form method="POST" action="{{ route('admin.blogs.update', $blogPost) }}">
 @csrf @method('PUT')
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="lg:col-span-2 space-y-6">
@@ -55,7 +55,7 @@
             </div>
             <label class="flex items-center gap-3 cursor-pointer pt-2 border-t hairline">
                 <input type="hidden" name="show_on_site" value="0">
-                <input type="checkbox" name="show_on_site" value="1" {{ old('show_on_site', $blogPost->show_on_site) ? 'checked' : '' }} class="w-5 h-5 rounded border-gray-300 text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                <input type="checkbox" name="show_on_site" value="1" {{ old('show_on_site', $blogPost->show_on_site) ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
                 <span>
                     <span class="block text-sm font-medium text-[var(--color-ink)]">Show on storefront</span>
                     <span class="block text-xs text-[var(--color-steel)]">Post must also be Published and the Blogs feature enabled in Settings.</span>
@@ -63,7 +63,7 @@
             </label>
             <label class="flex items-center gap-3 cursor-pointer pt-2 border-t hairline">
                 <input type="hidden" name="is_featured" value="0">
-                <input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $blogPost->is_featured) ? 'checked' : '' }} class="w-5 h-5 rounded border-gray-300 text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                <input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $blogPost->is_featured) ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
                 <span>
                     <span class="block text-sm font-medium text-[var(--color-ink)]">Featured post</span>
                     <span class="block text-xs text-[var(--color-steel)]">Featured posts appear at the top of the blog listing.</span>
@@ -73,9 +73,13 @@
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-6 space-y-4">
             <h2 class="font-semibold text-[var(--color-ink)]">Featured Image</h2>
             @if($blogPost->featured_image)
-                <img src="{{ asset('storage/' . $blogPost->featured_image) }}" class="w-full h-32 object-cover rounded-lg border hairline mb-3">
+                <img id="blog-featured-preview" src="{{ media_url($blogPost->featured_image) }}" class="w-full h-32 object-cover rounded-lg border hairline mb-3">
+            @else
+                <div id="blog-featured-preview" class="w-full h-32 rounded-lg border hairline bg-[var(--color-paper-dim)] flex items-center justify-center mb-3">
+                    <i class="fa-solid fa-image text-[var(--color-steel)]"></i>
+                </div>
             @endif
-            <input type="file" name="featured_image" accept="image/*" class="w-full border hairline bg-[var(--color-paper)] px-4 py-2.5 focus:outline-none focus:border-[var(--color-ink)] @error('featured_image') border-[var(--color-red)] @enderror">
+            <x-admin.media-picker name="featured_image_path" label="Choose Media" target="blog-featured-preview" />
             @error('featured_image') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
         </div>
         <div class="bg-[var(--color-paper)] rounded-lg border hairline p-6 space-y-4">

@@ -30,7 +30,7 @@
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $coupon->used_count ?? 0 }} / {{ $coupon->usage_limit ?? 'Unlimited' }}</td>
                         <td class="px-6 py-4 text-sm text-[var(--color-steel)]">{{ $coupon->expires_at ? $coupon->expires_at->format('M d, Y') : 'Never' }}</td>
                         <td class="px-6 py-4">
-                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $coupon->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">{{ $coupon->is_active ? 'Active' : 'Inactive' }}</span>
+                            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $coupon->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">{{ $coupon->is_active ? 'Active' : 'Inactive' }}</span>
                         </td>
                         <td class="px-6 py-4 text-right">
                             <div class="flex items-center justify-end gap-2">

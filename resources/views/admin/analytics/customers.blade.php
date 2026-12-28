@@ -64,7 +64,7 @@
                     <p class="text-sm text-[var(--color-steel)]">{{ $stat['label'] }}</p>
                     <p class="text-2xl font-bold text-[var(--color-ink)] mt-1 truncate">{{ $stat['value'] }}</p>
                     @if($stat['change'] !== null)
-                        <p class="text-xs mt-2 inline-flex items-center gap-1 {{ $up ? 'text-[#1B7A43]' : 'text-[var(--color-red)]' }}">
+                        <p class="text-xs mt-2 inline-flex items-center gap-1 {{ $up ? 'text-[var(--color-sale)]' : 'text-[var(--color-red)]' }}">
                             <i class="fa-solid {{ $up ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' }} text-[10px]"></i>
                             {{ number_format(abs($stat['change']), 1) }}%
                             <span class="text-[var(--color-steel)]">{{ $stat['note'] }}</span>
@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const style = getComputedStyle(document.documentElement);
     const css = (name, fallback) => (style.getPropertyValue(name) || fallback).trim();
     const steel = css('--color-steel', '#6b6f76');
-    const red = css('--color-red', '#d6001c');
+    const red = css('--color-red', '#DE9500');
     const line = css('--color-line', '#dedcd4');
 
     new Chart(canvas.getContext('2d'), {
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function() {
             datasets: [{
                 label: 'New Customers',
                 data: @json($newCustomersData ?? []),
-                backgroundColor: 'rgba(214, 0, 28, 0.55)',
+                backgroundColor: 'rgba(222, 149, 0, 0.55)',
                 hoverBackgroundColor: red,
                 borderColor: red,
                 borderWidth: 1,

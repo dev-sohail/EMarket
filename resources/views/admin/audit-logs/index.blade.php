@@ -67,14 +67,14 @@
                         <td class="px-6 py-4">
                             @php
                                 $actionColors = [
-                                    'created' => 'bg-[#1B7A43]/10 text-[#1B7A43]',
+                                    'created' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]',
                                     'updated' => 'bg-[var(--color-paper-dim)] text-[var(--color-red)]',
                                     'deleted' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]',
                                     // Generated APIs get their own colours: they
                                     // publish a whole surface at once, so they
                                     // should be distinguishable from a hand edit.
-                                    'reflected' => 'bg-blue-100 text-blue-800',
-                                    'regenerated' => 'bg-purple-100 text-purple-800',
+                                    'reflected' => 'bg-[var(--color-blue)]/10 text-[var(--color-blue)]',
+                                    'regenerated' => 'bg-[var(--color-purple)]/10 text-[var(--color-purple)]',
                                 ];
                                 $color = $actionColors[$log->action] ?? 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]';
                             @endphp

@@ -29,14 +29,14 @@
      * exactly that, and those two pills rendered with no colour at all.
      */
     $statusTone = fn (?string $value): string => match ($value) {
-        'pending' => 'bg-[#F59E0B]/10 text-[#B45309]',
-        'confirmed' => 'bg-[#2563EB]/10 text-[#2563EB]',
+        'pending' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]',
+        'confirmed' => 'bg-[var(--color-blue-light)]/10 text-[#2563EB]',
         'processing' => 'bg-[var(--color-red)]/10 text-[var(--color-red-dark)]',
-        'ready_to_ship' => 'bg-[#7C3AED]/10 text-[#7C3AED]',
-        'shipped' => 'bg-[#0E7490]/10 text-[#0E7490]',
-        'out_for_delivery' => 'bg-[#0F766E]/10 text-[#0F766E]',
-        'delivered', 'completed' => 'bg-[#1B7A43]/10 text-[#1B7A43]',
-        'returned' => 'bg-[#7C3AED]/10 text-[#7C3AED]',
+        'ready_to_ship' => 'bg-[var(--color-purple)]/10 text-[var(--color-purple)]',
+        'shipped' => 'bg-[var(--color-blue)]/10 text-[#0E7490]',
+        'out_for_delivery' => 'bg-[var(--color-sale)]/10 text-[#0F766E]',
+        'delivered', 'completed' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]',
+        'returned' => 'bg-[var(--color-purple)]/10 text-[var(--color-purple)]',
         'cancelled' => 'bg-[var(--color-steel)]/15 text-[var(--color-steel)]',
         default => 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]',
     };
@@ -199,7 +199,7 @@
 
                                     <div class="mt-1.5">
                                         @if($isVerified)
-                                            <span class="inline-flex items-center gap-1 text-[10px] text-[#1B7A43] font-medium">
+                                            <span class="inline-flex items-center gap-1 text-[10px] text-[var(--color-sale)] font-medium">
                                                 <i class="fa-solid fa-circle-check"></i> Verified
                                             </span>
                                         @elseif(! $isTerminal)

@@ -1,0 +1,191 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: orbittech-app
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-orbittech}
+      DB_USERNAME: ${DB_USERNAME:-orbittech}
+      DB_PASSWORD: ${DB_PASSWORD:-itsorbittech!!11}
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      MAIL_MAILER: log
+    volumes:
+      - ./storage:/var/www/html/storage
+      - ./app:/var/www/html/app:ro
+      - ./bootstrap/providers.php:/var/www/html/bootstrap/providers.php:ro
+      - ./resources:/var/www/html/resources:ro
+      - ./routes:/var/www/html/routes:ro
+      - ./config:/var/www/html/config:ro
+      - ./database:/var/www/html/database:ro
+      - ./public:/var/www/html/public:ro
+      - ./.env:/var/www/html/.env:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - orbittech-network
+
+  web:
+    image: nginx:alpine
+    container_name: orbittech-web
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./public:/var/www/html/public:ro
+      - ./public/build:/var/www/html/public/build:ro
+      - ./storage/app/public:/var/www/html/storage:ro
+    depends_on:
+      - app
+    networks:
+      - orbittech-network
+
+  db:
+    image: mariadb:11
+    container_name: orbittech-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-orbittech}
+      MYSQL_USER: ${DB_USERNAME:-orbittech}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-itsorbittech!!11}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mariadb", "-e", "SELECT 1", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - orbittech-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: orbittech-redis
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - orbittech-network
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: orbittech-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: ${DB_USERNAME:-orbittech}
+      PMA_PASSWORD: ${DB_PASSWORD:-itsorbittech!!11}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - orbittech-network
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: orbittech-scheduler
+    restart: unless-stopped
+    command: sh -c "composer dump-autoload -o --no-scripts && php artisan schedule:work"
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-orbittech}
+      DB_USERNAME: ${DB_USERNAME:-orbittech}
+      DB_PASSWORD: ${DB_PASSWORD:-itsorbittech!!11}
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    volumes:
+      - ./storage:/var/www/html/storage
+      - ./app:/var/www/html/app:ro
+      - ./bootstrap/providers.php:/var/www/html/bootstrap/providers.php:ro
+      - ./resources:/var/www/html/resources:ro
+      - ./routes:/var/www/html/routes:ro
+      - ./config:/var/www/html/config:ro
+      - ./database:/var/www/html/database:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - orbittech-network
+
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: orbittech-queue
+    restart: unless-stopped
+    command: sh -c "composer dump-autoload -o --no-scripts && php artisan queue:work --sleep=3 --tries=3 --timeout=90"
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-orbittech}
+      DB_USERNAME: ${DB_USERNAME:-orbittech}
+      DB_PASSWORD: ${DB_PASSWORD:-itsorbittech!!11}
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    volumes:
+      - ./storage:/var/www/html/storage
+      - ./app:/var/www/html/app:ro
+      - ./bootstrap/providers.php:/var/www/html/bootstrap/providers.php:ro
+      - ./resources:/var/www/html/resources:ro
+      - ./routes:/var/www/html/routes:ro
+      - ./config:/var/www/html/config:ro
+      - ./database:/var/www/html/database:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - orbittech-network
+
+volumes:
+  db-data:
+  redis-data:
+
+networks:
+  orbittech-network:
+    driver: bridge

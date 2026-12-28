@@ -35,7 +35,7 @@
            class="bg-[var(--color-paper)] rounded-lg border hairline p-4 hover:border-[var(--color-ink)] transition {{ request('status') === 'active' ? 'ring-1 ring-[var(--color-ink)]' : '' }}">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-[var(--color-steel)] uppercase tracking-wider">Published</span>
-                <span class="w-8 h-8 rounded-lg bg-[#1B7A43]/10 flex items-center justify-center text-[#1B7A43]">
+                <span class="w-8 h-8 rounded-lg bg-[var(--color-sale)]/10 flex items-center justify-center text-[var(--color-sale)]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </span>
             </div>
@@ -121,7 +121,7 @@
                                 <p class="text-xs text-[var(--color-steel)] mt-1 line-clamp-2 max-w-2xl">{{ \Illuminate\Support\Str::limit(strip_tags($faq->answer), 140) }}</p>
                             </td>
                             <td class="px-6 py-4">
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $faq->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $faq->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]' }}">
                                     <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
                                     {{ $faq->is_active ? 'Published' : 'Hidden' }}
                                 </span>
@@ -132,7 +132,7 @@
                                     <form method="POST" action="{{ route('admin.faqs.toggleStatus', $faq->getKey()) }}">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="text-sm font-medium transition {{ $faq->is_active ? 'text-[var(--color-steel)] hover:text-[var(--color-ink)]' : 'text-[#1B7A43] hover:text-[#1B7A43]' }}" title="{{ $faq->is_active ? 'Hide from storefront' : 'Publish to storefront' }}">
+                                        <button type="submit" class="text-sm font-medium transition {{ $faq->is_active ? 'text-[var(--color-steel)] hover:text-[var(--color-ink)]' : 'text-[var(--color-sale)] hover:text-[var(--color-sale)]' }}" title="{{ $faq->is_active ? 'Hide from storefront' : 'Publish to storefront' }}">
                                             {{ $faq->is_active ? 'Hide' : 'Publish' }}
                                         </button>
                                     </form>

@@ -30,8 +30,8 @@
         </div>
     </div>
     <div class="bg-[var(--color-paper)] rounded-lg border hairline p-4 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-[#1B7A43]/10 flex items-center justify-center flex-shrink-0">
-            <i class="fa-solid fa-circle-check text-[#1B7A43]"></i>
+        <div class="w-10 h-10 rounded-lg bg-[var(--color-sale)]/10 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-circle-check text-[var(--color-sale)]"></i>
         </div>
         <div>
             <p class="text-xs text-[var(--color-steel)] uppercase tracking-wider">Active</p>
@@ -105,7 +105,7 @@
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
                                 @if($user->avatar)
-                                    <img src="{{ asset('storage/' . $user->avatar) }}" alt="" class="w-10 h-10 rounded-full object-cover flex-shrink-0">
+                                    <img src="{{ media_url($user->avatar) }}" alt="" class="w-10 h-10 rounded-full object-cover flex-shrink-0">
                                 @else
                                     <div class="w-10 h-10 rounded-full bg-[var(--color-paper-dim)] flex items-center justify-center text-[var(--color-red)] font-semibold text-sm flex-shrink-0">{{ $letter }}</div>
                                 @endif
@@ -135,7 +135,7 @@
                         </td>
                         <td class="px-6 py-4">
                             @if($user->email_verified_at)
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[#1B7A43]/10 text-[#1B7A43]">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[var(--color-sale)]/10 text-[var(--color-sale)]">
                                     <i class="fa-solid fa-circle-check text-[10px]"></i> Verified
                                 </span>
                             @else
@@ -145,8 +145,8 @@
                             @endif
                         </td>
                         <td class="px-6 py-4">
-                            <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $user->is_active ? 'bg-[#1B7A43]/10 text-[#1B7A43]' : 'bg-[var(--color-red)]/10 text-[var(--color-red)]' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $user->is_active ? 'bg-[#1B7A43]' : 'bg-[var(--color-red)]' }}"></span>
+                            <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $user->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-red)]/10 text-[var(--color-red)]' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $user->is_active ? 'bg-[var(--color-sale)]' : 'bg-[var(--color-red)]' }}"></span>
                                 {{ $user->is_active ? 'Active' : 'Inactive' }}
                             </span>
                         </td>

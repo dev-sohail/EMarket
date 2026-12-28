@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Setting extends PrefixedModel
 {
@@ -17,25 +18,31 @@ class Setting extends PrefixedModel
     public $incrementing = false;
 
     protected $fillable = [
+        'company_id',
         'group',
         'key',
         'value',
+        'type',
+        'is_public',
+        'description',
     ];
 
     protected function casts(): array
     {
         return [
-            // `json`, not `mixed`. There is no `mixed` primitive cast in this
-            // framework version, so declaring one made Eloquent throw
-            // "Call to undefined cast [mixed]" on every read — which the
-            // `setting()` helper swallowed, hiding it behind the missing table.
             'value' => 'json',
+            'is_public' => 'boolean',
         ];
     }
 
     protected function getIdPrefix(): string
     {
         return 'set';
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'company_id', '_id');
     }
 
     public static function getGroup(string $group): array

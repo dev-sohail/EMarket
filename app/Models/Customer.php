@@ -26,19 +26,38 @@ class Customer extends PrefixedModel
     ];
 
     protected $fillable = [
+        'company_id',
         'user_id',
+        'code',
         'first_name',
         'last_name',
+        'name',
         'email',
         'phone',
+        'contact_person',
+        'shipping_address',
+        'ntn',
+        'strn',
+        'customer_type',
+        'payment_terms',
+        'credit_limit',
+        'outstanding_balance',
+        'price_list_id',
         'is_active',
     ];
 
     protected function casts(): array
     {
         return [
+            'credit_limit' => 'decimal:2',
+            'outstanding_balance' => 'decimal:2',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'company_id', '_id');
     }
 
     public function user(): BelongsTo
@@ -77,6 +96,11 @@ class Customer extends PrefixedModel
     }
 
     public function getFullNameAttribute(): string
+    {
+        return trim($this->first_name.' '.$this->last_name);
+    }
+
+    public function getNameAttribute(): string
     {
         return trim($this->first_name.' '.$this->last_name);
     }

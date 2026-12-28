@@ -42,7 +42,7 @@
             <div class="border-t mt-4 pt-4 space-y-2 max-w-xs ml-auto">
                 <div class="flex justify-between text-sm"><span class="text-[var(--color-steel)]">Subtotal</span><span>{{ format_currency($invoice->subtotal ?? 0) }}</span></div>
                 @if(($invoice->discount ?? 0) > 0)
-                    <div class="flex justify-between text-sm text-[#1B7A43]"><span>Discount</span><span>-{{ format_currency($invoice->discount) }}</span></div>
+                    <div class="flex justify-between text-sm text-[var(--color-sale)]"><span>Discount</span><span>-{{ format_currency($invoice->discount) }}</span></div>
                 @endif
                 @if(($invoice->tax ?? 0) > 0)
                     <div class="flex justify-between text-sm"><span class="text-[var(--color-steel)]">Tax</span><span>{{ format_currency($invoice->tax) }}</span></div>
@@ -57,7 +57,7 @@
             <div class="space-y-2 text-sm">
                 <div class="flex justify-between"><span class="text-[var(--color-steel)]">Status</span>
                     @php
-                        $statusColors = ['paid' => 'bg-[#1B7A43]/10 text-[#1B7A43]', 'pending' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'];
+                        $statusColors = ['paid' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]', 'pending' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'];
                         $color = $statusColors[$invoice->payment_status] ?? 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]';
                     @endphp
                     <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ $color }}">{{ ucfirst($invoice->payment_status) }}</span>

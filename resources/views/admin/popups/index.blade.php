@@ -22,7 +22,7 @@
         <div class="flex items-center gap-4">
             <div class="relative flex-1 max-w-md">
                 <svg class="w-4 h-4 text-[var(--color-steel)] absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <input type="text" id="popup-search" placeholder="Search by name, title, or type..." class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                <input type="text" id="popup-search" placeholder="Search by name, title, or type..." class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-red)] focus:border-[var(--color-red)] outline-none">
             </div>
             <div class="text-sm text-[var(--color-steel)]">
                 <span id="popup-count">{{ $popups->count() }}</span> popups
@@ -40,9 +40,9 @@
              data-popup-type="{{ $popup->type }}"
              data-popup-position="{{ $popup->position }}"
              data-popup-size="{{ $popup->size }}"
-             data-popup-color="{{ $popup->color ?? '#D6001C' }}"
+             data-popup-color="{{ $popup->color ?? '#DE9500' }}"
              data-popup-overlay-color="{{ $popup->overlay_color ?? '#000000' }}"
-             data-popup-image="{{ $popup->image ? asset('storage/' . $popup->image) : '' }}"
+             data-popup-image="{{ $popup->image ? media_url($popup->image) : '' }}"
              data-popup-cta-text="{{ e($popup->cta_text ?? '') }}"
              data-popup-url="{{ e($popup->url ?? '') }}"
              data-popup-is-active="{{ $popup->is_active ? '1' : '0' }}"
@@ -68,10 +68,10 @@
                 <div class="flex-shrink-0">
                     @if($popup->type === 'image' && $popup->image)
                         <div class="w-20 h-12 rounded border">
-                            <img src="{{ asset('storage/' . $popup->image) }}" alt="Preview" class="w-full h-full object-cover">
+                            <img src="{{ media_url($popup->image) }}" alt="Preview" class="w-full h-full object-cover">
                         </div>
                     @elseif($popup->type === 'solid_color')
-                        <div class="w-20 h-12 rounded border" style="background-color: {{ $popup->color ?? '#D6001C' }}"></div>
+                        <div class="w-20 h-12 rounded border" style="background-color: {{ $popup->color ?? '#DE9500' }}"></div>
                     @else
                         <div class="w-20 h-12 rounded border bg-[var(--color-paper-dim)] flex items-center justify-center">
                             <svg class="w-4 h-4 text-[var(--color-steel)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-3-3v6m-9 4a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10z"/></svg>
@@ -85,7 +85,7 @@
                     <span>Status</span>
                     <div class="flex items-center gap-2">
                         <input type="hidden" name="is_active" value="0">
-                        <input type="checkbox" name="is_active" value="1" {{ $popup->is_active ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-indigo-500">
+                        <input type="checkbox" name="is_active" value="1" {{ $popup->is_active ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
                     </div>
                 </div>
             </div>

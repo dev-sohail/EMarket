@@ -100,10 +100,13 @@
                 <div>
                     <label for="image" class="block text-sm font-medium text-[var(--color-ink)] mb-1">Image</label>
                     @if($isEdit && $category->image)
-                        <img src="{{ asset('storage/' . $category->image) }}" alt="" class="w-20 h-20 object-cover rounded-lg mb-2 border hairline">
+                        <img id="category-image-preview" src="{{ media_url($category->image) }}" alt="" class="w-20 h-20 object-cover rounded-lg mb-2 border hairline">
+                    @else
+                        <div id="category-image-preview" class="w-20 h-20 rounded-lg mb-2 border hairline bg-[var(--color-paper-dim)] flex items-center justify-center">
+                            <i class="fa-solid fa-image text-[var(--color-steel)]"></i>
+                        </div>
                     @endif
-                    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/gif,image/webp"
-                           class="w-full border hairline rounded-lg bg-[var(--color-paper)] px-4 py-2.5 file:mr-3 file:py-1 file:px-3 file:border-0 file:rounded file:bg-[var(--color-paper-dim)] file:text-sm">
+                    <x-admin.media-picker name="image_path" :value="$isEdit ? $category->image : null" label="Choose Media" target="category-image-preview" />
                     <p class="mt-1 text-xs text-[var(--color-steel)]">
                         {{ $isEdit ? 'Leave empty to keep the current image.' : 'Shown on the category page and in listings.' }}
                     </p>
@@ -139,6 +142,18 @@
                     <span>
                         <span class="block text-sm text-[var(--color-ink)]">Show on home page</span>
                         <span class="block text-xs text-[var(--color-steel)]">Top-level categories ticked here appear in the storefront home page grid. Unticking keeps the category in the catalogue and navigation.</span>
+                    </span>
+                </label>
+
+                {{-- Only top-level categories are rendered in the header
+                     navigation bar, so this has no effect on a category with
+                     a parent. --}}
+                <label class="flex items-start gap-2 cursor-pointer">
+                    <input type="hidden" name="show_in_header" value="0">
+                    <input type="checkbox" name="show_in_header" value="1" @checked(old('show_in_header', $isEdit ? $category->show_in_header : true)) class="mt-0.5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                    <span>
+                        <span class="block text-sm text-[var(--color-ink)]">Show in header top</span>
+                        <span class="block text-xs text-[var(--color-steel)]">Top-level categories ticked here appear in the storefront header navigation bar. Unticking keeps the category in the catalogue, home page grid and search.</span>
                     </span>
                 </label>
             </div>

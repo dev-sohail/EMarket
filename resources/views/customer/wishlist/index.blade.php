@@ -24,7 +24,7 @@
                             <a href="{{ route('product.show', $product->slug) }}">
                                 <div class="aspect-square flex items-center justify-center">
                                     @if($product->primary_image)
-                                        <img src="{{ asset('storage/' . $product->primary_image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                                        <img src="{{ media_url($product->primary_image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
                                     @else
                                         <i class="fa-solid fa-image text-5xl text-[var(--color-line)]"></i>
                                     @endif

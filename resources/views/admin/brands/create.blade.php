@@ -11,7 +11,7 @@
 
 @section('content')
 <div class="max-w-2xl">
-    <form method="POST" action="{{ route('admin.brands.store') }}" enctype="multipart/form-data" class="bg-[var(--color-paper)] rounded-lg border hairline p-6 space-y-4">
+    <form method="POST" action="{{ route('admin.brands.store') }}" class="bg-[var(--color-paper)] rounded-lg border hairline p-6 space-y-4">
         @csrf
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-1">Name *</label>
@@ -25,7 +25,10 @@
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-1">Logo</label>
-            <input type="file" name="logo" accept="image/*" class="w-full border hairline bg-[var(--color-paper)] px-4 py-2.5 focus:outline-none focus:border-[var(--color-ink)] @error('logo') border-[var(--color-red)] @enderror">
+            <div id="brand-logo-preview" class="w-20 h-20 rounded border hairline bg-[var(--color-paper-dim)] flex items-center justify-center mb-2">
+                <i class="fa-solid fa-image text-[var(--color-steel)]"></i>
+            </div>
+            <x-admin.media-picker name="logo_path" label="Choose Media" target="brand-logo-preview" />
             @error('logo') <p class="text-[var(--color-red)] text-xs mt-1">{{ $message }}</p> @enderror
         </div>
         <div>
@@ -50,6 +53,20 @@
                     <span class="text-sm text-[var(--color-ink)]">Active</span>
                 </label>
             </div>
+        </div>
+        <div class="flex items-center">
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input type="hidden" name="show_on_home" value="0">
+                <input type="checkbox" name="show_on_home" value="1" {{ old('show_on_home', false) ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                <span class="text-sm text-[var(--color-ink)]">Show on Home Page</span>
+            </label>
+        </div>
+        <div class="flex items-center">
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input type="hidden" name="show_in_header" value="0">
+                <input type="checkbox" name="show_in_header" value="1" {{ old('show_in_header', false) ? 'checked' : '' }} class="rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                <span class="text-sm text-[var(--color-ink)]">Show in Header Top</span>
+            </label>
         </div>
         <div>
             <label class="block text-sm font-medium text-[var(--color-ink)] mb-1">Meta Title</label>

@@ -90,8 +90,8 @@
             <div class="p-6 space-y-3">
                 <label class="block cursor-pointer">
                     <input type="radio" name="status" value="published" class="peer sr-only" @checked($statusValue === 'published')>
-                    <span class="flex items-start gap-3 border hairline rounded-lg p-3.5 transition peer-checked:border-[#1B7A43] peer-checked:bg-[#1B7A43]/5 peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-red)]/40">
-                        <span class="w-9 h-9 rounded-lg bg-[#1B7A43]/10 text-[#1B7A43] flex items-center justify-center flex-shrink-0">
+                    <span class="flex items-start gap-3 border hairline rounded-lg p-3.5 transition peer-checked:border-[var(--color-sale)] peer-checked:bg-[var(--color-sale)]/5 peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-red)]/40">
+                        <span class="w-9 h-9 rounded-lg bg-[var(--color-sale)]/10 text-[var(--color-sale)] flex items-center justify-center flex-shrink-0">
                             <i class="fa-solid fa-globe"></i>
                         </span>
                         <span class="min-w-0">

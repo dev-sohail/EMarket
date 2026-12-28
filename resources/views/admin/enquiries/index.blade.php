@@ -77,7 +77,7 @@
                     <th class="text-right px-6 py-4 font-medium text-[var(--color-ink-soft)] uppercase tracking-wider text-xs">Actions</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-[var(--color-border)]">
+            <tbody class="divide-y divide-[var(--color-line)]">
                 @forelse($enquiries as $enquiry)
                     <tr class="hover:bg-[var(--color-paper-dim)] transition-colors cursor-pointer {{ $enquiry->status === 'new' ? 'bg-[var(--color-red)]/5' : '' }}"
                         data-href="{{ route('admin.enquiries.show', $enquiry) }}">

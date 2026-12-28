@@ -30,9 +30,9 @@
     @foreach($saleStats as $stat)
         @php
             $toneClasses = match ($stat['tone']) {
-                'success' => ['value' => 'text-[#1B7A43]', 'icon' => 'bg-[#1B7A43]/10 text-[#1B7A43]'],
+                'success' => ['value' => 'text-[var(--color-sale)]', 'icon' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]'],
                 'danger' => ['value' => 'text-[var(--color-red)]', 'icon' => 'bg-[var(--color-red)]/10 text-[var(--color-red)]'],
-                'warning' => ['value' => 'text-[#B45309]', 'icon' => 'bg-[#F59E0B]/10 text-[#B45309]'],
+                'warning' => ['value' => 'text-[var(--color-amber)]', 'icon' => 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]'],
                 default => ['value' => 'text-[var(--color-ink)]', 'icon' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'],
             };
             $query = array_merge(['search' => $filters['search'] ?? null, 'status' => $filters['status'] ?? null], $stat['query']);
@@ -134,13 +134,13 @@
                             $stateNote = 'Hidden from the storefront';
                         } elseif ($endsAt && $endsAt->lt($now)) {
                             $stateLabel = 'Ended';
-                            $stateClasses = 'bg-[#1B7A43]/10 text-[#1B7A43]';
-                            $stateDot = 'bg-[#1B7A43]';
+                            $stateClasses = 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]';
+                            $stateDot = 'bg-[var(--color-sale)]';
                             $stateNote = 'Closed '.$endsAt->diffForHumans();
                         } elseif ($startsAt && $startsAt->gt($now)) {
                             $stateLabel = 'Scheduled';
-                            $stateClasses = 'bg-[#F59E0B]/10 text-[#B45309]';
-                            $stateDot = 'bg-[#F59E0B]';
+                            $stateClasses = 'bg-[var(--color-amber-light)]/10 text-[var(--color-amber)]';
+                            $stateDot = 'bg-[var(--color-amber-light)]';
                             $stateNote = 'Opens '.$startsAt->diffForHumans();
                         } else {
                             $stateLabel = 'Live';
@@ -207,7 +207,7 @@
                                         @foreach($flashSale->products->take(3) as $product)
                                             <span class="w-6 h-6 rounded-full border-2 border-[var(--color-paper)] bg-[var(--color-paper-dim)] overflow-hidden flex items-center justify-center" title="{{ $product->name }}">
                                                 @if($product->primary_image)
-                                                    <img src="{{ asset('storage/' . $product->primary_image) }}" alt="" class="w-full h-full object-cover">
+                                                    <img src="{{ media_url($product->primary_image) }}" alt="" class="w-full h-full object-cover">
                                                 @else
                                                     <i class="fa-solid fa-image text-[10px] text-[var(--color-steel)]"></i>
                                                 @endif

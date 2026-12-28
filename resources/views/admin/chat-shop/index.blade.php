@@ -42,21 +42,21 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">WhatsApp Phone Number</label>
-                    <input type="text" name="whatsapp_phone" value="{{ old('whatsapp_phone', $chatSettings['whatsapp_phone'] ?? '') }}" placeholder="923001234567" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                    <input type="text" name="whatsapp_phone" value="{{ old('whatsapp_phone', $chatSettings['whatsapp_phone'] ?? '') }}" placeholder="923001234567" class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                     @error('whatsapp_phone') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                     <p class="mt-1 text-xs text-[var(--color-steel)]">Include country code, digits only (e.g. 923001234567).</p>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-[var(--color-ink-soft)] mb-1">Default Message (optional)</label>
-                    <input type="text" name="whatsapp_message" value="{{ old('whatsapp_message', $chatSettings['whatsapp_message'] ?? '') }}" placeholder="Hi! I'm interested in..." class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500">
+                    <input type="text" name="whatsapp_message" value="{{ old('whatsapp_message', $chatSettings['whatsapp_message'] ?? '') }}" placeholder="Hi! I'm interested in..." class="w-full border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[var(--color-red)]">
                     @error('whatsapp_message') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="sm:col-span-2">
                     <label class="flex items-center gap-3 cursor-pointer">
                         <input type="hidden" name="whatsapp_show_on_site" value="0">
-                        <input type="checkbox" name="whatsapp_show_on_site" value="1" {{ old('whatsapp_show_on_site', $chatSettings['whatsapp_show_on_site'] ?? false) ? 'checked' : '' }} class="w-5 h-5 rounded border-gray-300 text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                        <input type="checkbox" name="whatsapp_show_on_site" value="1" {{ old('whatsapp_show_on_site', $chatSettings['whatsapp_show_on_site'] ?? false) ? 'checked' : '' }} class="w-5 h-5 rounded border-[var(--color-line)] text-[var(--color-red)] focus:ring-[var(--color-red)]">
                         <span>
                             <span class="block text-sm font-medium text-[var(--color-ink)]">Show WhatsApp icon on storefront</span>
                             <span class="block text-xs text-[var(--color-steel)]">When enabled, a floating WhatsApp button appears on every storefront page.</span>

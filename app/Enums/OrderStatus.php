@@ -5,6 +5,7 @@ namespace App\Enums;
 enum OrderStatus: string
 {
     case Pending = 'pending';
+    case UnderVerification = 'under_verification';
     case Confirmed = 'confirmed';
     case Processing = 'processing';
     case ReadyToShip = 'ready_to_ship';
@@ -19,6 +20,7 @@ enum OrderStatus: string
     {
         return match ($this) {
             self::Pending => 'Pending',
+            self::UnderVerification => 'Under Verification',
             self::Confirmed => 'Confirmed',
             self::Processing => 'Processing',
             self::ReadyToShip => 'Ready to Ship',
@@ -35,6 +37,7 @@ enum OrderStatus: string
     {
         return match ($this) {
             self::Pending => 'warning',
+            self::UnderVerification => 'warning',
             self::Confirmed => 'info',
             self::Processing => 'primary',
             self::ReadyToShip => 'info',

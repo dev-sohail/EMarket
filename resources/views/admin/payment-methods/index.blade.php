@@ -40,7 +40,7 @@
     <div>
         <h1 class="font-display text-2xl font-bold text-[var(--color-ink)]">Payment Methods</h1>
         <p class="text-sm text-[var(--color-steel)] mt-1">
-            Cash on Delivery and Online are the two supported methods. Names, instructions and availability are configurable.
+            Method types include Cash on Delivery, Card Payment, Mobile Wallet and WhatsApp Inquiry. Names, instructions and availability are configurable.
         </p>
     </div>
     @if($activeFilterCount > 0)
@@ -57,7 +57,7 @@
     @php
         $summaryCards = [
             ['label' => 'Total Methods', 'value' => $stats['total'] ?? 0, 'icon' => 'fa-money-bill-transfer', 'tone' => 'bg-[var(--color-paper-dim)] text-[var(--color-ink-soft)]'],
-            ['label' => 'Active', 'value' => $stats['active'] ?? 0, 'icon' => 'fa-circle-check', 'tone' => 'bg-[#1B7A43]/10 text-[#1B7A43]'],
+            ['label' => 'Active', 'value' => $stats['active'] ?? 0, 'icon' => 'fa-circle-check', 'tone' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]'],
             ['label' => 'Inactive', 'value' => $stats['inactive'] ?? 0, 'icon' => 'fa-circle-pause', 'tone' => 'bg-[var(--color-paper-dim)] text-[var(--color-steel)]'],
             ['label' => 'Stripe Enabled', 'value' => $stats['stripe_ready'] ?? 0, 'icon' => 'fa-stripe', 'family' => 'fa-brands', 'tone' => 'bg-[#635BFF]/10 text-[#635BFF]'],
         ];
@@ -98,7 +98,10 @@
 
         <select name="type" data-auto-submit aria-label="Type" class="border hairline rounded-lg bg-[var(--color-paper)] px-3 py-2.5 text-sm focus:ring-2 focus:ring-[var(--color-red)]">
             <option value="">All Types</option>
-            <option value="cod" @selected(request('type') === 'cod')>COD</option>
+            <option value="cod" @selected(request('type') === 'cod')>Cash on Delivery</option>
+            <option value="card" @selected(request('type') === 'card')>Card Payment</option>
+            <option value="mobile_wallet" @selected(request('type') === 'mobile_wallet')>Mobile Wallet</option>
+            <option value="whatsapp_inquiry" @selected(request('type') === 'whatsapp_inquiry')>WhatsApp Inquiry</option>
             <option value="online" @selected(request('type') === 'online')>Online</option>
         </select>
 
@@ -162,15 +165,15 @@
                             {{-- Literal class strings only: Tailwind v4 cannot see through
                                  an interpolated ternary reliably and would drop the badge. --}}
                             <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full {{ $method->is_cod ? 'bg-[var(--color-red)]/10 text-[var(--color-red-dark)]' : 'bg-[#635BFF]/10 text-[#635BFF]' }}">
-                                <i class="fa-solid {{ $method->is_cod ? 'fa-money-bill-wave' : 'fa-globe' }}"></i>
-                                {{ $method->is_cod ? 'Cash on Delivery' : 'Online' }}
+                                <i class="{{ $method->typeIcon() }}"></i>
+                                {{ $method->typeLabel() }}
                             </span>
                         </td>
                         <td class="px-6 py-4">
                             @if($method->is_cod)
                                 <span class="text-sm text-[var(--color-steel)]">—</span>
                             @elseif($method->stripe_enabled)
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[#1B7A43]/10 text-[#1B7A43]">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[var(--color-sale)]/10 text-[var(--color-sale)]">
                                     <i class="fa-solid fa-circle-check"></i>
                                     Stripe · {{ $method->stripe_sandbox ? 'Test' : 'Live' }}
                                 </span>
@@ -186,7 +189,7 @@
                         </td>
                         <td class="px-6 py-4">
                             @if($method->is_active)
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[#1B7A43]/10 text-[#1B7A43]">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium rounded-full bg-[var(--color-sale)]/10 text-[var(--color-sale)]">
                                     <i class="fa-solid fa-circle-check"></i>
                                     Active
                                 </span>

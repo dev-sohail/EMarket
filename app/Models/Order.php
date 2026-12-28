@@ -43,13 +43,19 @@ class Order extends PrefixedModel
     ];
 
     protected $fillable = [
+        'company_id',
         'order_number',
         'cart_id',
         'idempotency_key',
         'tracking_token',
         'customer_id',
         'user_id',
+        'quote_id',
+        'location_id',
+        'order_date',
+        'required_date',
         'status',
+        'channel',
         'payment_status',
         'payment_method',
         'currency',
@@ -64,20 +70,30 @@ class Order extends PrefixedModel
         'tracking_number',
         'carrier',
         'fulfillment_status',
+        'shipping_info',
+        'verification_selfie',
+        'verification_cnic',
+        'verification_screenshot',
+        'payment_verified_at',
+        'payment_verified_by',
     ];
 
     protected function casts(): array
     {
         return [
-            'subtotal' => 'decimal:2',
-            'discount' => 'decimal:2',
-            'shipping_cost' => 'decimal:2',
-            'tax' => 'decimal:2',
-            'additional_charges' => 'decimal:2',
-            'grand_total' => 'decimal:2',
+            'order_date' => 'date',
+            'required_date' => 'date',
+            'subtotal' => 'decimal:4',
+            'discount' => 'decimal:4',
+            'shipping_cost' => 'decimal:4',
+            'tax' => 'decimal:4',
+            'additional_charges' => 'decimal:4',
+            'grand_total' => 'decimal:4',
             'status' => OrderStatus::class,
             'payment_status' => PaymentStatus::class,
             'fulfillment_status' => FulfillmentStatus::class,
+            'shipping_info' => 'json',
+            'payment_verified_at' => 'datetime',
             'deleted_at' => 'datetime',
         ];
     }
@@ -235,6 +251,21 @@ class Order extends PrefixedModel
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function quote(): BelongsTo
+    {
+        return $this->belongsTo(Quote::class, 'quote_id', '_id');
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'location_id', '_id');
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'company_id', '_id');
     }
 
     public function cart(): BelongsTo

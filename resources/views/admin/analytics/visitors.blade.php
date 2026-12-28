@@ -170,9 +170,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const style = getComputedStyle(document.documentElement);
     const css = (name, fallback) => (style.getPropertyValue(name) || fallback).trim();
-    const ink = css('--color-ink', '#14171a');
+    const ink = css('--color-ink', '#211F20');
     const steel = css('--color-steel', '#6b6f76');
-    const red = css('--color-red', '#d6001c');
+    const red = css('--color-red', '#DE9500');
     const line = css('--color-line', '#dedcd4');
 
     new Chart(canvas.getContext('2d'), {
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     label: 'Page Views',
                     data: @json($pageViews ?? []),
                     borderColor: red,
-                    backgroundColor: 'rgba(214, 0, 28, 0.08)',
+                    backgroundColor: 'rgba(222, 149, 0, 0.08)',
                     borderWidth: 2,
                     pointRadius: 0,
                     pointHoverRadius: 4,

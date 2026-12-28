@@ -7,10 +7,10 @@
     <div>
         <div class="flex items-center gap-2 flex-wrap">
             <h1 class="font-display text-2xl font-bold text-[var(--color-ink)]">{{ $definition->name }}</h1>
-            <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full {{ $definition->source === 'reflection' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800' }}">
+            <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full {{ $definition->source === 'reflection' ? 'bg-[var(--color-blue)]/10 text-[var(--color-blue)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">
                 {{ ucfirst($definition->source) }}
             </span>
-            <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full {{ $definition->is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' }}">
+            <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full {{ $definition->is_active ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">
                 {{ $definition->is_active ? 'Active' : 'Inactive' }}
             </span>
         </div>
@@ -44,7 +44,7 @@
 <div class="max-w-5xl space-y-6">
 
     @if(session('success'))
-        <div class="p-3 border hairline bg-green-50 text-green-800 rounded-lg text-sm">{{ session('success') }}</div>
+        <div class="p-3 border hairline bg-[var(--color-sale)]/5 text-[var(--color-sale)] rounded-lg text-sm">{{ session('success') }}</div>
     @endif
 
     {{-- Overview --}}
@@ -78,12 +78,12 @@
         @php
             $isResultEndpoint = $testEndpointId === $endpoint->getKey();
             $methodClass = match (strtoupper($endpoint->method)) {
-                'GET' => 'bg-green-100 text-green-800',
-                'POST' => 'bg-blue-100 text-blue-800',
-                'PUT' => 'bg-yellow-100 text-yellow-800',
-                'PATCH' => 'bg-orange-100 text-orange-800',
-                'DELETE' => 'bg-red-100 text-red-800',
-                default => 'bg-gray-100 text-gray-800',
+                'GET' => 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]',
+                'POST' => 'bg-[var(--color-blue)]/10 text-[var(--color-blue)]',
+                'PUT' => 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]',
+                'PATCH' => 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]',
+                'DELETE' => 'bg-[var(--color-red)]/10 text-[var(--color-red-dark)]',
+                default => 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]',
             };
         @endphp
 
@@ -102,9 +102,9 @@
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         @if(! $endpoint->is_active)
-                            <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-800">Inactive</span>
+                            <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--color-paper-dim)] text-[var(--color-ink)]">Inactive</span>
                         @endif
-                        <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full {{ $endpoint->requires_auth ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-800' }}">
+                        <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full {{ $endpoint->requires_auth ? 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]' : 'bg-[var(--color-paper-dim)] text-[var(--color-ink)]' }}">
                             {{ $endpoint->requires_auth ? 'Auth required' : 'Public' }}
                         </span>
                         <a href="{{ route('admin.api-management.endpoints.edit', [$definition->getKey(), $endpoint->getKey()]) }}"
@@ -135,7 +135,7 @@
                         <div class="mt-2 flex flex-wrap gap-2">
                             @foreach($endpoint->permissions as $grant)
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full
-                                    {{ $grant->access_type === 'deny' ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800' }}">
+                                    {{ $grant->access_type === 'deny' ? 'bg-[var(--color-red)]/10 text-[var(--color-red-dark)]' : 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' }}">
                                     {{ $grant->access_type }}: {{ $grant->permission?->name ?? 'missing permission #' . $grant->permission_id }}
                                 </span>
                             @endforeach
@@ -279,14 +279,14 @@
                         <h4 class="text-sm font-semibold text-[var(--color-ink)] mb-3">Response</h4>
 
                         @if($testResult['error'] !== null)
-                            <div class="p-3 rounded-lg border border-red-300 bg-red-50 text-red-800 text-sm font-mono break-words">
+                            <div class="p-3 rounded-lg border border-[var(--color-red)]/30 bg-[var(--color-red)]/5 text-[var(--color-red-dark)] text-sm font-mono break-words">
                                 {{ $testResult['error'] }}
                             </div>
                         @else
                             @php $status = $testResult['response']['status']; @endphp
                             <div class="flex items-center gap-3 mb-3 flex-wrap">
                                 <span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full
-                                    {{ $status < 300 ? 'bg-green-100 text-green-800' : ($status < 400 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
+                                    {{ $status < 300 ? 'bg-[var(--color-sale)]/10 text-[var(--color-sale)]' : ($status < 400 ? 'bg-[var(--color-amber)]/10 text-[var(--color-amber)]' : 'bg-[var(--color-red)]/10 text-[var(--color-red-dark)]') }}">
                                     {{ $status }} {{ $testResult['response']['status_text'] }}
                                 </span>
                                 <span class="text-xs text-[var(--color-steel)]">{{ $testResult['response']['duration_ms'] }} ms</span>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\TaxRule;
 use Illuminate\Http\Request;
 
@@ -82,5 +83,27 @@ class TaxController extends Controller
         $tax->update(['is_active' => ! $tax->is_active]);
 
         return back()->with('success', 'Tax rule status updated.');
+    }
+
+    public function settings()
+    {
+        $settings = [
+            'default_tax_rate' => setting('default_tax_rate', 0),
+        ];
+
+        return view('admin.tax.settings', compact('settings'));
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $request->validate([
+            'default_tax_rate' => 'nullable|numeric|min:0',
+        ]);
+
+        Setting::put('default_tax_rate', $request->input('default_tax_rate', 0), 'tax');
+        setting_forget();
+
+        return redirect()->route('admin.tax.settings')
+            ->with('success', 'Tax settings saved successfully.');
     }
 }

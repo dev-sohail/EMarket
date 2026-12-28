@@ -37,7 +37,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {{-- Checkout Form --}}
         <div class="lg:col-span-2">
-            <form method="POST" action="{{ route('checkout.process') }}" id="checkout-form" novalidate>
+            <form method="POST" action="{{ route('checkout.process') }}" id="checkout-form" enctype="multipart/form-data" novalidate>
                 @csrf
                 <input type="hidden" name="coupon_code" id="coupon_code_input" value="{{ $couponCode ?? '' }}">
                 <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey }}">
@@ -182,12 +182,15 @@
                     <div class="space-y-3">
                         @forelse($paymentMethods ?? [] as $method)
                             <label for="payment_method_{{ $method->_id }}" class="flex items-start gap-3 p-3 border cursor-pointer {{ old('payment_method', $paymentMethods->first()?->code) === $method->code ? 'border-[var(--color-ink)] bg-[var(--color-paper-dim)]' : 'hover:border-[var(--color-ink)] focus-within:border-[var(--color-ink)] focus-within:ring-1 focus-within:ring-[var(--color-red)]' }}">
-                                <input type="radio" name="payment_method" id="payment_method_{{ $method->_id }}" value="{{ $method->code }}" @checked(old('payment_method', $paymentMethods->first()?->code) === $method->code) required class="mt-1 text-[var(--color-red)] focus:ring-[var(--color-red)]">
+                                <input type="radio" name="payment_method" id="payment_method_{{ $method->_id }}" value="{{ $method->code }}" data-verification="{{ $method->requires_reference && ! $method->is_cod && ! $method->stripe_enabled ? '1' : '0' }}" @checked(old('payment_method', $paymentMethods->first()?->code) === $method->code) required class="mt-1 text-[var(--color-red)] focus:ring-[var(--color-red)]">
                                 <div class="flex-1">
                                     <p class="font-medium text-[var(--color-ink)]">{{ $method->name }}</p>
                                     <p class="text-sm text-[var(--color-steel)]">{{ $method->description ?? '' }}</p>
                                     @if(! $method->is_cod && $method->stripe_enabled)
                                         <p class="text-xs text-[var(--color-steel)] mt-1">You will be redirected to complete payment securely with Stripe after placing the order.</p>
+                                    @endif
+                                    @if($method->requires_reference && ! $method->is_cod && ! $method->stripe_enabled)
+                                        <p class="text-xs text-[var(--color-steel)] mt-1">After selecting this method, upload your selfie, CNIC photo and payment screenshot below so we can verify your payment.</p>
                                     @endif
                                 </div>
                             </label>
@@ -198,6 +201,30 @@
                     @error('payment_method')
                         <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p>
                     @enderror
+                </div>
+
+                {{-- Manual Payment Verification --}}
+                <div id="payment-verification-block" class="border hairline p-6 mb-6 hidden">
+                    <h2 class="font-semibold text-[var(--color-ink)] mb-2">Payment Verification *</h2>
+                    <p class="text-sm text-[var(--color-steel)] mb-4">Please complete the payment first (EasyPaisa / JazzCash / bank transfer), then upload the following documents. Your order will be placed under verification and confirmed after our team verifies your payment.</p>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="payment_selfie" class="block text-sm font-medium text-[var(--color-ink)] mb-1">Your Selfie *</label>
+                            <input type="file" name="payment_selfie" id="payment_selfie" accept="image/jpeg,image/png,image/webp" class="w-full border hairline bg-white px-4 py-2.5 focus:outline-none focus:border-[var(--color-ink)]">
+                            @error('payment_selfie') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="payment_cnic" class="block text-sm font-medium text-[var(--color-ink)] mb-1">CNIC / ID Card Photo *</label>
+                            <input type="file" name="payment_cnic" id="payment_cnic" accept="image/jpeg,image/png,image/webp" class="w-full border hairline bg-white px-4 py-2.5 focus:outline-none focus:border-[var(--color-ink)]">
+                            @error('payment_cnic') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="payment_screenshot" class="block text-sm font-medium text-[var(--color-ink)] mb-1">Transaction Screenshot *</label>
+                            <input type="file" name="payment_screenshot" id="payment_screenshot" accept="image/jpeg,image/png,image/webp" class="w-full border hairline bg-white px-4 py-2.5 focus:outline-none focus:border-[var(--color-ink)]">
+                            @error('payment_screenshot') <p class="mt-1 text-sm text-[var(--color-red)]">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                    <p class="mt-3 text-xs text-[var(--color-steel)]">Max 5MB per file. JPG, PNG or WebP. Your documents are only used to verify this payment.</p>
                 </div>
 
                 {{-- Notes --}}
@@ -237,7 +264,7 @@
                         <div class="flex items-center gap-3">
                             <div class="w-12 h-12 bg-[var(--color-paper-dim)] flex-shrink-0 flex items-center justify-center relative">
                                 @if($item->product?->primary_image)
-                                    <img src="{{ asset('storage/' . $item->product->primary_image) }}" alt="{{ $item->product->name ?? '' }}" class="w-full h-full object-cover" loading="lazy">
+                                    <img src="{{ media_url($item->product->primary_image) }}" alt="{{ $item->product->name ?? '' }}" class="w-full h-full object-cover" loading="lazy">
                                 @else
                                     <i class="fa-solid fa-image text-lg text-[var(--color-line)]"></i>
                                 @endif
@@ -283,7 +310,7 @@ const currencySymbol = @json(currency_symbol());
 function applyCoupon() {
     const code = document.querySelector('input[name="coupon_code_display"]').value;
     if (!code) {
-        alert('Please enter a coupon code.');
+        showToast('Please enter a coupon code.', 'warning');
         return;
     }
     fetch('{{ url("ajax/checkout/apply-coupon") }}', {
@@ -297,7 +324,7 @@ function applyCoupon() {
     }).then(r => {
         // 4xx responses carry a user-facing message; only 5xx/network are generic.
         if (!r.ok && r.status >= 500) {
-            alert('Failed to apply coupon. Please try again.');
+            showToast('Failed to apply coupon. Please try again.', 'error');
             return null;
         }
         return r.json();
@@ -322,9 +349,9 @@ function applyCoupon() {
             document.getElementById('order-total').textContent = currencySymbol + ' ' + Number(total).toFixed(2);
             document.getElementById('coupon_code_input').value = code;
         } else if (data) {
-            alert(data.message || 'Invalid coupon code.');
+            showToast(data.message || 'Invalid coupon code.', 'error');
         }
-    }).catch(() => alert('Failed to apply coupon. Please try again.'));
+    }).catch(() => showToast('Failed to apply coupon. Please try again.', 'error'));
 }
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -387,6 +414,19 @@ document.addEventListener('DOMContentLoaded', function() {
         guestPhone.addEventListener('input', function() {
             shippingPhone.value = this.value;
         });
+    }
+
+    // Manual payment verification upload toggle
+    const verificationBlock = document.getElementById('payment-verification-block');
+    if (verificationBlock) {
+        const syncVerificationBlock = function () {
+            const checked = document.querySelector('input[name="payment_method"]:checked');
+            verificationBlock.classList.toggle('hidden', !(checked && checked.dataset.verification === '1'));
+        };
+        document.querySelectorAll('input[name="payment_method"]').forEach(function (radio) {
+            radio.addEventListener('change', syncVerificationBlock);
+        });
+        syncVerificationBlock();
     }
 
     // Loading state for place order button

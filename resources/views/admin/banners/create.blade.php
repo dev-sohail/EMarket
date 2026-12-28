@@ -13,7 +13,7 @@
 @endsection
 
 @section('content')
-<form method="POST" action="{{ route('admin.banners.store') }}" enctype="multipart/form-data" id="banner-form">
+<form method="POST" action="{{ route('admin.banners.store') }}" id="banner-form">
     @csrf
     @include('admin.banners._form', ['submitLabel' => 'Create Banner'])
 </form>

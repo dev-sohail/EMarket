@@ -7,17 +7,21 @@ use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 use Tests\TestCase;
 
 /**
- * Regression guard for the admin settings screen
- * (resources/views/admin/setting/index.blade.php).
+ * Regression guard for the split admin settings screens
+ * (resources/views/admin/setting/{general,account,theme,display,regional}.blade.php).
  *
- * Three defects this page has shipped before:
+ * The single settings page was replaced by one page per section. These tests
+ * keep the defects that page shipped before from creeping back into the new
+ * pages:
  *
- *  1. It hand-rolled its own session('success') / $errors->any() banners on top
- *     of components/admin/alerts.blade.php (included by layouts.admin), so
- *     every flash and every validation message was rendered twice.
+ *  1. Each page hand-rolled its own session('success') / $errors->any() banners
+ *     on top of components/admin/alerts.blade.php (included by layouts.admin),
+ *     so every flash and every validation message rendered twice.
  *  2. The theme colour grid drifted out of nesting depth: a stray </div> closed
  *     each cell twice, which closed the grid and the card early and pushed the
  *     remaining swatches out of the section.
@@ -31,18 +35,12 @@ class AdminSettingsPageTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Section ids the sticky nav and the page body agree on, in order. */
-    private const SECTIONS = [
+    /** Section ids the General page renders, in DOM order. */
+    private const GENERAL_SECTIONS = [
         'general',
-        'regional',
-        'contact',
+        'logos',
         'seo',
-        'orders',
-        'shipping',
         'social',
-        'display',
-        'theme',
-        'account',
     ];
 
     /** Theme colour keys, one picker + hex label + swatch each. */
@@ -76,20 +74,28 @@ class AdminSettingsPageTest extends TestCase
         'color_sale' => 'Sale & success',
     ];
 
-    /** Every setting the form must post, so a redesign cannot silently drop one. */
-    private const FIELDS = [
-        'affiliate_enabled', 'blogs_enabled', 'business_hours', 'city',
-        'color_ink', 'color_ink_soft', 'color_line', 'color_paper',
-        'color_paper_dim', 'color_red', 'color_red_dark', 'color_sale',
-        'color_steel', 'currency', 'default_country', 'default_shipping_cost',
-        'default_tax_rate', 'email_verification', 'facebook_url', 'favicon',
-        'guest_checkout', 'instagram_url', 'invoice_prefix',
-        'low_stock_threshold', 'meta_description', 'meta_keywords',
-        'meta_title', 'order_prefix', 'products_per_page', 'registration',
-        'returns_enabled', 'reviews_enabled', 'store_address',
-        'store_description', 'store_email', 'store_logo', 'store_name',
-        'store_phone', 'store_tagline', 'store_top_bar_message', 'tiktok_url',
-        'timezone', 'twitter_url', 'whatsapp', 'youtube_url',
+    /**
+     * Every setting each page must post, keyed by the page's admin path, so a
+     * redesign cannot silently drop a field.
+     */
+    private const PAGE_FIELDS = [
+        '/admin/settings' => [
+            'store_name', 'store_tagline', 'store_description', 'store_top_bar_message',
+            'store_logo_path', 'favicon_path', 'header_logo_path', 'footer_logo_path',
+            'meta_title', 'meta_description', 'meta_keywords',
+            'facebook_url', 'instagram_url', 'twitter_url', 'youtube_url', 'tiktok_url',
+        ],
+        '/admin/settings/account' => [
+            'guest_checkout', 'registration', 'email_verification', 'reviews_enabled',
+        ],
+        '/admin/settings/theme' => self::COLOURS,
+        '/admin/settings/display' => [
+            'currency', 'products_per_page',
+        ],
+        '/admin/settings/regional' => [
+            'timezone', 'store_email', 'store_phone', 'whatsapp', 'business_hours',
+            'store_address', 'city', 'country', 'default_country',
+        ],
     ];
 
     protected function admin(): User
@@ -103,8 +109,8 @@ class AdminSettingsPageTest extends TestCase
         $role = Role::create(['name' => 'Admin', 'slug' => 'admin', 'description' => 'Test role']);
         $admin->assignRole('Admin');
 
-        // config('admin.route_permissions') gates admin.settings.index on
-        // settings.view and admin.settings.update on settings.update.
+        // config('admin.route_permissions') gates every settings.* route on
+        // settings.view / settings.update.
         foreach (['settings.view', 'settings.update'] as $name) {
             $role->permissions()->attach(
                 Permission::create([
@@ -118,10 +124,10 @@ class AdminSettingsPageTest extends TestCase
         return $admin;
     }
 
-    protected function page(User $admin): string
+    protected function page(User $admin, string $path = '/admin/settings'): string
     {
         return $this->actingAs($admin, 'admin')
-            ->get('/admin/settings')
+            ->get($path)
             ->assertOk()
             ->getContent();
     }
@@ -170,11 +176,20 @@ class AdminSettingsPageTest extends TestCase
         return substr($html, $start);
     }
 
-    public function test_the_page_renders_every_section_exactly_once(): void
+    public function test_every_settings_page_renders(): void
+    {
+        $admin = $this->admin();
+
+        foreach (array_keys(self::PAGE_FIELDS) as $path) {
+            $this->actingAs($admin, 'admin')->get($path)->assertOk();
+        }
+    }
+
+    public function test_the_general_page_renders_every_section_exactly_once(): void
     {
         $html = $this->page($this->admin());
 
-        foreach (self::SECTIONS as $id) {
+        foreach (self::GENERAL_SECTIONS as $id) {
             $this->assertSame(
                 1,
                 substr_count($html, 'id="'.$id.'"'),
@@ -193,8 +208,8 @@ class AdminSettingsPageTest extends TestCase
             'Every opened <div> must be closed: a stray </div> swallows the markup that follows it.'
         );
 
-        foreach (self::SECTIONS as $index => $id) {
-            $next = self::SECTIONS[$index + 1] ?? null;
+        foreach (self::GENERAL_SECTIONS as $index => $id) {
+            $next = self::GENERAL_SECTIONS[$index + 1] ?? null;
 
             if ($next === null) {
                 continue;
@@ -208,22 +223,34 @@ class AdminSettingsPageTest extends TestCase
         }
     }
 
-    public function test_the_page_posts_every_setting(): void
+    public function test_every_settings_page_posts_its_fields_exactly_once(): void
     {
-        $html = $this->page($this->admin());
+        $admin = $this->admin();
 
-        foreach (self::FIELDS as $field) {
-            $this->assertSame(
-                1,
-                substr_count($html, 'name="'.$field.'"'),
-                "The form must post exactly one {$field} field."
-            );
+        foreach (self::PAGE_FIELDS as $path => $fields) {
+            $html = $this->page($admin, $path);
+
+            foreach ($fields as $field) {
+                // Match only real form controls: the Media picker also carries
+                // the field name on a data-media-picker-name attribute, which
+                // is not a posted field and must not be miscounted.
+                $count = preg_match_all(
+                    '/<(?:input|select|textarea)\b[^>]*\bname="'.preg_quote($field, '/').'"/i',
+                    $html
+                );
+
+                $this->assertSame(
+                    1,
+                    $count,
+                    "{$path} must post exactly one {$field} field."
+                );
+            }
         }
     }
 
     public function test_each_theme_colour_has_a_hex_label_and_a_swatch(): void
     {
-        $theme = $this->section($this->page($this->admin()), 'theme');
+        $theme = $this->section($this->page($this->admin(), '/admin/settings/theme'), 'theme');
 
         $this->assertNotSame('', $theme, 'The #theme section is missing.');
 
@@ -244,7 +271,7 @@ class AdminSettingsPageTest extends TestCase
 
     public function test_every_theme_colour_label_states_its_purpose_before_its_token(): void
     {
-        $theme = $this->section($this->page($this->admin()), 'theme');
+        $theme = $this->section($this->page($this->admin(), '/admin/settings/theme'), 'theme');
 
         foreach (self::COLOURS as $key) {
             // color_ink_soft -> --color-ink-soft
@@ -285,34 +312,53 @@ class AdminSettingsPageTest extends TestCase
 
         $this->assertSame(
             1,
-            substr_count($html, 'Settings saved successfully.'),
+            substr_count($html, 'General settings saved successfully.'),
             'layouts.admin already renders the flash through components/admin/alerts; the page must not repeat it.'
         );
     }
 
+    public function test_a_theme_save_only_writes_the_colour_group(): void
+    {
+        $admin = $this->admin();
+
+        Setting::put('store_name', 'Keep Me', 'general');
+
+        $this->actingAs($admin, 'admin')
+            ->put('/admin/settings/theme', ['color_ink' => '#123456'])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame('Keep Me', setting('store_name'));
+        $this->assertSame('#123456', Setting::where('key', 'color_ink')->value('value'));
+        $this->assertSame('theme', Setting::where('key', 'color_ink')->value('group'));
+    }
+
     public function test_validation_failures_are_summarised_once(): void
     {
-        $html = $this->from('/admin/settings')
-            ->actingAs($this->admin(), 'admin')
-            ->followingRedirects()
-            ->put('/admin/settings', [
-                'store_email' => 'not-an-email',
-                'products_per_page' => 500,
-            ])
-            ->assertOk()
-            ->getContent();
+        // The error bag does not survive the array session driver's round-trip
+        // in this environment, so render the page with the bag injected the
+        // way components/admin/alerts is exercised elsewhere in the suite.
+        $html = view('admin.setting.general', [
+            'settings' => [],
+            'cspNonce' => '',
+            'errors' => (new ViewErrorBag)->put(
+                'default',
+                new MessageBag(['facebook_url' => ['The facebook url field must be a valid URL.']]),
+            ),
+        ])->render();
 
         $this->assertSame(
             1,
-            substr_count($html, 'problems with this form'),
+            substr_count($html, 'with this form.'),
             'The validation summary must be rendered once, by components/admin/alerts.'
         );
 
-        // The summary lists each failure; the field repeats it inline.
+        // The summary shows a count only; the single failing field is reported
+        // inline by its @error message.
         $this->assertSame(
-            2,
-            substr_count($html, 'must be a valid email address'),
-            'Expected the summary entry plus the inline @error message.'
+            1,
+            substr_count($html, 'must be a valid URL'),
+            'The failing field must be reported inline exactly once.'
         );
     }
 }

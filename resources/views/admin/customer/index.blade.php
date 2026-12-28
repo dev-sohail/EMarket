@@ -12,7 +12,7 @@
 @section('content')
 <div class="bg-[var(--color-paper)] rounded-lg border p-4 mb-6">
     <form method="GET" class="flex flex-wrap items-center gap-4">
-        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search customers..." class="flex-1 min-w-[200px] border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-indigo-500">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search customers..." class="flex-1 min-w-[200px] border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[var(--color-red)]">
         <button type="submit" class="bg-[var(--color-ink)] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--color-ink)]">Search</button>
     </form>
 </div>

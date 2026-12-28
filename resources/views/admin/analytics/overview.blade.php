@@ -118,7 +118,7 @@
             </div>
 
             @if($hasChange)
-                <p class="text-xs mt-2 inline-flex items-center gap-1 {{ $up ? 'text-[#1B7A43]' : 'text-[var(--color-red)]' }}">
+                <p class="text-xs mt-2 inline-flex items-center gap-1 {{ $up ? 'text-[var(--color-sale)]' : 'text-[var(--color-red)]' }}">
                     <i class="fa-solid {{ $up ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' }} text-[10px]"></i>
                     {{ number_format(abs($kpi['change']), 1) }}% <span class="text-[var(--color-steel)]">vs previous period</span>
                 </p>
@@ -196,7 +196,7 @@
                             <td class="py-3">
                                 <div class="flex items-center gap-3">
                                     @if($product['image'])
-                                        <img src="{{ asset('storage/' . $product['image']) }}" alt="" class="w-10 h-10 rounded object-cover flex-shrink-0">
+                                        <img src="{{ media_url($product['image']) }}" alt="" class="w-10 h-10 rounded object-cover flex-shrink-0">
                                     @else
                                         <div class="w-10 h-10 rounded bg-[var(--color-paper-dim)] flex items-center justify-center flex-shrink-0">
                                             <i class="fa-solid fa-box text-[var(--color-steel)]"></i>
@@ -265,9 +265,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const style = getComputedStyle(document.documentElement);
     const grid = (name, fallback) => (style.getPropertyValue(name) || fallback).trim();
 
-    const ink = grid('--color-ink', '#14171a');
+    const ink = grid('--color-ink', '#211F20');
     const steel = grid('--color-steel', '#6b6f76');
-    const red = grid('--color-red', '#d6001c');
+    const red = grid('--color-red', '#DE9500');
     const line = grid('--color-line', '#dedcd4');
 
     new Chart(canvas.getContext('2d'), {
@@ -279,7 +279,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     label: 'Revenue',
                     data: @json($revenueData ?? []),
                     borderColor: red,
-                    backgroundColor: 'rgba(214, 0, 28, 0.08)',
+                    backgroundColor: 'rgba(222, 149, 0, 0.08)',
                     borderWidth: 2,
                     pointRadius: 0,
                     pointHoverRadius: 4,
